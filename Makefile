@@ -22,7 +22,7 @@ run:
 # it again on exit (also after Ctrl-C).
 run-full:
 	systemctl --user stop qshell.service
-	trap 'systemctl --user start qshell.service' EXIT INT TERM; QSHELL_NOTIFICATIONS=1 QSHELL_POLKIT=1 QSHELL_OSD=1 qs -p .
+	trap 'systemctl --user start qshell.service' EXIT INT TERM; QSHELL_NOTIFICATIONS=1 QSHELL_POLKIT=1 QSHELL_OSD=1 QSHELL_BLUETOOTH=1 qs -p .
 
 # Unit tests for lib/*.js. Qt 6 tools live in $(QT_BIN); /usr/bin/qml* may be Qt 5.
 # Offscreen: tests need no display; on Wayland the runner sometimes waits ~20 s at startup.

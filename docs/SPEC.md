@@ -256,8 +256,9 @@ Later candidates (not in v1/v2), with honest gain:
 - **Volume/brightness OSD:** done (Task 17), with microphone mute. niri
   keeps spawning `pactl`/`brightnessctl`; the shell only watches and draws,
   top right, moving notification popups down while it shows.
-- **Bluetooth popup** (`Quickshell.Bluetooth`) replacing the blueman
-  applet. Medium gain.
+- **Bluetooth popup** (`Quickshell.Bluetooth`): done (Task 18). Replaces
+  blueman's tray icon; blueman keeps running as the BlueZ pairing agent,
+  since Quickshell has none.
 - **Wi-Fi picker** replacing iwgtk: only with NetworkManager.
 - **Wallpaper** replacing `swaybg.service`: trivial; one fewer service.
 - **Lock screen** (`Pam` + session lock) replacing swaylock: possible, but

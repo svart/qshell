@@ -99,6 +99,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 ### Phase 4: Later candidates
 - [x] Task 16: Polkit authentication agent
 - [x] Task 17: Volume, brightness and microphone OSD
+- [x] Task 18: Bluetooth popup
 
 ## Risks and Mitigations
 

@@ -4,16 +4,18 @@ A personal desktop shell for [niri](https://github.com/YaLTeR/niri), written
 in [Quickshell](https://quickshell.org) (QML). It replaces waybar (the bar)
 and mako (notifications: macOS-style popups, a notification center with
 history, Do Not Disturb), is the session's polkit agent (password dialog
-for apps that need admin rights), and shows a volume/brightness/microphone
-OSD. See [docs/SPEC.md](docs/SPEC.md).
+for apps that need admin rights), shows a volume/brightness/microphone
+OSD, and has a Bluetooth popup (blueman stays installed as the pairing
+agent). See [docs/SPEC.md](docs/SPEC.md).
 
 Tested with: quickshell 0.3.2, Qt 6.12, niri 26.04, Arch Linux.
 
 ## Install
 
 Needs `quickshell`, plus the tools the modules call: `iw`, `iproute2`,
-`brightnessctl`, `udevadm` (systemd), and the apps opened on click
-(`pavucontrol`, `iwgtk`, `gnome-calendar`).
+`brightnessctl`, `udevadm` (systemd), `gsettings`, blueman (pairing agent
+and `blueman-manager`), and the apps opened on click (`pavucontrol`,
+`iwgtk`, `gnome-calendar`).
 
 ```sh
 make install                                 # links this repo as the Quickshell config "qshell",

@@ -51,6 +51,17 @@ PanelWindow {
         Separator {}
         Network {}
         Separator {}
+        // Bluetooth (Features.qml): a Loader, so an instance without it
+        // never touches BlueZ.
+        Loader {
+            active: Features.bluetooth
+            visible: active
+            Layout.fillHeight: true
+            sourceComponent: Bluetooth {}
+        }
+        Separator {
+            visible: Features.bluetooth
+        }
         PowerProfile {}
         Separator {}
         Temperature {}

@@ -170,6 +170,14 @@ Singleton {
     readonly property int osdIconSize: 22
     readonly property int osdDuration: 1500
     readonly property int osdFade: 150
+    // Bluetooth: bar glyphs (Nerd Font: off, on, connected) and the popup.
+    readonly property string bluetoothOff: "\u{f00b2}"
+    readonly property string bluetoothOn: "\u{f00af}"
+    readonly property string bluetoothConnected: "\u{f00b1}"
+    readonly property color bluetoothIdle: Qt.rgba(1, 1, 1, 0.55)
+    readonly property int bluetoothPopupWidth: 330
+    readonly property int bluetoothPopupRadius: 14
+    readonly property int bluetoothIconSize: 20
     // Popup time when the app gives none; critical stays until dismissed.
     readonly property var notificationTimeouts: ({
             low: 5000,

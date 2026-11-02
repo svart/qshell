@@ -35,7 +35,9 @@ RowLayout {
                     Menus.toggle(menu);
             }
 
-            visible: modelData.status !== Status.Passive
+            // blueman's icon is replaced by the Bluetooth module (blueman
+            // itself keeps running as the pairing agent).
+            visible: modelData.status !== Status.Passive && !(Features.bluetooth && modelData.id === "blueman")
             implicitWidth: Theme.trayIconSize
             Layout.fillHeight: true
             acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton

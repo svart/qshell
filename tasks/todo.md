@@ -401,3 +401,30 @@ behavior checked on the laptop, docs updated when behavior changes.
     `modules/NotificationPopups.qml`, `Appearance.qml`,
     `tests/tst_osd.qml`, `Features.qml`, `shell.qml`, `Theme.qml`, `Makefile`
 
+- [x] **Task 18: Bluetooth popup** (M) — done 2026-11-02
+  - Acceptance:
+    - [x] `services/Bluetooth.qml` (Quickshell.Bluetooth over BlueZ): power,
+      scanning, paired devices (connected first), nearby devices (unpaired,
+      with a real name), pair = trust + pair + connect once paired.
+      `lib/bluetooth.js`: 10 tests.
+    - [x] Bar icon after Network: off (dimmed), on, connected; tooltip
+      lists connected devices with battery. Click opens the popup.
+    - [x] Popup (grabbing, through `Menus` like tray menus; Escape closes;
+      scanning stops on close), notification palette: power switch,
+      Devices (icon, name, "Connected · 80%" / "Not connected"; click
+      connects/disconnects), Nearby devices with Scan/Stop ("Click to
+      pair"), "Bluetooth Settings…" opens blueman-manager.
+    - [x] blueman's tray icon hidden while the module is on; blueman keeps
+      running as the pairing agent (Quickshell has no BlueZ agent).
+    - [x] Checked in a scratch copy (popup forced open without grab):
+      icon off/on, both paired devices listed, off state; adapter power
+      restored to off; no warnings.
+    - [x] Real clicks: open/close, power switch, connect/disconnect, Scan,
+      pairing (checked by user).
+    - [x] On by default in `Features.qml` (installed service).
+  - Off with `QSHELL_BLUETOOTH=0`.
+  - Files: `services/Bluetooth.qml`, `modules/Bluetooth.qml`,
+    `modules/BluetoothPopup.qml`, `lib/bluetooth.js`,
+    `tests/tst_bluetooth.qml`, `modules/Tray.qml`, `Bar.qml`, `Features.qml`,
+    `Theme.qml`, `Makefile`
+

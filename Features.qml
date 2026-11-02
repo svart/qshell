@@ -10,6 +10,9 @@ Singleton {
     readonly property bool notifications: Quickshell.env("QSHELL_NOTIFICATIONS") !== "0"
     // Polkit authentication agent (one per session).
     readonly property bool polkit: Quickshell.env("QSHELL_POLKIT") !== "0"
+    // Bluetooth bar icon and popup (hides blueman's tray icon; blueman stays
+    // the pairing agent).
+    readonly property bool bluetooth: Quickshell.env("QSHELL_BLUETOOTH") !== "0"
     // Volume/brightness/microphone on-screen display.
     readonly property bool osd: Quickshell.env("QSHELL_OSD") !== "0"
 }
