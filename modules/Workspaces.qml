@@ -67,7 +67,7 @@ Item {
                 RowLayout {
                     id: icons
                     anchors.centerIn: parent
-                    spacing: 7
+                    spacing: Theme.barAppSpacing
 
                     Repeater {
                         model: group.modelData.windows

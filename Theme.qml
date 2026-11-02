@@ -4,8 +4,8 @@ import QtQuick
 import Quickshell
 
 Singleton {
-    // Tray (icon size and spacing as waybar had them).
-    readonly property int trayIconSize: 16
+    // Tray.
+    readonly property int trayIconSize: 18
     readonly property int traySpacing: 10
     readonly property int trayMargin: 10
 
@@ -61,6 +61,7 @@ Singleton {
     readonly property int barIconSize: 20
     readonly property int barValueIconSize: 19
     readonly property int barAppIconSize: 24
+    readonly property int barAppSpacing: 11
 
     // Dropdowns from the bar: frosted cards under their button.
     readonly property int panelRadius: 16
