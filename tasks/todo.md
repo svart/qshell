@@ -254,6 +254,9 @@ behavior checked on the laptop, docs updated when behavior changes.
     - [x] Click runs the default action, buttons run actions, x / middle
       click dismiss, right click hides; hover pauses the timer; Telegram
       inline reply (checked by user; design approved).
+    - [x] Swipe sideways (touchpad scroll, tilt wheel, mouse drag) past
+      35% of the width: popup hides, center card dismisses; shorter swipe
+      springs back; vertical scroll in the center still scrolls (checked by user).
   - Look (user request: macOS style, light and dark): banners on a real
     blurred background (niri supports ext-background-effect; Quickshell
     `BackgroundEffect.blurRegion`, per-card rounded regions also used as the

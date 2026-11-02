@@ -87,6 +87,10 @@ Singleton {
     readonly property int notificationBodyLines: 4
     readonly property int notificationMaxPopups: 5
     readonly property int notificationAnimation: 220
+    // Swipe: a card leaves once moved this share of its width; a touchpad
+    // scroll counts as finished after this pause, ms.
+    readonly property real notificationSwipeFraction: 0.35
+    readonly property int notificationSwipeIdle: 150
     // Translucent: the compositor blurs what is behind (macOS "material").
     readonly property color notificationBackground: glassPanel
     readonly property color notificationBorder: glassBorder

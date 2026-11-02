@@ -92,6 +92,13 @@ Scope {
             border.width: 1
             border.color: Theme.notificationBorder
 
+            // Content inset from the sheet's edge.
+            readonly property int inset: Theme.notificationPadding + 4
+            // Side inset of everything in the column, which itself spans
+            // the sheet up to the border (so a swiped card is clipped at
+            // the sheet's edge, not at the inset).
+            readonly property int sideInset: inset - border.width
+
             Behavior on x {
                 NumberAnimation {
                     duration: Theme.notificationAnimation
@@ -105,49 +112,17 @@ Scope {
                 Keys.onEscapePressed: Services.Notifications.closeCenter()
             }
 
-            component Label: Text {
-                color: Theme.notificationText
-                font.family: Theme.uiFontFamily
-                font.pixelSize: Theme.notificationBodySize
-                elide: Text.ElideRight
-                textFormat: Text.PlainText
-            }
-
-            component Pill: Rectangle {
-                id: pill
-
-                property alias text: pillLabel.text
-                property bool active: false
-                signal clicked
-
-                implicitWidth: pillLabel.implicitWidth + 20
-                implicitHeight: pillLabel.implicitHeight + 10
-                radius: height / 2
-                color: active ? Theme.notificationLink : pillArea.containsMouse ? Theme.notificationButtonHover : Theme.notificationButton
-
-                Label {
-                    id: pillLabel
-                    anchors.centerIn: parent
-                    color: pill.active ? "white" : Theme.notificationText
-                    font.pixelSize: Theme.notificationSmallSize
-                    font.weight: Font.Medium
-                }
-
-                MouseArea {
-                    id: pillArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: pill.clicked()
-                }
-            }
-
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: Theme.notificationPadding + 4
+                anchors.margins: sheet.inset
+                anchors.leftMargin: sheet.border.width
+                anchors.rightMargin: sheet.border.width
                 spacing: 12
 
                 RowLayout {
                     Layout.fillWidth: true
+                    Layout.leftMargin: sheet.sideInset
+                    Layout.rightMargin: sheet.sideInset
                     spacing: 8
 
                     Label {
@@ -203,6 +178,8 @@ Scope {
                         // Group header: app icon, name, count, clear the group.
                         RowLayout {
                             Layout.fillWidth: true
+                            Layout.leftMargin: sheet.sideInset
+                            Layout.rightMargin: sheet.sideInset
                             spacing: 6
 
                             IconImage {
@@ -243,15 +220,54 @@ Scope {
                                 required property var modelData
 
                                 Layout.fillWidth: true
+                                Layout.leftMargin: sheet.sideInset
+                                Layout.rightMargin: sheet.sideInset
                                 inCenter: true
                                 notification: modelData.n
                                 archived: modelData.entry
                                 received: modelData.time || Date.now()
+                                onSwiped: dismiss()
                             }
                         }
                     }
                 }
             }
+        }
+    }
+
+    component Label: Text {
+        color: Theme.notificationText
+        font.family: Theme.uiFontFamily
+        font.pixelSize: Theme.notificationBodySize
+        elide: Text.ElideRight
+        textFormat: Text.PlainText
+    }
+
+    component Pill: Rectangle {
+        id: pill
+
+        property alias text: pillLabel.text
+        property bool active: false
+        signal clicked
+
+        implicitWidth: pillLabel.implicitWidth + 20
+        implicitHeight: pillLabel.implicitHeight + 10
+        radius: height / 2
+        color: active ? Theme.notificationLink : pillArea.containsMouse ? Theme.notificationButtonHover : Theme.notificationButton
+
+        Label {
+            id: pillLabel
+            anchors.centerIn: parent
+            color: pill.active ? "white" : Theme.notificationText
+            font.pixelSize: Theme.notificationSmallSize
+            font.weight: Font.Medium
+        }
+
+        MouseArea {
+            id: pillArea
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: pill.clicked()
         }
     }
 }

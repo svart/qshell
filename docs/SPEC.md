@@ -229,6 +229,8 @@ Accepted differences from waybar (parity pass, Task 10, 2026-11-02):
   palette; dark by default, "auto" follows the system color scheme
   (`org.gnome.desktop.interface color-scheme`); IPC switches it.
 - A timed-out notification moves to the center; it is never lost silently.
+- Swipe a card sideways (two-finger touchpad scroll, tilt wheel or mouse
+  drag): a popup hides to the center, a card in the center is dismissed.
 - Action buttons, click runs the default action, inline reply where the
   app supports it (Telegram).
 - Notification center: open from the bar and `Mod+N`; grouped by app;

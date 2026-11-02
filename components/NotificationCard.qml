@@ -4,7 +4,8 @@
 // Click runs the default action; middle click or x dismisses. As a popup:
 // right click hides it (the notification stays in the center), and it
 // times out (paused while hovered or while typing a reply). In the center
-// (inCenter) there is no timer.
+// (inCenter) there is no timer. A sideways swipe (touchpad scroll, tilt
+// wheel or mouse drag) far enough moves the card out and emits swiped().
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -28,6 +29,8 @@ Item {
 
     // The popup's time is up (or the user hid it with a right click).
     signal timedOut
+    // Swiped out sideways; the card is already off and transparent.
+    signal swiped
 
     // What the card shows: a copy, refreshed on every change signal. The
     // notification object can vanish while the card is still on screen.
@@ -40,12 +43,14 @@ Item {
     readonly property bool expanded: hovered || reply.activeFocus
     // Rounded card area: the popup window blurs behind it and takes input in it.
     readonly property QtObject region: Region {
-        item: root
+        item: body
         radius: Theme.notificationRadius
     }
     property real now: Date.now()
     // Set briefly to restart the timer when the app replaces the content.
     property bool restarting: false
+    // Sideways offset of the card while swiped, px.
+    property real swipeX: 0
 
     function refresh() {
         if (archived) {
@@ -76,6 +81,27 @@ Item {
             Services.Notifications.dismiss(notification);
         else if (archived)
             Services.Notifications.removeArchived(archived.key);
+    }
+
+    // Gesture over: move the card out, or back in place.
+    function endSwipe() {
+        const out = Notify.swipeOutcome(swipeX, width, Theme.notificationSwipeFraction);
+        settle.leaving = out !== 0;
+        settle.to = out * width;
+        settle.restart();
+    }
+
+    function wheelSwipe(event) {
+        if (settle.leaving)
+            return;
+        const dx = Notify.swipeDelta(event.pixelDelta.x, event.angleDelta.x);
+        const dy = Notify.swipeDelta(event.pixelDelta.y, event.angleDelta.y);
+        // A mostly vertical scroll belongs to the center's list.
+        if (!wheelEnd.running && Math.abs(dx) <= Math.abs(dy))
+            return;
+        settle.stop();
+        swipeX += dx;
+        wheelEnd.restart();
     }
 
     function restartTimer() {
@@ -147,25 +173,35 @@ Item {
         id: hover
     }
 
-    Rectangle {
-        anchors.fill: parent
-        radius: Theme.notificationRadius
-        color: root.inCenter ? Theme.notificationCenterCard : Theme.notificationBackground
-        border.width: 1
-        border.color: root.view.urgency === NotificationUrgency.Critical ? Theme.notificationCritical : Theme.notificationBorder
+    // Touchpad two-finger scroll and tilt wheel. Not blocking, so vertical
+    // scrolling still reaches the center's list.
+    WheelHandler {
+        orientation: Qt.Horizontal
+        blocking: false
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: event => root.wheelSwipe(event)
     }
 
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
-        cursorShape: root.defaultAction ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: mouse => {
-            if (mouse.button === Qt.MiddleButton)
-                root.dismiss();
-            else if (mouse.button === Qt.RightButton && !root.inCenter)
-                root.timedOut();
-            else if (root.defaultAction)
-                root.run(root.defaultAction);
+    // A scroll gesture has no release: it ends after a short pause.
+    Timer {
+        id: wheelEnd
+        interval: Theme.notificationSwipeIdle
+        onTriggered: root.endSwipe()
+    }
+
+    NumberAnimation {
+        id: settle
+
+        // Moving out: emit swiped() at the end.
+        property bool leaving: false
+
+        target: root
+        property: "swipeX"
+        duration: Theme.notificationAnimation
+        easing.type: Easing.OutCubic
+        onFinished: {
+            if (leaving)
+                root.swiped();
         }
     }
 
@@ -205,178 +241,230 @@ Item {
         }
     }
 
-    RowLayout {
-        id: content
+    // Everything visible; moves and fades with the swipe.
+    Item {
+        id: body
 
-        x: Theme.notificationPadding
-        y: Theme.notificationPadding
-        width: parent.width - 2 * Theme.notificationPadding
-        spacing: 10
+        width: root.width
+        height: root.height
+        x: root.swipeX
+        opacity: Math.max(0, 1 - Math.abs(root.swipeX) / Math.max(1, root.width))
 
-        // App icon, or the notification's image (e.g. a contact photo) with
-        // the app icon as a badge, as macOS Messages does.
-        Item {
-            Layout.alignment: Qt.AlignTop
-            implicitWidth: Theme.notificationIconSize
-            implicitHeight: Theme.notificationIconSize
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.notificationRadius
+            color: root.inCenter ? Theme.notificationCenterCard : Theme.notificationBackground
+            border.width: 1
+            border.color: root.view.urgency === NotificationUrgency.Critical ? Theme.notificationCritical : Theme.notificationBorder
+        }
 
-            ClippingRectangle {
-                visible: root.image !== ""
-                anchors.fill: parent
-                radius: width / 2
-                color: "transparent"
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+            cursorShape: root.defaultAction ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: mouse => {
+                if (mouse.button === Qt.MiddleButton)
+                    root.dismiss();
+                else if (mouse.button === Qt.RightButton && !root.inCenter)
+                    root.timedOut();
+                else if (root.defaultAction)
+                    root.run(root.defaultAction);
+            }
 
-                Image {
-                    anchors.fill: parent
-                    source: root.image
-                    sourceSize.width: Theme.notificationIconSize * 2
-                    sourceSize.height: Theme.notificationIconSize * 2
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
+            // Mouse drag sideways. Here (not on root) so it sees the press
+            // before this area takes it; past the drag threshold it takes the
+            // grab, so no click follows. Buttons and the reply field keep
+            // their own presses.
+            DragHandler {
+                target: null
+                yAxis.enabled: false
+                enabled: !settle.leaving
+                onActiveTranslationChanged: {
+                    if (active)
+                        root.swipeX = activeTranslation.x;
                 }
-            }
-
-            IconImage {
-                visible: root.image === ""
-                anchors.fill: parent
-                source: root.appIcon || Quickshell.iconPath("dialog-information", true)
-            }
-
-            IconImage {
-                visible: root.image !== "" && root.appIcon !== ""
-                x: parent.width - width + 4
-                y: parent.height - height + 4
-                implicitSize: Theme.notificationBadgeSize
-                source: root.appIcon
+                onActiveChanged: {
+                    if (active)
+                        settle.stop();
+                    else
+                        root.endSwipe();
+                }
             }
         }
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 2
+        RowLayout {
+            id: content
 
-            RowLayout {
+            x: Theme.notificationPadding
+            y: Theme.notificationPadding
+            width: parent.width - 2 * Theme.notificationPadding
+            spacing: 10
+
+            // App icon, or the notification's image (e.g. a contact photo) with
+            // the app icon as a badge, as macOS Messages does.
+            Item {
+                Layout.alignment: Qt.AlignTop
+                implicitWidth: Theme.notificationIconSize
+                implicitHeight: Theme.notificationIconSize
+
+                ClippingRectangle {
+                    visible: root.image !== ""
+                    anchors.fill: parent
+                    radius: width / 2
+                    color: "transparent"
+
+                    Image {
+                        anchors.fill: parent
+                        source: root.image
+                        sourceSize.width: Theme.notificationIconSize * 2
+                        sourceSize.height: Theme.notificationIconSize * 2
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
+                }
+
+                IconImage {
+                    visible: root.image === ""
+                    anchors.fill: parent
+                    source: root.appIcon || Quickshell.iconPath("dialog-information", true)
+                }
+
+                IconImage {
+                    visible: root.image !== "" && root.appIcon !== ""
+                    x: parent.width - width + 4
+                    y: parent.height - height + 4
+                    implicitSize: Theme.notificationBadgeSize
+                    source: root.appIcon
+                }
+            }
+
+            ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 6
+                spacing: 2
 
-                Label {
+                RowLayout {
                     Layout.fillWidth: true
-                    text: root.view.summary || root.view.appName
-                    font.weight: Font.DemiBold
-                    font.pixelSize: Theme.notificationSummarySize
-                    wrapMode: Text.NoWrap
-                }
-
-                Label {
-                    visible: !root.hovered
-                    text: Notify.relativeTime(root.received, root.now)
-                    color: Theme.notificationSecondary
-                    font.pixelSize: Theme.notificationSmallSize
-                    wrapMode: Text.NoWrap
-                }
-
-                // Close button, in place of the age while hovered.
-                Rectangle {
-                    visible: root.hovered
-                    implicitWidth: 18
-                    implicitHeight: 18
-                    radius: 9
-                    color: closeArea.containsMouse ? Theme.notificationButtonHover : Theme.notificationButton
+                    spacing: 6
 
                     Label {
-                        anchors.centerIn: parent
-                        text: "✕"
-                        color: Theme.notificationSecondary
-                        font.pixelSize: 10
+                        Layout.fillWidth: true
+                        text: root.view.summary || root.view.appName
+                        font.weight: Font.DemiBold
+                        font.pixelSize: Theme.notificationSummarySize
                         wrapMode: Text.NoWrap
                     }
 
-                    MouseArea {
-                        id: closeArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: root.dismiss()
+                    Label {
+                        visible: !root.hovered
+                        text: Notify.relativeTime(root.received, root.now)
+                        color: Theme.notificationSecondary
+                        font.pixelSize: Theme.notificationSmallSize
+                        wrapMode: Text.NoWrap
                     }
-                }
-            }
 
-            Label {
-                Layout.fillWidth: true
-                visible: text !== "" && root.view.summary !== ""
-                text: Notify.sanitizeBody(root.view.body)
-                textFormat: Text.StyledText
-                linkColor: Theme.notificationLink
-                maximumLineCount: Theme.notificationBodyLines
-                onLinkActivated: link => Qt.openUrlExternally(link)
-            }
-
-            Flow {
-                Layout.fillWidth: true
-                Layout.topMargin: 6
-                visible: root.expanded && actionRepeater.count > 0
-                spacing: 6
-
-                Repeater {
-                    id: actionRepeater
-                    model: Notify.buttonActions(root.view.actions)
-
-                    Button {
-                        required property var modelData
-                        text: modelData.text
-                        onClicked: root.run(modelData)
-                    }
-                }
-            }
-
-            // Inline reply (e.g. Telegram). Enter sends; the popup then hides.
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: 6
-                visible: root.expanded && root.view.hasInlineReply
-                spacing: 6
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: reply.implicitHeight + 12
-                    radius: 8
-                    color: Theme.notificationField
-                    border.width: 1
-                    border.color: reply.activeFocus ? Theme.notificationLink : Theme.notificationBorder
-
-                    TextInput {
-                        id: reply
-
-                        function send() {
-                            if (text.trim() === "" || !root.notification)
-                                return;
-                            root.notification.sendInlineReply(text);
-                            text = "";
-                            root.timedOut();
-                        }
-
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: 10
-                        width: parent.width - 20
-                        color: Theme.notificationText
-                        selectionColor: Theme.notificationLink
-                        font.family: Theme.uiFontFamily
-                        font.pixelSize: Theme.notificationBodySize
-                        clip: true
-                        onAccepted: send()
-                        Keys.onEscapePressed: focus = false
+                    // Close button, in place of the age while hovered.
+                    Rectangle {
+                        visible: root.hovered
+                        implicitWidth: 18
+                        implicitHeight: 18
+                        radius: 9
+                        color: closeArea.containsMouse ? Theme.notificationButtonHover : Theme.notificationButton
 
                         Label {
-                            visible: reply.text === ""
-                            text: root.view.inlineReplyPlaceholder || "Reply"
+                            anchors.centerIn: parent
+                            text: "✕"
                             color: Theme.notificationSecondary
+                            font.pixelSize: 10
                             wrapMode: Text.NoWrap
+                        }
+
+                        MouseArea {
+                            id: closeArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: root.dismiss()
                         }
                     }
                 }
 
-                Button {
-                    text: "Send"
-                    onClicked: reply.send()
+                Label {
+                    Layout.fillWidth: true
+                    visible: text !== "" && root.view.summary !== ""
+                    text: Notify.sanitizeBody(root.view.body)
+                    textFormat: Text.StyledText
+                    linkColor: Theme.notificationLink
+                    maximumLineCount: Theme.notificationBodyLines
+                    onLinkActivated: link => Qt.openUrlExternally(link)
+                }
+
+                Flow {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 6
+                    visible: root.expanded && actionRepeater.count > 0
+                    spacing: 6
+
+                    Repeater {
+                        id: actionRepeater
+                        model: Notify.buttonActions(root.view.actions)
+
+                        Button {
+                            required property var modelData
+                            text: modelData.text
+                            onClicked: root.run(modelData)
+                        }
+                    }
+                }
+
+                // Inline reply (e.g. Telegram). Enter sends; the popup then hides.
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 6
+                    visible: root.expanded && root.view.hasInlineReply
+                    spacing: 6
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: reply.implicitHeight + 12
+                        radius: 8
+                        color: Theme.notificationField
+                        border.width: 1
+                        border.color: reply.activeFocus ? Theme.notificationLink : Theme.notificationBorder
+
+                        TextInput {
+                            id: reply
+
+                            function send() {
+                                if (text.trim() === "" || !root.notification)
+                                    return;
+                                root.notification.sendInlineReply(text);
+                                text = "";
+                                root.timedOut();
+                            }
+
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: 10
+                            width: parent.width - 20
+                            color: Theme.notificationText
+                            selectionColor: Theme.notificationLink
+                            font.family: Theme.uiFontFamily
+                            font.pixelSize: Theme.notificationBodySize
+                            clip: true
+                            onAccepted: send()
+                            Keys.onEscapePressed: focus = false
+
+                            Label {
+                                visible: reply.text === ""
+                                text: root.view.inlineReplyPlaceholder || "Reply"
+                                color: Theme.notificationSecondary
+                                wrapMode: Text.NoWrap
+                            }
+                        }
+                    }
+
+                    Button {
+                        text: "Send"
+                        onClicked: reply.send()
+                    }
                 }
             }
         }

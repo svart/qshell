@@ -38,7 +38,9 @@ PanelWindow {
     // Keyboard only after a click (reply field), never stolen on arrival.
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     color: "transparent"
-    implicitWidth: Theme.notificationWidth
+    // Room for a card swiped to the left to slide out and fade without
+    // being cut at the window edge; the empty part takes no input.
+    implicitWidth: 2 * Theme.notificationWidth
     implicitHeight: Math.max(1, list.contentHeight)
     mask: Region {
         regions: root.regions
@@ -50,7 +52,10 @@ PanelWindow {
     ListView {
         id: list
 
-        anchors.fill: parent
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        width: Theme.notificationWidth
         interactive: false
         spacing: Theme.notificationSpacing
         model: Services.Notifications.popups
@@ -98,6 +103,8 @@ PanelWindow {
             notification: Services.Notifications.byId[nid]
             received: Services.Notifications.times[nid] ?? Date.now()
             onTimedOut: Services.Notifications.hidePopup(nid)
+            // Swiped away: hidden like a timeout, kept in the center.
+            onSwiped: Services.Notifications.hidePopup(nid)
             Component.onCompleted: root.regions = root.regions.concat([region])
             Component.onDestruction: root.regions = root.regions.filter(r => r !== region)
         }

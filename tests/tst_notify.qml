@@ -111,4 +111,35 @@ TestCase {
         compare(v.actions.length, 0);
         compare(v.urgency, 1);
     }
+
+    // Swipe end: past the fraction of the width the card leaves that way.
+    function test_swipeOutcome_data() {
+        return [
+            { tag: "in place", offset: 0, width: 360, out: 0 },
+            { tag: "short right", offset: 100, width: 360, out: 0 },
+            { tag: "short left", offset: -100, width: 360, out: 0 },
+            { tag: "far right", offset: 200, width: 360, out: 1 },
+            { tag: "far left", offset: -200, width: 360, out: -1 },
+            { tag: "exactly the threshold", offset: 126, width: 360, out: 1 },
+            { tag: "no width", offset: 50, width: 0, out: 0 },
+        ];
+    }
+
+    function test_swipeOutcome(data) {
+        compare(Notify.swipeOutcome(data.offset, data.width, 0.35), data.out);
+    }
+
+    // Touchpads send pixel deltas; a mouse tilt wheel only angle deltas.
+    function test_swipeDelta_data() {
+        return [
+            { tag: "pixels win", pixel: 12, angle: 96, out: 12 },
+            { tag: "angle only", pixel: 0, angle: 120, out: 15 },
+            { tag: "left", pixel: -7, angle: -56, out: -7 },
+            { tag: "nothing", pixel: 0, angle: 0, out: 0 },
+        ];
+    }
+
+    function test_swipeDelta(data) {
+        compare(Notify.swipeDelta(data.pixel, data.angle), data.out);
+    }
 }
