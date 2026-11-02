@@ -162,9 +162,8 @@ Singleton {
 - **Always:** keep `services/` free of visuals; put parsing in `lib/` with a
   test; run `make test` and `make lint` before a commit; verify each module
   against waybar before marking it done.
-- **Ask first:** any change in `~/work/dots` (waybar, mako, niri config,
-  `power.fish`, systemd wants links); switching the waybar/mako services
-  off; system changes (NetworkManager, packages); adding a dependency.
+- **Ask first:** any change in `~/work/dots` (niri config, fish, systemd
+  wants links); system changes (NetworkManager, packages); adding a dependency.
 - **Never:** route niri keybind actions (volume, brightness, lock) through
   the shell, because they must keep working when the shell crashes; commit
   secrets or notification contents; delete waybar/mako config before
@@ -273,7 +272,9 @@ Not waybar parity any more: a modern, easy bar with dropdowns.
   Disturb, light/dark; power mode Saver/Balanced/Performance through a
   polkit rule (no password); brightness and volume sliders, output device
   picker, microphone switch; now playing (MPRIS) when a player is active;
-  battery line; Lock, Sleep, Restart and Shut down, the last two
+  battery line with a one-shot full charge to 100 % (TLP restores the
+  limit on unplug) through the same rule; Lock, Sleep, Restart and Shut
+  down, the last two
   confirmed); notification bell with the unread count.
 - Dropdowns: grabbing popups through `Menus` (one at a time; click
   outside or Escape closes). Tray menus and tooltips are frosted cards in

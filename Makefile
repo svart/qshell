@@ -52,7 +52,7 @@ uninstall:
 	rm -f "$(SYSTEMDUSERUNITDIR)/qshell.service"
 	systemctl --user daemon-reload
 
-# Power-mode switching in the control center (needs root: sudo make ...).
+# Power mode and full charge in the control center (needs root: sudo make ...).
 install-power-helper:
 	install -Dm755 contrib/polkit/qshell-power-profile /usr/local/bin/qshell-power-profile
 	install -Dm644 contrib/polkit/50-qshell-power-profile.rules /etc/polkit-1/rules.d/50-qshell-power-profile.rules

@@ -2,7 +2,7 @@
 // The file has no change notification QML can watch (no inotify, no udev
 // event), so it is read every second: any change, including TLP's own on
 // AC plug, shows within a second. `qs -c qshell ipc call powerprofile
-// refresh` updates at once (power.fish, after a switch).
+// refresh` updates at once.
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -13,8 +13,9 @@ Singleton {
 
     property string profile: ""
     // Switching needs root: a small helper run through pkexec writes the
-    // profile to sysfs; a polkit rule lets wheel users run it without a
-    // password (contrib/polkit, `sudo make install-power-helper`).
+    // profile to sysfs (Battery uses it for the charge limit too); a polkit
+    // rule lets wheel users run it without a password (contrib/polkit,
+    // `sudo make install-power-helper`).
     readonly property string helper: "/usr/local/bin/qshell-power-profile"
     property bool helperInstalled: false
 

@@ -108,6 +108,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 - [x] Task 22: Control center
 - [x] Task 23: System activity and window menu
 - [x] Task 24: Polish and cutover
+- [x] Task 25: Full charge from the control center
 
 ## Risks and Mitigations
 

@@ -1,8 +1,8 @@
 // Control center from the status button: tiles for Wi-Fi, Bluetooth, Do Not
 // Disturb and light/dark; power mode; brightness and volume sliders with the
-// output device and microphone; now playing; battery; session actions
-// (Restart and Shut down ask first). Wi-Fi, Bluetooth and the output device
-// open sub-pages.
+// output device and microphone; now playing; battery with a one-shot full
+// charge; session actions (Restart and Shut down ask first). Wi-Fi,
+// Bluetooth and the output device open sub-pages.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -161,6 +161,30 @@ Dropdown {
                 font.pixelSize: Theme.panelSmallSize
                 font.weight: action.danger ? Font.DemiBold : Font.Normal
             }
+        }
+    }
+
+    component PillButton: MouseArea {
+        id: pill
+
+        property string label: ""
+
+        implicitWidth: pillText.implicitWidth + 24
+        implicitHeight: 28
+        hoverEnabled: true
+
+        Rectangle {
+            anchors.fill: parent
+            radius: height / 2
+            color: pill.pressed || pill.containsMouse ? Theme.pressed : Theme.hover
+        }
+
+        UiText {
+            id: pillText
+            anchors.centerIn: parent
+            text: pill.label
+            font.pixelSize: Theme.panelSmallSize
+            font.weight: Font.Medium
         }
     }
 
@@ -480,6 +504,22 @@ Dropdown {
                     elide: Text.ElideRight
                 }
             }
+
+            // One-shot full charge on AC; the limit returns on unplug.
+            PillButton {
+                visible: Services.PowerProfile.helperInstalled && !UPower.onBattery
+                label: Services.Battery.fullCharging ? "Keep limit" : "Charge to 100%"
+                onClicked: Services.Battery.fullCharging ? Services.Battery.restoreLimit() : Services.Battery.fullCharge()
+            }
+        }
+
+        UiText {
+            Layout.fillWidth: true
+            visible: Services.PowerProfile.helperInstalled && Services.Battery.fullCharging
+            text: "Charging to 100% until AC is unplugged."
+            color: Theme.textSecondary
+            font.pixelSize: Theme.panelSmallSize
+            wrapMode: Text.Wrap
         }
     }
 

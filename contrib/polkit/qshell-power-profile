@@ -1,34 +1,52 @@
 #!/bin/sh
-# Set the ACPI platform profile. Runs as root through pkexec, started by
-# qshell's control center; installed to /usr/local/bin with a polkit rule
-# (50-qshell-power-profile.rules) that lets wheel users run it without a
-# password. Accepts only the three profile names; like power.fish, refuses
-# performance on battery.
+# Set the ACPI platform profile or the battery charge limit. Runs as root
+# through pkexec, started by qshell's control center; installed to
+# /usr/local/bin with a polkit rule (50-qshell-power-profile.rules) that lets
+# wheel users run it without a password. Accepts only the commands below and
+# passes no argument through; refuses performance and fullcharge on battery.
 #
-# Writes sysfs directly: `tlp performance|balanced|power-saver` select TLP's
-# AC/BAT/SAV settings groups, not the platform profile of the same name
-# (with PLATFORM_PROFILE_ON_AC=balanced, `tlp performance` gives balanced).
-# TLP applies its own settings again when the power source changes.
+# Writes the profile to sysfs directly: `tlp performance|balanced|power-saver`
+# select TLP's AC/BAT/SAV settings groups, not the platform profile of the
+# same name (with PLATFORM_PROFILE_ON_AC=balanced, `tlp performance` gives
+# balanced). TLP applies its own settings again when the power source
+# changes.
+#
+# fullcharge lifts TLP's charge thresholds until AC is unplugged
+# (RESTORE_THRESHOLDS_ON_BAT=1, TLP's default); setcharge applies the
+# configured thresholds again at once.
 set -eu
 PATH=/usr/bin:/bin
 profile=/sys/firmware/acpi/platform_profile
+
+on_ac() {
+    for ac in /sys/class/power_supply/AC*/online; do
+        if [ -r "$ac" ] && [ "$(cat "$ac")" = 1 ]; then
+            return 0
+        fi
+    done
+    return 1
+}
 
 case "${1:-}" in
 low-power | balanced)
     echo "$1" >"$profile"
     ;;
-performance)
-    for ac in /sys/class/power_supply/AC*/online; do
-        if [ -r "$ac" ] && [ "$(cat "$ac")" = 1 ]; then
-            echo performance >"$profile"
-            exit 0
-        fi
-    done
-    echo "qshell-power-profile: on battery, refusing performance" >&2
-    exit 1
+performance | fullcharge)
+    if ! on_ac; then
+        echo "qshell-power-profile: on battery, refusing $1" >&2
+        exit 1
+    fi
+    if [ "$1" = performance ]; then
+        echo performance >"$profile"
+    else
+        exec tlp fullcharge BAT0
+    fi
+    ;;
+setcharge)
+    exec tlp setcharge BAT0
     ;;
 *)
-    echo "usage: qshell-power-profile low-power|balanced|performance" >&2
+    echo "usage: qshell-power-profile low-power|balanced|performance|fullcharge|setcharge" >&2
     exit 2
     ;;
 esac

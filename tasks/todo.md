@@ -609,4 +609,29 @@ Gate: `QSHELL_NEWBAR=1` (Features.newBar) until the cutover (Task 24, done
       gain. Revisit only if a window under the bar (e.g. a floating one
       dragged up) looks wrong.
     - [x] Docs: README, SPEC structure.
+- [x] **Task 25: Full charge from the control center** (S) — done 2026-11-02
+  - Goal: the control center replaces `power.fish` (its last unique
+    command was `fullcharge`), so the fish function and completion can
+    go from `~/work/dots`.
+  - Acceptance:
+    - [x] `contrib/polkit/qshell-power-profile` also takes `fullcharge`
+      (`tlp fullcharge BAT0`, refused on battery) and `setcharge`
+      (`tlp setcharge BAT0`: the configured thresholds again). Same
+      polkit rule; no argument passes through.
+    - [x] `services/Battery.qml`: `fullCharge()`, `restoreLimit()`,
+      `fullCharging`; the charge limit is read again after the helper and
+      3 s after a power source change (TLP restores it on unplug,
+      `RESTORE_THRESHOLDS_ON_BAT=1`). UPower imported as `UP`: its own
+      `PowerProfile` type hid the service.
+    - [x] Battery section: "Charge to 100%" on AC, "Keep limit" and a
+      note while the limit is lifted; hidden on battery or without the
+      helper.
+    - [x] `make check` passes; a fresh `qs -p` copy loads clean. The
+      running service needed a restart: a hot reload that adds an inline
+      component fails with "PillButton is not a type".
+    - [x] `sudo make install-power-helper`; user check: works.
+    - [x] `power.fish` and its completion removed from `~/work/dots`;
+      SPEC's "Ask first" list updated. Older `power.fish` mentions (v1
+      "Done when", the waybar parity table, plan notes) record history
+      and stay.
 
