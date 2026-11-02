@@ -7,8 +7,7 @@ import Quickshell
 import qs.modules
 
 ShellRoot {
-    // Notifications are in development (Features.qml): off in the installed
-    // service, which keeps mako until the cutover.
+    // Notifications (Features.qml: off with QSHELL_NOTIFICATIONS=0).
     LazyLoader {
         active: Features.notifications
 

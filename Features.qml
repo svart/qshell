@@ -1,10 +1,11 @@
-// Features still in development. Off in the installed service, which loads
-// from this repo; `make run-notifications` turns notifications on.
+// Optional features. QSHELL_NOTIFICATIONS=0 turns the notification daemon
+// off: `make run` does that, so a development instance does not compete
+// with the installed service for org.freedesktop.Notifications or write
+// the same history file.
 pragma Singleton
 import Quickshell
 
 Singleton {
-    // Notification daemon, popups, center and bar button (until the mako
-    // cutover, Task 15).
-    readonly property bool notifications: Quickshell.env("QSHELL_NOTIFICATIONS") === "1"
+    // Notification daemon, popups, center and bar button.
+    readonly property bool notifications: Quickshell.env("QSHELL_NOTIFICATIONS") !== "0"
 }

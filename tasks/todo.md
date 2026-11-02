@@ -323,14 +323,24 @@ behavior checked on the laptop, docs updated when behavior changes.
   - Files: `services/Notifications.qml`, `components/NotificationCard.qml`,
     `modules/NotificationCenter.qml`, `lib/history.js`, `tests/tst_history.qml`
 
-- [ ] **Task 15: Cut over from mako** (XS)
-  - Acceptance (after user approval): dots wants link for `mako.service`
-    removed, mako disabled; `Mod+N` / `Mod+Shift+N` binds added in niri
-    config; qshell owns `org.freedesktop.Notifications` after login.
-  - Verify: `busctl --user status org.freedesktop.Notifications` shows qs.
-  - Files (dots): `.config/systemd/user/niri.service.wants/mako.service`,
-    `.config/niri/config.kdl`
-  - Depends on: 14
+- [x] **Task 15: Cut over from mako** (XS) — done 2026-11-02
+  - Acceptance:
+    - [x] Notifications on by default (`QSHELL_NOTIFICATIONS=0` turns them
+      off); `make run` has them off (no competing daemon, no shared history
+      writes); `make run-notifications` stops the service meanwhile and
+      starts it on exit.
+    - [x] mako stopped and masked (`systemctl --user mask mako.service`):
+      it is D-Bus-activatable, so an early notification could otherwise
+      start it and keep the name. Undo: `systemctl --user unmask mako`.
+    - [x] Dots (approved): mako's `niri.service.wants` link removed (repo
+      and home); niri binds `Mod+N` (center) and `Mod+Shift+N` (Do Not
+      Disturb) via IPC; `niri validate` ok, niri reloaded live.
+    - [x] After `systemctl --user restart qshell`: the service owns
+      `org.freedesktop.Notifications`; a `notify-send` popup and the center
+      over IPC shown (screenshots); history folder mode 700; all 6 tray
+      items registered (Telegram's own tray icon too).
+    - [ ] Mod+N / Mod+Shift+N pressed by the user.
 
 ### Checkpoint D
-- [ ] All v2 success criteria in the spec met; review with user
+- [x] All v2 success criteria in the spec met
+- [ ] Review with user; remove mako config from dots after some days of use

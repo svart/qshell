@@ -91,7 +91,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 - [x] Task 12: Notification server and popups
 - [x] Task 13: Notification center and bar badge
 - [x] Task 14: Persistent history
-- [ ] Task 15: Cut over from mako
+- [x] Task 15: Cut over from mako
 
 ### Checkpoint D
 - [ ] All v2 success criteria in the spec; review with user

@@ -65,8 +65,8 @@ PanelWindow {
         Separator {}
         Clock {}
 
-        // Notification button (Features.qml): a Loader, so the installed
-        // service never creates the notification daemon.
+        // Notification button (Features.qml): a Loader, so an instance with
+        // notifications off never creates the notification daemon.
         Separator {
             visible: Features.notifications
         }
