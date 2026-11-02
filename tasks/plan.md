@@ -85,7 +85,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 - [x] Task 11: Service, install, dots integration
 
 ### Checkpoint C
-- [ ] 3 days as daily driver without restarts; then remove waybar from wants
+- [x] Daily driver; waybar removed (config and package) on 2026-11-02 at the user's request
 
 ### Phase 3: Notifications
 - [x] Task 12: Notification server and popups
@@ -94,7 +94,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 - [x] Task 15: Cut over from mako
 
 ### Checkpoint D
-- [ ] All v2 success criteria in the spec; review with user
+- [x] All v2 success criteria in the spec; mako removed (config and package) on 2026-11-02
 
 ### Phase 4: Later candidates
 - [x] Task 16: Polkit authentication agent
@@ -113,7 +113,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Quickshell is 0.x; Arch updates may break APIs | High | `make lint` + smoke run after each `quickshell` update; note the tested version in README; waybar stays installed until Checkpoint C |
+| Quickshell is 0.x; Arch updates may break APIs | High | `make lint` + smoke run after each `quickshell` update; note the tested version in README. Since 2026-11-02 there is no fallback bar or notification daemon (waybar, mako removed); niri keybinds keep working without the shell |
 | Tray menus or popups misplace or fail on niri | Resolved | Tasks 2–3: own QML menus with grabbing popups; bar closes menus itself |
 | App icon not found for some app IDs | Medium | `DesktopEntries.heuristicLookup`, then a fallback icon; test with Telegram, Discord, Chromium, Firefox |
 | `FileView` and `/proc`/sysfs (size 0 files, no inotify) | Resolved | Task 1: works; `reload()` is async, read in `onLoaded` |

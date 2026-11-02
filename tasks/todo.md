@@ -229,8 +229,9 @@ behavior checked on the laptop, docs updated when behavior changes.
     link (`git revert`), `systemctl --user start waybar`.
 
 ### Checkpoint C
-- [ ] 3 days daily use without manual restarts
-- [ ] Ask user before removing waybar config and `powerprofile.sh` from dots
+- [x] Daily use; the user removed waybar early (2026-11-02)
+- [x] waybar config and `powerprofile.sh` removed from dots (`0be964a`),
+  package uninstalled; sway removed too (`592750f`)
 
 ## Phase 3: Notifications
 
@@ -343,7 +344,8 @@ behavior checked on the laptop, docs updated when behavior changes.
 
 ### Checkpoint D
 - [x] All v2 success criteria in the spec met
-- [ ] Review with user; remove mako config from dots after some days of use
+- [x] Review with user; mako config removed from dots (`0be964a`), package
+  uninstalled, mask removed (2026-11-02)
 
 ## Phase 4: Later candidates
 

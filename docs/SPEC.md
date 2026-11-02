@@ -210,8 +210,8 @@ Accepted differences from waybar (parity pass, Task 10, 2026-11-02):
 | Area | qshell | waybar | Why |
 |---|---|---|---|
 | Taskbar order | niri's announce order when qshell starts after windows exist | same after a restart | foreign-toplevel has no ids; fix via niri window ids if it matters |
-| Tray order | to be checked when qshell owns the SNI watcher (Task 11) | registration order | while waybar runs, qshell only reads waybar's list |
-| Tray menus | QML menus styled like Adwaita light | GTK menus | Qt menus ignore the theme font; QML menus follow `Theme` |
+| Tray order | Quickshell's watcher order; may change when items re-register | registration order | does not matter to the user (2026-11-02); not tracked |
+| Tray menus | QML menus as frosted cards in the v3 palette | GTK menus | Qt menus ignore the theme font; QML menus follow `Theme` |
 | Battery time | UPower's smoothed estimate (±1 min) | energy / power now | UPower gives instant plug/unplug updates |
 | Backlight minimum | scroll stops at 1 (`brightnessctl -n`) | can reach 0 (panel off) | safety |
 | Network tooltip rates | real b/s | 1000x too small | waybar bug |
