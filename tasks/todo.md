@@ -448,10 +448,19 @@ behavior checked on the laptop, docs updated when behavior changes.
     - [x] On by default in `Features.qml`; desktop shows the wallpaper and
       the overview a blurred, dimmed backdrop (screenshots after
       `niri msg action toggle-overview`).
-  - Memory, measured: the service went from 327 to 365 MB RSS (+38 MB;
-    swaybg used 10 MB). The estimate (12 MB texture) missed the backdrop's
-    full-screen blur buffers. Possible later: render the blur once into a
-    static texture. Gains: overview backdrop, IPC, one fewer service.
+  - Memory (remeasured 2026-11-02 after the user questioned it; the first
+    figure, +38 MB, compared two `ps` snapshots of the long-running service
+    minutes apart and was not a valid measurement). Fresh scratch instances,
+    3 runs each, read after 12 s, MB:
+    | instance | RSS | PSS | private | GPU resident (DRM fdinfo) |
+    | wallpaper off | 240 | 90 | 54 | 32 |
+    | wallpaper | 259 | 108 | 71 | 85 |
+    | wallpaper + backdrop | 278 | 125 | 89 | 221 |
+    htop shows RSS (+19 MB each). GPU buffers live in system RAM on this
+    Intel iGPU and do not show in htop: the wallpaper window +53 MB, the
+    backdrop +136 MB (its window plus full-screen blur textures). Total
+    about 225 MB versus swaybg's 10 MB. Possible fix: a pre-blurred, tiny
+    backdrop image without MultiEffect.
   - Files: `modules/Wallpaper.qml`, `services/Wallpaper.qml`,
     `lib/wallpaper.js`, `tests/tst_wallpaper.qml`, `Features.qml`,
     `shell.qml`, `Theme.qml`, `Makefile`

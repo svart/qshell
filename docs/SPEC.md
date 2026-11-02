@@ -262,7 +262,8 @@ Later candidates (not in v1/v2), with honest gain:
 - **Wi-Fi picker** replacing iwgtk: only with NetworkManager.
 - **Wallpaper** replacing `swaybg.service`: done (Task 19), with a blurred
   copy in niri's overview backdrop and `ipc call wallpaper set <path>`.
-  Costs ~38 MB more than swaybg (blur buffers).
+  Costs about 225 MB of RAM (35 MB private + 189 MB GPU buffers, most of
+  it the backdrop's blur) versus swaybg's 10 MB; see tasks/todo.md Task 19.
 - **Lock screen** (`Pam` + session lock) replacing swaylock: possible, but
   a shell crash while locked leaves no unlock UI. Low priority; keep
   swaylock as fallback.
