@@ -10,8 +10,8 @@ Guidance for agents working in this repository.
   `Theme.qml` = every color, font, size. `lib/*.js` = pure logic with
   tests in `tests/`.
 - Before a commit: `make check` (test + lint). Check behavior on the
-  running laptop with `make run` (notifications off) or
-  `make run-notifications` (stops the installed service meanwhile).
+  running laptop with `make run` (notifications and polkit off) or
+  `make run-full` (stops the installed service meanwhile).
 - The installed service loads from this repo: every saved file goes live.
   Test risky changes in a copy outside the repo
   (`QSHELL_NOTIFICATIONS=1 XDG_STATE_HOME=<tmp> qs -p <copy>`).

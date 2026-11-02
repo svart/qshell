@@ -11,18 +11,18 @@ SYSTEMDUSERUNITDIR ?= $(DATADIR)/systemd/user
 QS_CONFIG := $(CONFIG_HOME)/quickshell/qshell
 QML_FILES = $(shell find . -name "*.qml" -not -path "./.git/*")
 
-.PHONY: run run-notifications test lint fmt check install uninstall
+.PHONY: run run-full test lint fmt check install uninstall
 
 # Run from the repo with hot reload (a second bar appears next to the installed one).
-# Without notifications: the installed service owns them (and their history).
+# Without notifications and polkit agent: the installed service owns them.
 run:
-	QSHELL_NOTIFICATIONS=0 qs -p .
+	QSHELL_NOTIFICATIONS=0 QSHELL_POLKIT=0 qs -p .
 
-# With notifications: stops the installed service while it runs and starts
+# With every feature: stops the installed service while it runs and starts
 # it again on exit (also after Ctrl-C).
-run-notifications:
+run-full:
 	systemctl --user stop qshell.service
-	trap 'systemctl --user start qshell.service' EXIT INT TERM; QSHELL_NOTIFICATIONS=1 qs -p .
+	trap 'systemctl --user start qshell.service' EXIT INT TERM; QSHELL_NOTIFICATIONS=1 QSHELL_POLKIT=1 qs -p .
 
 # Unit tests for lib/*.js. Qt 6 tools live in $(QT_BIN); /usr/bin/qml* may be Qt 5.
 # Offscreen: tests need no display; on Wayland the runner sometimes waits ~20 s at startup.

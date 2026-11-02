@@ -158,6 +158,11 @@ Singleton {
     readonly property string notificationBell: "\u{f009a}"
     readonly property string notificationBellOff: "\u{f009b}"
     readonly property color notificationBellIdle: Qt.rgba(1, 1, 1, 0.55)
+    // Polkit dialog: a centered sheet in the notification palette over a
+    // dimmed screen.
+    readonly property int polkitWidth: 420
+    readonly property int polkitIconSize: 48
+    readonly property color polkitBackdrop: Qt.rgba(0, 0, 0, 0.35)
     // Popup time when the app gives none; critical stays until dismissed.
     readonly property var notificationTimeouts: ({
             low: 5000,

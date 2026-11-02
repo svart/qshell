@@ -344,3 +344,33 @@ behavior checked on the laptop, docs updated when behavior changes.
 ### Checkpoint D
 - [x] All v2 success criteria in the spec met
 - [ ] Review with user; remove mako config from dots after some days of use
+
+## Phase 4: Later candidates
+
+- [x] **Task 16: Polkit authentication agent** (M) — done 2026-11-02
+  - Why: no polkit agent ran in the session, so GUI apps that need admin
+    rights could not ask for a password.
+  - Acceptance:
+    - [x] `Quickshell.Services.Polkit` agent (`services/Polkit.qml`)
+      registers at `/org/quickshell/PolkitAgent` for the session.
+    - [x] Dialog (`modules/PolkitDialog.qml`): centered sheet in the
+      notification palette (blur, light/dark) over a dimmed screen; icon,
+      title, message, identity picker when several admins, password field,
+      PAM info/error text, polkit action id, Cancel / Authenticate. Enter
+      submits, Escape cancels, backdrop clicks do nothing (modal).
+      Exclusive keyboard while shown.
+    - [x] Password only in the field: cleared on submit, hidden, not
+      copyable, input-method hints sensitive (fcitx5 does not learn it),
+      never stored or logged.
+    - [x] Checked with `pkexec true` in a scratch copy: agent registered,
+      dialog shown (screenshot), killing pkexec cancels and closes it; no
+      warnings. Wrong passwords were not tried here (PAM faillock).
+    - [x] Right password succeeds, a wrong one shows the error and shakes,
+      Escape cancels (checked by user with `make run-full` + `pkexec true`).
+    - [x] On by default in `Features.qml`; the installed service registered
+      the agent after the hot reload (checked with `pkexec true`).
+  - Off with `QSHELL_POLKIT=0`; `make run` sets that.
+  - Files: `services/Polkit.qml`, `modules/PolkitDialog.qml`,
+    `Features.qml`, `shell.qml`, `Theme.qml`, `Makefile`, `README.md`,
+    `AGENTS.md`
+

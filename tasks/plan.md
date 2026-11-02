@@ -96,6 +96,9 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 ### Checkpoint D
 - [ ] All v2 success criteria in the spec; review with user
 
+### Phase 4: Later candidates
+- [x] Task 16: Polkit authentication agent
+
 ## Risks and Mitigations
 
 | Risk | Impact | Mitigation |

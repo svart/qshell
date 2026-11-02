@@ -250,8 +250,9 @@ Accepted differences from waybar (parity pass, Task 10, 2026-11-02):
 
 Later candidates (not in v1/v2), with honest gain:
 
-- **Polkit agent** (`Services.Polkit`): no agent runs today, so GUI apps
-  cannot ask for a password. High gain, small effort.
+- **Polkit agent** (`Services.Polkit`): done (Task 16). No agent ran
+  before, so GUI apps could not ask for a password. Dialog in the
+  notification palette; password only in the field.
 - **Volume/brightness OSD:** niri keeps spawning `pactl`/`brightnessctl`;
   the shell only watches and draws. Visual gain only.
 - **Bluetooth popup** (`Quickshell.Bluetooth`) replacing the blueman

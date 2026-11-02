@@ -3,7 +3,8 @@
 A personal desktop shell for [niri](https://github.com/YaLTeR/niri), written
 in [Quickshell](https://quickshell.org) (QML). It replaces waybar (the bar)
 and mako (notifications: macOS-style popups, a notification center with
-history, Do Not Disturb). See [docs/SPEC.md](docs/SPEC.md).
+history, Do Not Disturb), and is the session's polkit agent (password
+dialog for apps that need admin rights). See [docs/SPEC.md](docs/SPEC.md).
 
 Tested with: quickshell 0.3.2, Qt 6.12, niri 26.04, Arch Linux.
 
@@ -32,9 +33,9 @@ mako.service`).
 
 ```sh
 make run      # qs -p . : a second bar from the working tree, hot reload,
-              # notifications off (the service keeps them)
-make run-notifications   # with notifications: stops the service meanwhile,
-                         # starts it again on exit
+              # notifications and polkit agent off (the service keeps them)
+make run-full # every feature (notifications, polkit agent): stops the
+              # service meanwhile, starts it again on exit
 make check    # unit tests (lib/) and qmllint
 qs -c qshell ipc show                         # IPC targets of the running shell
 qs -c qshell ipc call powerprofile refresh    # e.g. after switching the profile
