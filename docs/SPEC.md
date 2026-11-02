@@ -47,7 +47,7 @@ wallpaper, multi-monitor customization beyond "one bar per screen".
 qs -p .                        # run from the repo with hot reload (dev)
 qs -c qshell                   # run the installed config
 make run                       # same as qs -p .
-make test                      # qmltestrunner -input tests
+make test                      # qmltestrunner -input tests (offscreen)
 make lint                      # scripts/lint.sh: qmllint with generated qmldirs
 make fmt                       # qmlformat -i over all .qml files
 make check                     # test + lint
@@ -84,7 +84,7 @@ modules/             # bar widgets: visuals only, read services
   Taskbar.qml Tray.qml Language.qml Audio.qml Backlight.qml Network.qml
   PowerProfile.qml Temperature.qml Cpu.qml Memory.qml Disk.qml
   Battery.qml Clock.qml
-components/          # shared visuals: ThemedText, BarText, Separator, Tooltip, CalendarGrid
+components/          # shared visuals: ThemedText, BarText, Separator, Tooltip, CalendarGrid, Menu
 lib/                 # pure JS (.pragma library): parsers and formatters
 tests/               # qmltestrunner tests for lib/ (tst_*.qml)
 scripts/lint.sh      # qmllint wrapper (see tooling notes)
@@ -214,7 +214,7 @@ IPC instead of `pkill -SIGRTMIN+8 waybar`.
 | Function | Today | qshell | Gain |
 |---|---|---|---|
 | Taskbar | waybar `wlr/taskbar` | `ToplevelManager` + `DesktopEntries` | native |
-| Tray | waybar | `SystemTray` + `DBusMenu` | native |
+| Tray | waybar | `SystemTray`; menus drawn in QML (`QsMenuOpener` + grabbing `PopupWindow`) | native; menus follow Theme (Qt platform menus ignore it) |
 | Audio | waybar pulseaudio | `Pipewire` (read and set volume) | native; enables an OSD later |
 | Battery | waybar, 60s poll | `UPower` | event-driven, no poll |
 | Language | waybar `niri/language` | `Socket` on `$NIRI_SOCKET` event stream | no process; the same stream gives workspaces later |

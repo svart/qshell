@@ -44,19 +44,41 @@ behavior checked on the laptop, docs updated when behavior changes.
     `components/CalendarGrid.qml`, `components/ThemedText.qml`,
     `lib/calendar.js`, `lib/tz.js`, `tests/tst_calendar.qml`, `tests/tst_tz.qml`
 
-- [ ] **Task 3: Tray with menus** (S)
+- [x] **Task 3: Tray with menus** (S) — done 2026-11-02
   - Acceptance:
-    - All current tray items show (blueman, iwgtk-indicator, fcitx5,
-      Telegram, ...), spacing 10.
-    - Left click activates, right click opens the item's menu at the icon,
-      menu items work; middle click matches waybar.
-  - Verify: click through each item's menu.
-  - Files: `modules/Tray.qml`, `shell.qml`
-  - Depends on: 1
+    - [x] Active items show with 16px icons, spacing 10; passive items
+      hidden (waybar defaults). Symbolic icons drawn in the text color
+      like GTK; icon theme Adwaita via `//@ pragma IconTheme`.
+    - [x] Left click activates (menu for menu-only items), right click opens
+      the item's menu, middle click secondary-activates, scroll forwarded
+      (waybar 0.15.0 `sni/item.cpp`). Checked by user (Wayland refuses a
+      menu popup opened without input, so it cannot be forced in a test).
+    - [x] Tooltip: tooltip title (bold when a description follows) or item
+      title; plain text only.
+  - Menus: first version used Qt platform menus (`display()`, needs
+    `//@ pragma UseQApplication`); their font is Qt's 9pt default and
+    `QT_FONT_DPI` is ignored on Wayland. Replaced by `components/Menu.qml`:
+    a `PopupWindow` with `grabFocus` (compositor closes it on outside
+    click), `QsMenuOpener` entries, Theme font/colors (Adwaita light, 18px
+    JetBrainsMono like waybar), check/radio glyphs, cascading submenus
+    (Clash Verge, Todoist use them), repeated separators collapsed
+    (`lib/menu.js`). Look checked by screenshot with the grab disabled.
+  - Closing (bug found by user): the compositor only ends a popup grab on
+    a click on *another* client, so clicks on our own bar left the menu
+    open, and a second menu stacked on the first. `components/Menus.qml`
+    keeps one open menu across all bars; a press watcher in `Bar.qml`
+    closes it on any press and lets the press continue (one click on
+    another icon switches menus; a click on the same icon toggles).
+    Tooltips stay hidden while a menu is open.
+  - Item order differs from waybar while waybar owns
+    `org.kde.StatusNotifierWatcher`; re-check order in Task 11.
+  - Files: `modules/Tray.qml`, `components/Menu.qml`, `lib/scroll.js`,
+    `lib/menu.js`, `components/Menus.qml`, `tests/tst_scroll.qml`, `tests/tst_menu.qml`,
+    `shell.qml`, `Bar.qml`, `Theme.qml`, `Makefile` (tests run offscreen)
 
 ### Checkpoint A
-- [ ] Tests and lint clean; tooltip and tray menu reliable on niri
-- [ ] Review with user before continuing
+- [x] Tests and lint clean; tooltip and tray menu reliable on niri
+- [x] Review with user before continuing (2026-11-02: "works, move on")
 
 ## Phase 1: Waybar parity
 
@@ -142,6 +164,7 @@ behavior checked on the laptop, docs updated when behavior changes.
 
 - [ ] **Task 11: Service, install, dots integration** (S)
   - Acceptance:
+    - Tray item order matches waybar once qshell owns the SNI watcher.
     - `contrib/qshell.service` (`ExecStart=/usr/bin/qs -c qshell`,
       `PartOf=graphical-session.target`, `Restart=on-failure`);
       `make install` / `make uninstall`.

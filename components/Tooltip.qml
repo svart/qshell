@@ -23,7 +23,9 @@ PopupWindow {
     implicitWidth: column.implicitWidth + 2 * Theme.tooltipPaddingX
     implicitHeight: column.implicitHeight + 2 * Theme.tooltipPaddingY
     color: Theme.tooltipBackground
-    visible: hovered && delayPassed
+    // No tooltips while a menu is open: a popup created then would stack
+    // on the menu's grab (Qt warns and reparents it).
+    visible: hovered && delayPassed && Menus.current === null
 
     onHoveredChanged: delayPassed = false
 

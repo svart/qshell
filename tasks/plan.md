@@ -62,11 +62,11 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 ### Phase 0: Foundation and spikes
 - [x] Task 1: Skeleton bar, theme, and test harness
 - [x] Task 2: Clock with tooltip popup, calendar, and time zones
-- [ ] Task 3: Tray with menus
+- [x] Task 3: Tray with menus
 
 ### Checkpoint A
-- [ ] `make test`, `make lint` clean; bar runs on all outputs
-- [ ] Tooltip and tray menu work on niri; review with user
+- [x] `make test`, `make lint` clean; bar runs on all outputs
+- [x] Tooltip and tray menu work on niri; review with user
 
 ### Phase 1: Waybar parity
 - [ ] Task 4: Taskbar
@@ -100,7 +100,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 | Risk | Impact | Mitigation |
 |---|---|---|
 | Quickshell is 0.x; Arch updates may break APIs | High | `make lint` + smoke run after each `quickshell` update; note the tested version in README; waybar stays installed until Checkpoint C |
-| Tray menus or popups misplace or fail on niri | High | Spike in Tasks 2–3 before any other module |
+| Tray menus or popups misplace or fail on niri | Resolved | Tasks 2–3: own QML menus with grabbing popups; bar closes menus itself |
 | App icon not found for some app IDs | Medium | `DesktopEntries.heuristicLookup`, then a fallback icon; test with Telegram, Discord, Chromium, Firefox |
 | `FileView` and `/proc`/sysfs (size 0 files, no inotify) | Resolved | Task 1: works; `reload()` is async, read in `onLoaded` |
 | Fonts render differently in Qt than in GTK | Low | Accept small drift (spec open question 3) |

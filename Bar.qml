@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import qs.components
 import qs.modules
 
 PanelWindow {
@@ -36,6 +37,21 @@ PanelWindow {
         }
         spacing: 0
 
+        Tray {}
+        Separator {}
         Clock {}
+    }
+
+    // Sees every press on the bar first: closes an open menu (the compositor
+    // does not, since the bar is our own surface), then lets the press
+    // continue to the module underneath.
+    MouseArea {
+        anchors.fill: parent
+        z: 1
+        acceptedButtons: Qt.AllButtons
+        onPressed: mouse => {
+            Menus.press();
+            mouse.accepted = false;
+        }
     }
 }

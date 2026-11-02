@@ -17,6 +17,25 @@ Singleton {
     readonly property int modulePadding: 5
     readonly property int moduleMargin: 5
 
+    // Tray (waybar: icon-size default 16, "spacing": 10)
+    readonly property int trayIconSize: 16
+    readonly property int traySpacing: 10
+
+    // Menus (tray): GTK3 Adwaita light menu, in the bar font as in waybar
+    // (its `*` CSS rule also styles menus), square corners, no border.
+    readonly property color menuBackground: "#ffffff"
+    readonly property color menuForeground: "#2e3436"
+    readonly property color menuDisabled: "#929595"
+    readonly property color menuHighlight: "#3584e4"
+    readonly property color menuHighlightText: "#ffffff"
+    readonly property color menuSeparator: Qt.rgba(0, 0, 0, 0.1)
+    readonly property int menuPaddingY: 4
+    readonly property int menuItemPaddingX: 6
+    readonly property int menuItemPaddingY: 4
+    readonly property int menuSeparatorMargin: 3
+    readonly property int menuIconSize: 16
+    readonly property int menuSpacing: 8
+
     // Tooltips: GTK3 Adwaita's dark translucent box, square because waybar's
     // style.css sets `* { border-radius: 0 }`. GTK shows tooltips after 500 ms.
     readonly property color tooltipBackground: Qt.rgba(0, 0, 0, 0.8)
