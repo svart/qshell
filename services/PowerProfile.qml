@@ -12,6 +12,28 @@ Singleton {
     id: root
 
     property string profile: ""
+    // Switching needs root: a small helper run through pkexec writes the
+    // profile to sysfs; a polkit rule lets wheel users run it without a
+    // password (contrib/polkit, `sudo make install-power-helper`).
+    readonly property string helper: "/usr/local/bin/qshell-power-profile"
+    property bool helperInstalled: false
+
+    // name: "low-power", "balanced" or "performance" (sysfs names).
+    function setProfile(name) {
+        if (helperInstalled && ["low-power", "balanced", "performance"].includes(name))
+            switcher.exec(["pkexec", helper, name]);
+    }
+
+    Process {
+        command: ["test", "-x", root.helper]
+        running: true
+        onExited: code => root.helperInstalled = code === 0
+    }
+
+    Process {
+        id: switcher
+        onExited: file.reload()
+    }
 
     FileView {
         id: file

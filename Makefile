@@ -11,7 +11,7 @@ SYSTEMDUSERUNITDIR ?= $(DATADIR)/systemd/user
 QS_CONFIG := $(CONFIG_HOME)/quickshell/qshell
 QML_FILES = $(shell find . -name "*.qml" -not -path "./.git/*")
 
-.PHONY: run run-full test lint fmt check install uninstall
+.PHONY: run run-full test lint fmt check install uninstall install-power-helper uninstall-power-helper
 
 # Run from the repo with hot reload (a second bar appears next to the installed one).
 # Without notifications, polkit agent, OSD and wallpaper: the installed
@@ -51,3 +51,12 @@ uninstall:
 	@if [ -L "$(QS_CONFIG)" ]; then rm "$(QS_CONFIG)"; fi
 	rm -f "$(SYSTEMDUSERUNITDIR)/qshell.service"
 	systemctl --user daemon-reload
+
+# Power-mode switching in the control center (needs root: sudo make ...).
+install-power-helper:
+	install -Dm755 contrib/polkit/qshell-power-profile /usr/local/bin/qshell-power-profile
+	install -Dm644 contrib/polkit/50-qshell-power-profile.rules /etc/polkit-1/rules.d/50-qshell-power-profile.rules
+
+uninstall-power-helper:
+	rm -f /usr/local/bin/qshell-power-profile /etc/polkit-1/rules.d/50-qshell-power-profile.rules
+

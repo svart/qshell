@@ -1,5 +1,5 @@
-// Wi-Fi, Bluetooth (when on), volume and battery in one button. Click:
-// control center (Task 22).
+// Wi-Fi, Bluetooth (when on), volume and battery in one button; click
+// opens the control center.
 import QtQuick
 import QtQuick.Layouts
 import qs
@@ -12,6 +12,13 @@ BarButton {
 
     spacing: 11
     padding: 10
+    active: controlCenter.visible
+    onClicked: Menus.toggle(controlCenter)
+
+    ControlCenter {
+        id: controlCenter
+        anchorItem: root
+    }
 
     Icon {
         size: Theme.bar2IconSize

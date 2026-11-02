@@ -1,0 +1,57 @@
+// A segmented control: options [{ key, label, enabled }], one selected.
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Layouts
+import qs
+
+Rectangle {
+    id: root
+
+    property var options: []
+    property string current: ""
+    property bool usable: true
+    signal selected(string key)
+
+    implicitHeight: 36
+    radius: 10
+    color: Theme.hover
+    opacity: usable ? 1 : 0.55
+
+    RowLayout {
+        anchors.fill: parent
+        anchors.margins: 3
+        spacing: 3
+
+        Repeater {
+            model: root.options
+
+            MouseArea {
+                id: segment
+
+                required property var modelData
+                readonly property bool isCurrent: modelData.key === root.current
+                readonly property bool usable: root.usable && modelData.enabled !== false
+
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                hoverEnabled: usable
+                enabled: usable
+                onClicked: root.selected(modelData.key)
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 8
+                    color: segment.isCurrent ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : "#ffffff") : segment.containsMouse ? Theme.hover : "transparent"
+                }
+
+                UiText {
+                    anchors.centerIn: parent
+                    text: segment.modelData.label
+                    font.pixelSize: Theme.panelSmallSize
+                    font.weight: segment.isCurrent ? Font.DemiBold : Font.Medium
+                    color: segment.modelData.enabled === false ? Theme.textFaint : Theme.text
+                }
+            }
+        }
+    }
+}

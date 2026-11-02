@@ -1,0 +1,34 @@
+#!/bin/sh
+# Set the ACPI platform profile. Runs as root through pkexec, started by
+# qshell's control center; installed to /usr/local/bin with a polkit rule
+# (50-qshell-power-profile.rules) that lets wheel users run it without a
+# password. Accepts only the three profile names; like power.fish, refuses
+# performance on battery.
+#
+# Writes sysfs directly: `tlp performance|balanced|power-saver` select TLP's
+# AC/BAT/SAV settings groups, not the platform profile of the same name
+# (with PLATFORM_PROFILE_ON_AC=balanced, `tlp performance` gives balanced).
+# TLP applies its own settings again when the power source changes.
+set -eu
+PATH=/usr/bin:/bin
+profile=/sys/firmware/acpi/platform_profile
+
+case "${1:-}" in
+low-power | balanced)
+    echo "$1" >"$profile"
+    ;;
+performance)
+    for ac in /sys/class/power_supply/AC*/online; do
+        if [ -r "$ac" ] && [ "$(cat "$ac")" = 1 ]; then
+            echo performance >"$profile"
+            exit 0
+        fi
+    done
+    echo "qshell-power-profile: on battery, refusing performance" >&2
+    exit 1
+    ;;
+*)
+    echo "usage: qshell-power-profile low-power|balanced|performance" >&2
+    exit 2
+    ;;
+esac

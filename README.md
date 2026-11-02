@@ -11,6 +11,10 @@ backdrop. See [docs/SPEC.md](docs/SPEC.md).
 
 ### niri config
 
+The volume, brightness and mic-mute binds change the value themselves and
+then ask for the OSD, e.g.
+`spawn "sh" "-c" "pactl set-sink-volume @DEFAULT_SINK@ +5% && qs -c qshell ipc call osd volume"`.
+
 Two layer rules make the effects look right (niri 26.04):
 
 ```kdl
@@ -68,6 +72,7 @@ qs -c qshell ipc call powerprofile refresh    # e.g. after switching the profile
 qs -c qshell ipc call notifications toggle    # center (also open, close, clear, toggleDnd)
 qs -c qshell ipc call appearance setMode light # dark (default), auto (system color scheme), toggle
 qs -c qshell ipc call wallpaper set ~/Pictures/walls/x.jpg     # saved; also: get
+qs -c qshell ipc call osd volume              # OSD for niri key binds (also brightness, mic)
 journalctl --user -u qshell -f                # logs of the service
 ```
 

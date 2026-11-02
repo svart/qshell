@@ -61,4 +61,17 @@ TestCase {
     function test_stepVolume(data) {
         fuzzyCompare(Audio.stepVolume(data.volume, data.steps), data.expected, 1e-9);
     }
+
+    // `pactl -f json list sinks` shapes (this laptop's names, 2026-11-02).
+    function test_parseSinks() {
+        const json = JSON.stringify([
+            { name: "alsa_output.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__HDMI1__sink", description: "Alder Lake PCH-P High Definition Audio Controller HDMI / DisplayPort 1 Output (Stereo)", active_port: "[Out] HDMI1", ports: [{ name: "[Out] HDMI1", description: "HDMI / DisplayPort 1 Output", availability: "not available" }] },
+            { name: "alsa_output.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Speaker__sink", description: "Alder Lake PCH-P High Definition Audio Controller Speaker", active_port: "[Out] Speaker", ports: [{ name: "[Out] Speaker", description: "Speaker", availability: "availability unknown" }] },
+            { name: "bluez_output.2C_FD_B4_04_EB_60.1", description: "JBL Flip Essential", active_port: "speaker-output", ports: [{ name: "speaker-output", description: "Speaker", availability: "available" }] }
+        ]);
+        const list = Audio.parseSinks(json, "bluez_output.2C_FD_B4_04_EB_60.1");
+        compare(list.map(s => s.label), ["Speaker", "JBL Flip Essential"], "unplugged HDMI hidden");
+        verify(list[1].isDefault && !list[0].isDefault);
+        compare(Audio.parseSinks("broken", "").length, 0);
+    }
 }

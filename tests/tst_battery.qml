@@ -27,6 +27,9 @@ TestCase {
             { tag: "not charging off AC", state: "PendingCharge", cap: 80, online: false, expected: "Not charging" },
             { tag: "pending discharge", state: "PendingDischarge", cap: 80, online: false, expected: "Discharging" },
             { tag: "unknown", state: "Unknown", cap: 80, online: false, expected: "Unknown" },
+            { tag: "toString form: Pending Charge (TLP limit)", state: "Pending Charge", cap: 80, online: true, expected: "Plugged" },
+            { tag: "toString form: Fully Charged", state: "Fully Charged", cap: 100, online: true, expected: "Full" },
+            { tag: "toString form: Pending Discharge", state: "Pending Discharge", cap: 80, online: false, expected: "Discharging" },
         ];
     }
 
@@ -82,5 +85,14 @@ TestCase {
         verify(Battery.blinking("Plugged", "critical"));
         verify(!Battery.blinking("Charging", "critical"));
         verify(!Battery.blinking("Discharging", "good"));
+    }
+
+    function test_statusLine() {
+        compare(Battery.statusLine({ status: "Charging", seconds: 1064 }, 80), "Charging \u00b7 full in 0h 17m");
+        compare(Battery.statusLine({ status: "Charging", seconds: 0 }, 80), "Charging");
+        compare(Battery.statusLine({ status: "Discharging", seconds: 13380 }, 80), "On battery \u00b7 3h 43m left");
+        compare(Battery.statusLine({ status: "Plugged", seconds: 0 }, 80), "Plugged in \u00b7 charge limit 80%");
+        compare(Battery.statusLine({ status: "Plugged", seconds: 0 }, 100), "Plugged in");
+        compare(Battery.statusLine({ status: "Full", seconds: 0 }, 80), "Fully charged");
     }
 }

@@ -5,16 +5,13 @@
 // popup is open at a time and a click outside or on the bar closes it.
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Wayland
-import Quickshell.Widgets
 import qs
 import qs.components
 import qs.services as Services
-import "../lib/bluetooth.js" as BtLib
 
 PopupWindow {
     id: root
@@ -93,69 +90,6 @@ PopupWindow {
         }
     }
 
-    // One device: icon, name, status; click acts.
-    component DeviceRow: MouseArea {
-        id: row
-
-        required property BluetoothDevice device
-        property string detail: BtLib.status(device)
-
-        Layout.fillWidth: true
-        implicitHeight: 40
-        hoverEnabled: true
-
-        Rectangle {
-            anchors.fill: parent
-            radius: 8
-            color: row.containsMouse ? Theme.notificationButton : "transparent"
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 8
-            anchors.rightMargin: 8
-            spacing: 10
-
-            Rectangle {
-                implicitWidth: 28
-                implicitHeight: 28
-                radius: 14
-                color: row.device.connected ? Theme.notificationLink : Theme.notificationButton
-
-                IconImage {
-                    anchors.centerIn: parent
-                    implicitSize: 16
-                    source: Quickshell.iconPath((row.device.icon || "bluetooth") + "-symbolic", true) || Quickshell.iconPath("bluetooth-symbolic", true)
-                    // Symbolic icon in white on blue, else in the text color.
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        brightness: row.device.connected || Theme.dark ? 1.0 : 0.0
-                        colorization: 1.0
-                        colorizationColor: row.device.connected ? "white" : Theme.notificationText
-                    }
-                }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 0
-
-                Label {
-                    Layout.fillWidth: true
-                    text: row.device.name
-                    font.weight: Font.Medium
-                }
-
-                Label {
-                    Layout.fillWidth: true
-                    text: row.detail
-                    color: Theme.notificationSecondary
-                    font.pixelSize: Theme.notificationSmallSize
-                }
-            }
-        }
-    }
-
     Rectangle {
         id: card
 
@@ -210,71 +144,9 @@ PopupWindow {
                 visible: Services.Bluetooth.enabled
             }
 
-            Label {
-                Layout.leftMargin: 4
-                visible: Services.Bluetooth.enabled && Services.Bluetooth.paired.length > 0
-                text: "Devices"
-                color: Theme.notificationSecondary
-                font.pixelSize: Theme.notificationSmallSize
-                font.weight: Font.DemiBold
-            }
-
-            Repeater {
-                model: Services.Bluetooth.enabled ? Services.Bluetooth.paired : []
-
-                DeviceRow {
-                    required property BluetoothDevice modelData
-                    device: modelData
-                    onClicked: Services.Bluetooth.toggleDevice(modelData)
-                }
-            }
-
-            RowLayout {
+            BluetoothDevices {
                 Layout.fillWidth: true
-                Layout.leftMargin: 4
-                Layout.rightMargin: 4
                 visible: Services.Bluetooth.enabled
-
-                Label {
-                    Layout.fillWidth: true
-                    text: "Nearby devices"
-                    color: Theme.notificationSecondary
-                    font.pixelSize: Theme.notificationSmallSize
-                    font.weight: Font.DemiBold
-                }
-
-                Label {
-                    text: Services.Bluetooth.scanning ? "Stop" : "Scan"
-                    color: Theme.notificationLink
-                    font.pixelSize: Theme.notificationSmallSize
-                    font.weight: Font.DemiBold
-
-                    MouseArea {
-                        anchors.fill: parent
-                        anchors.margins: -6
-                        onClicked: Services.Bluetooth.setScanning(!Services.Bluetooth.scanning)
-                    }
-                }
-            }
-
-            Label {
-                Layout.fillWidth: true
-                Layout.leftMargin: 4
-                visible: Services.Bluetooth.scanning && Services.Bluetooth.nearby.length === 0
-                text: "Searching…"
-                color: Theme.notificationSecondary
-                font.pixelSize: Theme.notificationSmallSize
-            }
-
-            Repeater {
-                model: Services.Bluetooth.enabled ? Services.Bluetooth.nearby : []
-
-                DeviceRow {
-                    required property BluetoothDevice modelData
-                    device: modelData
-                    detail: modelData.pairing ? "Pairing…" : "Click to pair"
-                    onClicked: Services.Bluetooth.pair(modelData)
-                }
             }
 
             Divider {}

@@ -290,9 +290,11 @@ Later candidates (not in v1/v2), with honest gain:
 - **Polkit agent** (`Services.Polkit`): done (Task 16). No agent ran
   before, so GUI apps could not ask for a password. Dialog in the
   notification palette; password only in the field.
-- **Volume/brightness OSD:** done (Task 17), with microphone mute. niri
-  keeps spawning `pactl`/`brightnessctl`; the shell only watches and draws,
-  top right, moving notification popups down while it shows.
+- **Volume/brightness OSD:** done (Task 17), with microphone mute. niri's
+  key binds run `pactl`/`brightnessctl` (keys work without the shell), then
+  `qs ipc call osd volume|brightness|mic`: the OSD shows for keys only, not
+  for control-center or app changes. Top right, notification popups move
+  down while it shows.
 - **Bluetooth popup** (`Quickshell.Bluetooth`): done (Task 18). Replaces
   blueman's tray icon; blueman keeps running as the BlueZ pairing agent,
   since Quickshell has none.

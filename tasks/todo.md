@@ -392,6 +392,10 @@ behavior checked on the laptop, docs updated when behavior changes.
       70%, microphone off, light palette, gone after the timeout
       (screenshots); all values restored after.
     - [x] Volume, mute, mic-mute and brightness keys (checked by user).
+    - [x] Changed 2026-11-02 (user: no OSD for control-center changes): the
+      OSD shows only on `qs ipc call osd volume|brightness|mic`, which the
+      niri key binds call after pactl/brightnessctl; it no longer watches
+      the services. (A function named `show` clashed with `qs ipc show`.)
     - [x] On by default in `Features.qml`; checked on the installed
       service: OSD top right, a popup moves down and back (screenshots).
   - Off with `QSHELL_OSD=0`; `make run` sets that.
@@ -512,8 +516,40 @@ installed service keeps the old bar meanwhile.
       open, dark and light.
     - [x] Click the clock opens/closes; navigation; outside click and
       Escape close (checked by user).
-- [ ] **Task 22: Control center** (L) — includes the polkit rule for power
-  modes (system change, ask first)
+- [x] **Task 22: Control center** (L) — done 2026-11-02
+  - Acceptance:
+    - [x] `modules/ControlCenter.qml` (Dropdown) from the status button:
+      tiles Wi-Fi, Bluetooth, Do Not Disturb, Appearance (icon toggles,
+      text opens details); power mode (Segmented); brightness slider
+      (brightnessctl, coalesced while dragging); volume slider, output
+      device picker (pactl: unplugged HDMI hidden), microphone switch;
+      now playing (MPRIS, playing or paused player); battery line with
+      TLP's charge limit; Lock, Sleep, Restart and Shut down (the last two
+      confirmed inline). Sub-pages: Wi-Fi, Bluetooth, Sound Output.
+    - [x] `services/Wifi.qml` via iwd's D-Bus (busctl JSON; full names,
+      unlike iwctl's 80-column tables), refresh only while the Wi-Fi page
+      is open; known and open networks connect, others open iwgtk.
+      `lib/iwd.js` tested with made-up network names.
+    - [x] Power mode: `contrib/polkit/qshell-power-profile` (writes the
+      platform profile to sysfs, accepts only the three names, refuses
+      performance on battery; first version ran `tlp <mode>`, but TLP's
+      performance/balanced/power-saver select its AC/BAT/SAV settings
+      groups, so Performance gave balanced and Balanced gave low-power) and
+      `50-qshell-power-profile.rules` (wheel, active local session, that
+      program only); `sudo make install-power-helper`. The control shows a
+      note until installed.
+    - [x] Components: Tile, Slider, Switch, Segmented, PageHeader,
+      BluetoothDevices (shared with the old bar's popup).
+    - [x] Screenshots: main page dark and light, all three sub-pages,
+      battery line; no warnings with features on or off.
+    - [x] User check: control center works; power helper installed, all
+      three power modes switch.
+  - Bugs found: (1) UPowerDeviceState.toString gives "Pending Charge" (with
+    spaces), so the battery status was never recognized at TLP's limit (old
+    bar too); (2) UPower's displayDevice reports "Unknown" there, the
+    battery itself "pending-charge": Battery.qml now reads the laptop
+    battery; (3) hidden tiles still created the notification and Bluetooth
+    services: now behind Loaders; (4) QML's sort is not stable (Wi-Fi order).
 - [ ] **Task 23: System activity and window menu** (M)
 - [ ] **Task 24: Polish and cutover** (M) — niri layer-rule for the bar
   (dots, ask first), old modules removed, docs

@@ -16,6 +16,24 @@ Singleton {
     // waybar: round(actual * 100 / max)
     readonly property int percent: ready ? Math.round(brightness * 100 / maxBrightness) : 0
 
+    // Absolute brightness from the control center slider (never 0). While a
+    // brightnessctl runs, only the latest value waits: dragging does not
+    // start a process per mouse move.
+    property int pendingPercent: -1
+
+    function setPercent(percent) {
+        pendingPercent = Math.max(1, Math.min(100, Math.round(percent)));
+        if (!setter.running)
+            applyPending();
+    }
+
+    function applyPending() {
+        if (pendingPercent < 0)
+            return;
+        setter.exec(["brightnessctl", "-q", "-n", "-d", device, "set", pendingPercent + "%"]);
+        pendingPercent = -1;
+    }
+
     // Scroll steps in waybar's sign (up = -1), 1% each. -n keeps it at 1 or
     // more (waybar allows 0, which turns many panels off).
     function scroll(steps) {
@@ -37,6 +55,7 @@ Singleton {
 
     Process {
         id: setter
+        onExited: root.applyPending()
     }
 
     // The kernel sends a udev "change" event for every brightness write

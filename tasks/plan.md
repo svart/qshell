@@ -105,7 +105,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 ### Phase 5: Bar redesign
 - [x] Task 20: New bar shell and workspaces
 - [x] Task 21: Calendar dropdown
-- [ ] Task 22: Control center
+- [x] Task 22: Control center
 - [ ] Task 23: System activity and window menu
 - [ ] Task 24: Polish and cutover
 

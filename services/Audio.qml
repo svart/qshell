@@ -3,6 +3,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 import "../lib/audio.js" as AudioLib
 
@@ -21,6 +22,44 @@ Singleton {
     readonly property PwNode source: Pipewire.defaultAudioSource
     readonly property bool sourceReady: source !== null && source.ready && source.audio !== null
     readonly property bool sourceMuted: sourceReady && source.audio.muted
+
+    // Output devices for the control center's picker (pactl knows which
+    // HDMI ports are unplugged; PipeWire nodes alone do not).
+    property var sinks: []
+
+    function setVolume(percent) {
+        if (ready)
+            sink.audio.volume = Math.max(0, Math.min(100, percent)) / 100;
+    }
+
+    function setMuted(muted) {
+        if (ready)
+            sink.audio.muted = muted;
+    }
+
+    function setSourceMuted(muted) {
+        if (sourceReady)
+            source.audio.muted = muted;
+    }
+
+    function refreshSinks() {
+        sinksProc.exec(["sh", "-c", "pactl -f json list sinks; echo; pactl get-default-sink"]);
+    }
+
+    function setDefaultSink(name) {
+        Quickshell.execDetached(["pactl", "set-default-sink", name]);
+    }
+
+    Process {
+        id: sinksProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.trim().split("\n");
+                const defaultName = lines.pop().trim();
+                root.sinks = AudioLib.parseSinks(lines.join("\n"), defaultName);
+            }
+        }
+    }
 
     // Scroll steps in waybar's sign (up = -1), 1% each.
     function scroll(steps) {
