@@ -1,36 +1,34 @@
-// Disk use of /home every 60 s (waybar disk config). QML has no statvfs,
-// so `df` reports the same numbers: size = blocks, used = blocks - free.
+// Disk use of / and /home every 60 s. QML has no statvfs, so `df` reports
+// the same numbers: size = blocks, used = blocks - free.
 pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../lib/disk.js" as DiskLib
 
 Singleton {
     id: root
 
-    readonly property string path: "/home"
     // waybar "states" from the disk config.
     readonly property var states: ({
             warning: 80,
             critical: 90
         })
-    property real size: 0
-    property real used: 0
-    // waybar: (blocks - free) * 100 / blocks, truncated.
-    readonly property int percentUsed: size > 0 ? Math.trunc(used * 100 / size) : 0
+    // [{ mount, size, used, percent }] for / and /home.
+    property var mounts: []
+    readonly property var fullest: DiskLib.fullest(mounts)
+    // /home, as the old bar module shows it.
+    readonly property var home: mounts.find(m => m.mount === "/home") ?? null
+    readonly property real size: home ? home.size : 0
+    readonly property real used: home ? home.used : 0
+    readonly property int percentUsed: home ? home.percent : 0
 
     Process {
         id: df
-        command: ["df", "-B1", "--output=size,used", root.path]
+        command: ["df", "-B1", "--output=target,size,used", "/", "/home"]
         running: true
         stdout: StdioCollector {
-            onStreamFinished: {
-                const f = text.trim().split("\n").pop().trim().split(/\s+/).map(Number);
-                if (f.length === 2 && f.every(Number.isFinite)) {
-                    root.size = f[0];
-                    root.used = f[1];
-                }
-            }
+            onStreamFinished: root.mounts = DiskLib.parseDf(text)
         }
     }
 

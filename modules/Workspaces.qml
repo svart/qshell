@@ -1,0 +1,118 @@
+// Workspaces as groups of their windows' app icons (niri column order,
+// floating last), only workspaces with windows. The active group is tinted
+// with an accent outline; the focused window has a dot. Click focuses a
+// window; scroll switches workspaces. Right click: window menu (Task 23).
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Widgets
+import qs
+import qs.components
+import qs.services as Services
+import "../lib/niri.js" as NiriLib
+import "../lib/scroll.js" as Scroll
+
+Item {
+    id: root
+
+    required property ShellScreen screen
+    readonly property var groups: NiriLib.groups(Services.Niri.state, screen.name)
+    property int scrollRest: 0
+
+    implicitWidth: row.implicitWidth
+    implicitHeight: Theme.bar2ButtonHeight
+    Layout.alignment: Qt.AlignVCenter
+
+    function iconFor(appId) {
+        const entry = DesktopEntries.heuristicLookup(appId);
+        return Quickshell.iconPath(entry ? entry.icon : appId, "application-x-executable");
+    }
+
+    // Scroll anywhere over the groups: next/previous workspace.
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: event => {
+            const r = Scroll.steps(root.scrollRest, event.angleDelta.y);
+            root.scrollRest = r.rest;
+            if (r.steps !== 0)
+                Services.Niri.action([r.steps > 0 ? "focus-workspace-down" : "focus-workspace-up"]);
+        }
+    }
+
+    RowLayout {
+        id: row
+        anchors.fill: parent
+        spacing: 6
+
+        Repeater {
+            model: root.groups
+
+            Rectangle {
+                id: group
+
+                required property var modelData
+
+                implicitWidth: icons.implicitWidth + 16
+                implicitHeight: Theme.bar2ButtonHeight
+                radius: Theme.bar2ButtonRadius
+                color: modelData.active ? Theme.accentSoft : Theme.groupFill
+                border.width: 1
+                border.color: modelData.active ? Theme.accentOutline : modelData.urgent ? Theme.critical : Theme.groupBorder
+
+                RowLayout {
+                    id: icons
+                    anchors.centerIn: parent
+                    spacing: 7
+
+                    Repeater {
+                        model: group.modelData.windows
+
+                        MouseArea {
+                            id: app
+
+                            required property var modelData
+
+                            implicitWidth: Theme.bar2AppIconSize
+                            implicitHeight: Theme.bar2ButtonHeight
+                            hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onClicked: mouse => {
+                                if (mouse.button === Qt.LeftButton)
+                                    Services.Niri.focusWindow(modelData.id);
+                            }
+
+                            IconImage {
+                                anchors.centerIn: parent
+                                implicitSize: Theme.bar2AppIconSize
+                                source: root.iconFor(app.modelData.appId)
+                                opacity: app.containsMouse || app.modelData.focused ? 1 : 0.85
+                            }
+
+                            Rectangle {
+                                visible: app.modelData.focused
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 0
+                                width: 5
+                                height: 5
+                                radius: 2.5
+                                color: Theme.accent
+                            }
+
+                            Tooltip {
+                                target: app
+                                hovered: app.containsMouse
+
+                                ThemedText {
+                                    text: app.modelData.title || app.modelData.appId
+                                    textFormat: Text.PlainText
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

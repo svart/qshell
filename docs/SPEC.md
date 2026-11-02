@@ -238,8 +238,9 @@ Design: canvas https://claude.ai/artifact/V8TaQLRvX8tFeTEYJREDbT (private;
 the mockup's accent is teal, the approved accent is the darker blue below).
 Not waybar parity any more: a modern, easy bar with dropdowns.
 
-- **Shape**: one full-width frosted bar, 36 px, 8 px from the sides and 6 px
-  from the top, radius 12; blur of the windows below (niri layer-rule, non-xray).
+- **Shape**: one full-width frosted bar, 36 px (as the old bar), flush with
+  the top and the sides, hairline at the bottom; text 18 px, icons 20 px,
+  app icons 24 px; blur of the windows below (niri layer-rule, non-xray).
 - **Palette** (whole shell: bar, dropdowns, notifications, OSD, dialogs):
   accent `#2b78e4` dark / `#0062cc` light (white text on it); glass alpha
   bar 0.55 dark / 0.66 light, panels 0.62 / 0.70; light tiles 0.55.

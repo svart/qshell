@@ -470,17 +470,33 @@ behavior checked on the laptop, docs updated when behavior changes.
 Gate: `QSHELL_NEWBAR=1` (Features.newBar) until the cutover task; the
 installed service keeps the old bar meanwhile.
 
-- [ ] **Task 20: New bar shell and workspaces** (L)
+- [x] **Task 20: New bar shell and workspaces** (L) — done 2026-11-02
   - Acceptance:
-    - [ ] Palette tokens in `Theme.qml` (accent blue, glass alphas) used by
-      the whole shell; notification/OSD/dialog colors follow.
-    - [ ] Stroke icon set (`components/Icon.qml`, paths in `lib/`).
-    - [ ] Full-width frosted bar (`NewBar.qml`), blur region, input only
-      on the bar; clock in the center; tray, layout pill, four values,
-      status icons, bell on the right, all live from existing services.
-    - [ ] Workspace groups from the niri event stream (`lib/niri.js`
-      reducer for workspaces and windows, tested); click focuses, scroll
-      switches workspaces.
+    - [x] Palette tokens in `Theme.qml` (accent `#2b78e4` / `#0062cc`, glass
+      alphas, text, divider, hover, warning, critical); notification, OSD
+      and dialog colors point at them.
+    - [x] Stroke icon set: `components/Icon.qml` draws `lib/iconpaths.js`
+      path data with QtQuick.Shapes (32 icons, render-checked at 16/24 px).
+    - [x] `NewBar.qml`: full-width frosted strip, 36 px as the old bar, flush
+      with the top and sides (user: first version floated 6/8 px off the
+      edges with radius 12 and 13 px text, "too small"; then 42 px was
+      "a little thicker"), hairline at the bottom; text 18 px as the old
+      bar, icons 20 px, app icons 24 px; blur on it; clock center; tray, layout
+      pill, CPU/memory/temperature/disk (disk = fuller of `/` and `/home`,
+      `lib/disk.js`), status icons (Wi-Fi level, Bluetooth when on, volume,
+      battery icon + %), bell with count. Screenshots in dark and light.
+    - [x] Workspace groups from the niri event stream (`lib/niri.js`
+      reducer: workspaces, windows, focus, layouts, urgency; 12 tests),
+      only workspaces with windows, column order, floating last.
+    - [x] Click focuses a window, scroll switches workspaces, EN pill
+      switches layout, bell opens the center (checked by user).
+  - Fixed on the way: tray symbolic icons were recolored to the old bar's
+    fixed white, invisible on the light bar.
+  - Files: `NewBar.qml`, `Theme.qml`, `Features.qml`, `shell.qml`,
+    `components/{Icon,UiText,BarButton,BatteryIcon}.qml`,
+    `modules/{Workspaces,ClockButton,LayoutPill,SystemValues,StatusButton,BellButton,Tray}.qml`,
+    `services/{Niri,Disk}.qml`, `lib/{niri,iconpaths,disk}.js`, tests
+
 - [ ] **Task 21: Calendar dropdown** (M)
 - [ ] **Task 22: Control center** (L) — includes the polkit rule for power
   modes (system change, ask first)

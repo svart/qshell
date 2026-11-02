@@ -69,10 +69,12 @@ RowLayout {
                 source: entry.modelData.icon
                 // GTK draws "-symbolic" icons in the text color; Qt draws them as shipped (dark).
                 layer.enabled: String(source).includes("-symbolic")
+                // In the text color: the old bar is always dark (white text),
+                // the new bar follows the light/dark palette.
                 layer.effect: MultiEffect {
-                    brightness: 1.0
+                    brightness: !Features.newBar || Theme.dark ? 1.0 : 0.0
                     colorization: 1.0
-                    colorizationColor: Theme.foreground
+                    colorizationColor: Features.newBar ? Theme.text : Theme.foreground
                 }
             }
 

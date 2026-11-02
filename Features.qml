@@ -19,6 +19,9 @@ Singleton {
     // layer-rule (place-within-backdrop) for "qshell-backdrop", in the dots
     // niri config; without it the blurred copy would cover the wallpaper.
     readonly property bool wallpaperBackdrop: wallpaper && Quickshell.env("QSHELL_WALLPAPER_BACKDROP") !== "0"
+    // v3 bar redesign: in development, only with QSHELL_NEWBAR=1 until the
+    // cutover (Task 24); the old bar runs otherwise.
+    readonly property bool newBar: Quickshell.env("QSHELL_NEWBAR") === "1"
     // Volume/brightness/microphone on-screen display.
     readonly property bool osd: Quickshell.env("QSHELL_OSD") !== "0"
 }

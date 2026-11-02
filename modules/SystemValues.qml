@@ -1,0 +1,72 @@
+// CPU, memory, temperature and disk in the bar. Temperature turns red at
+// the critical threshold; disk (the fuller of / and /home) yellow at 80 %
+// and red at 90 %. Click: system activity (Task 23).
+import QtQuick
+import QtQuick.Layouts
+import qs
+import qs.components
+import qs.services as Services
+import "../lib/format.js" as Format
+
+BarButton {
+    id: root
+
+    readonly property var disk: Services.Disk.fullest
+    readonly property string diskState: disk ? Format.stateAtLeast(disk.percent, Services.Disk.states) : ""
+    readonly property color diskColor: diskState === "critical" ? Theme.critical : diskState === "warning" ? Theme.warning : Theme.text
+    readonly property color temperatureColor: Services.Temperature.critical ? Theme.critical : Theme.text
+
+    spacing: 14
+
+    component Value: RowLayout {
+        property alias icon: valueIcon.name
+        property alias text: valueText.text
+        property color color: Theme.text
+
+        spacing: 5
+
+        Icon {
+            id: valueIcon
+            size: Theme.bar2ValueIconSize
+            color: parent.color
+        }
+
+        UiText {
+            id: valueText
+            color: parent.color
+            font.weight: Font.Medium
+            tabular: true
+        }
+    }
+
+    Value {
+        icon: "cpu"
+        text: Services.Cpu.usage[0] + "%"
+    }
+
+    Value {
+        icon: "memory"
+        text: Services.Memory.stats.percent + "%"
+    }
+
+    Value {
+        icon: "thermometer"
+        text: Services.Temperature.celsius + "°"
+        color: root.temperatureColor
+    }
+
+    Value {
+        icon: "disk"
+        text: root.disk ? root.disk.percent + "%" : "–"
+        color: root.diskColor
+    }
+
+    Tooltip {
+        target: root
+        hovered: root.containsMouse
+
+        ThemedText {
+            text: "CPU " + Services.Cpu.usage[0] + "%  ·  Memory " + Services.Memory.stats.usedGiB.toFixed(1) + " of " + Services.Memory.stats.totalGiB.toFixed(1) + " GiB  ·  " + Services.Temperature.celsius + " °C\n" + Services.Disk.mounts.map(m => m.mount + " " + m.percent + "%").join("  ·  ")
+        }
+    }
+}

@@ -126,6 +126,38 @@ Singleton {
     // supports ext-background-effect), light or dark per Appearance.
     readonly property bool dark: Appearance.dark
     readonly property string uiFontFamily: "Adwaita Sans"
+
+    // Palette (v3 redesign): one look for the bar, dropdowns, notifications,
+    // OSD and dialogs. Accent: a darker blue than Apple's, white text on it.
+    readonly property color accent: dark ? "#2b78e4" : "#0062cc"
+    readonly property color accentText: "#ffffff"
+    readonly property color accentSoft: dark ? Qt.rgba(43 / 255, 120 / 255, 228 / 255, 0.24) : Qt.rgba(0, 98 / 255, 204 / 255, 0.14)
+    readonly property color accentOutline: dark ? Qt.rgba(43 / 255, 120 / 255, 228 / 255, 0.65) : Qt.rgba(0, 98 / 255, 204 / 255, 0.45)
+    // Translucent glass: the compositor blurs what is behind.
+    readonly property color glassBar: dark ? Qt.rgba(30 / 255, 30 / 255, 34 / 255, 0.55) : Qt.rgba(248 / 255, 248 / 255, 250 / 255, 0.66)
+    readonly property color glassPanel: dark ? Qt.rgba(30 / 255, 30 / 255, 34 / 255, 0.62) : Qt.rgba(248 / 255, 248 / 255, 250 / 255, 0.70)
+    readonly property color glassBorder: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+    readonly property color tile: dark ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.55)
+    readonly property color text: dark ? "#ffffff" : "#1d1d1f"
+    readonly property color textSecondary: dark ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0, 0, 0, 0.55)
+    readonly property color divider: dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+    readonly property color hover: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
+    readonly property color pressed: dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10)
+    readonly property color groupFill: dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.04)
+    readonly property color groupBorder: dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.12)
+    readonly property color warning: dark ? "#ffd60a" : "#a15c00"
+    readonly property color critical: dark ? "#ff453a" : "#d70015"
+
+    // New bar (v3): full width, flush with the top edge, frosted. Text as
+    // large as the old bar's (18 px).
+    readonly property int bar2Height: 36
+    readonly property int bar2ButtonHeight: 30
+    readonly property int bar2ButtonRadius: 8
+    readonly property int bar2FontSize: 18
+    readonly property int bar2SmallFontSize: 14
+    readonly property int bar2IconSize: 20
+    readonly property int bar2ValueIconSize: 19
+    readonly property int bar2AppIconSize: 24
     readonly property int notificationWidth: 360
     readonly property int notificationMargin: 10
     readonly property int notificationSpacing: 8
@@ -140,20 +172,20 @@ Singleton {
     readonly property int notificationMaxPopups: 5
     readonly property int notificationAnimation: 220
     // Translucent: the compositor blurs what is behind (macOS "material").
-    readonly property color notificationBackground: dark ? Qt.rgba(36 / 255, 36 / 255, 38 / 255, 0.68) : Qt.rgba(248 / 255, 248 / 255, 250 / 255, 0.86)
-    readonly property color notificationBorder: dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.1)
-    readonly property color notificationText: dark ? "#ffffff" : "#1d1d1f"
-    readonly property color notificationSecondary: dark ? Qt.rgba(1, 1, 1, 0.6) : Qt.rgba(0, 0, 0, 0.5)
+    readonly property color notificationBackground: glassPanel
+    readonly property color notificationBorder: glassBorder
+    readonly property color notificationText: text
+    readonly property color notificationSecondary: textSecondary
     readonly property color notificationButton: dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.06)
     readonly property color notificationButtonHover: dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.12)
     readonly property color notificationField: dark ? Qt.rgba(0, 0, 0, 0.25) : Qt.rgba(1, 1, 1, 0.75)
     // Apple system red and blue.
-    readonly property color notificationCritical: dark ? "#ff453a" : "#ff3b30"
-    readonly property color notificationLink: dark ? "#0a84ff" : "#007aff"
+    readonly property color notificationCritical: critical
+    readonly property color notificationLink: accent
     // Notification center: one frosted sheet with lighter cards on it.
     readonly property int notificationCenterWidth: 380
     readonly property int notificationCenterTitleSize: 17
-    readonly property color notificationCenterCard: dark ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.65)
+    readonly property color notificationCenterCard: tile
     // Bar button: bell, bell with a slash for Do Not Disturb (Nerd Font).
     readonly property string notificationBell: "\u{f009a}"
     readonly property string notificationBellOff: "\u{f009b}"

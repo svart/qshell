@@ -2,6 +2,7 @@
 // IconTheme: same theme as GTK (org.gnome.desktop.interface icon-theme), so
 // tray icons such as fcitx5's input-keyboard-symbolic resolve as in waybar.
 // Entry point: one bar per screen.
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.modules
@@ -38,12 +39,30 @@ ShellRoot {
         PolkitDialog {}
     }
 
+    // One bar per screen: the v3 bar with QSHELL_NEWBAR=1 (Features.qml).
     Variants {
         model: Quickshell.screens
 
-        Bar {
+        Scope {
+            id: perScreen
+
             required property var modelData
-            screen: modelData
+
+            LazyLoader {
+                active: !Features.newBar
+
+                Bar {
+                    screen: perScreen.modelData
+                }
+            }
+
+            LazyLoader {
+                active: Features.newBar
+
+                NewBar {
+                    screen: perScreen.modelData
+                }
+            }
         }
     }
 }
