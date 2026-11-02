@@ -45,7 +45,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 - **Time zones through fixed offsets.** QML's JS engine has no `Intl`
   (checked: `typeof Intl === "undefined"`, `toLocaleString` ignores
   `timeZone`). Moscow and Shanghai have no DST, so constants are exact.
-- **Power profile:** sysfs does not raise inotify events, so poll every 10s
+- **Power profile:** sysfs does not raise inotify events, so poll every 1s
   and add `IpcHandler { target: "powerprofile" }`; `power.fish` calls
   `qs -c qshell ipc call powerprofile refresh`.
 - **Keybind actions stay in niri.** Volume, brightness and lock keys keep
@@ -73,8 +73,8 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 - [x] Task 5: niri service and Language
 - [x] Task 6: Audio and Backlight
 - [x] Task 7: Battery and Power profile
-- [ ] Task 8: CPU, Memory, Temperature
-- [ ] Task 9: Disk and Network
+- [x] Task 8: CPU, Memory, Temperature
+- [x] Task 9: Disk and Network
 - [ ] Task 10: Parity pass against waybar
 
 ### Checkpoint B

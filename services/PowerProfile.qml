@@ -1,6 +1,8 @@
 // ACPI platform profile (TLP sets it; no power-profiles-daemon here).
-// sysfs has no change notification: poll every 10 s like waybar did, and
-// `qs -c qshell ipc call powerprofile refresh` updates at once (power.fish).
+// The file has no change notification QML can watch (no inotify, no udev
+// event), so it is read every second: any change, including TLP's own on
+// AC plug, shows within a second. `qs -c qshell ipc call powerprofile
+// refresh` updates at once (power.fish, after a switch).
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -18,7 +20,7 @@ Singleton {
     }
 
     Timer {
-        interval: 10000
+        interval: 1000
         running: true
         repeat: true
         onTriggered: file.reload()

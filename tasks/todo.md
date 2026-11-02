@@ -146,7 +146,9 @@ behavior checked on the laptop, docs updated when behavior changes.
       "Empty in"/"Full in"/status. 25 tests.
     - [x] Blink white ≤20%, red ≤10% when not charging (frames checked with
       blinking forced on in a scratch copy).
-    - [x] Power profile from sysfs every 10 s; icons from powerprofile.sh,
+    - [x] Power profile from sysfs every 1 s (first 10 s like waybar's
+      interval: user found switching slow, since power.fish only signals
+      waybar); icons from powerprofile.sh,
       colors from style.css; tooltip `Power profile: X`;
       `qs ipc call powerprofile refresh` works.
     - [x] User check: unplug/plug AC; `power performance` then refresh.
@@ -156,29 +158,42 @@ behavior checked on the laptop, docs updated when behavior changes.
     `modules/Battery.qml`, `modules/PowerProfile.qml`, `lib/battery.js`,
     `tests/tst_battery.qml`
 
-- [ ] **Task 8: CPU, Memory, Temperature** (M)
-  - Acceptance: CPU % from `/proc/stat` deltas; memory % and GiB tooltip
-    from `/proc/meminfo`; temperature from `thermal_zone0`, red ≥75°C;
-    intervals match waybar.
-  - Verify: `make test` (parsers with fixtures); compare values with waybar
-    under load (`stress` or a build).
-  - Files: `services/Cpu.qml`, `services/Memory.qml`,
-    `services/Temperature.qml`, `modules/{Cpu,Memory,Temperature}.qml`,
-    `lib/proc.js`, `tests/tst_proc.qml`
-  - Depends on: 1
-
-- [ ] **Task 9: Disk and Network** (M)
+- [x] **Task 8: CPU, Memory, Temperature** (M) — done 2026-11-02
   - Acceptance:
-    - Disk `/home` via `df -B1 --output=used,size /home` every 60s;
-      tooltip and 80/90% colors.
-    - Network: SSID and signal from `iw dev wlan0 link`, up/down rates from
-      `/sys/class/net/<if>/statistics`; wifi/eth/disconnected formats;
-      tooltip; click opens `iwgtk`; 20s refresh.
-  - Verify: `make test` (`df`/`iw` parsers); toggle Wi-Fi off/on; download
-    something and compare rates with waybar.
-  - Files: `services/Disk.qml`, `services/Network.qml`,
-    `modules/{Disk,Network}.qml`, `lib/net.js`, `tests/tst_net.qml`
-  - Depends on: 1
+    - [x] CPU % from `/proc/stat` deltas as waybar (idle = idle + iowait,
+      total = all fields, truncated; first value since boot), every 10 s;
+      tooltip `Total: x%` + `CoreN: y%`.
+    - [x] Memory: used = MemTotal - MemAvailable, percent truncated, GiB in
+      0.01 steps; tooltip `used/totalGiB used` (1 decimal); every 30 s.
+    - [x] Temperature from `thermal_zone0`, rounded; red at ≥ 75 °C;
+      tooltip repeats the value; every 10 s.
+    - [x] Values checked by log against `free`, `/proc/stat`, the thermal
+      file (screen was locked, so no screenshot): memory 26% / 8.36 GiB vs
+      free 26% / 8.32 GiB; temperature 43; CPU 1% vs 0% independent.
+    - [x] Visual check next to waybar (user).
+  - Files: `services/{Cpu,Memory,Temperature}.qml`,
+    `modules/{Cpu,Memory,Temperature}.qml`, `lib/proc.js`, `tests/tst_proc.qml`
+
+- [x] **Task 9: Disk and Network** (M) — done 2026-11-02
+  - Acceptance:
+    - [x] Disk `/home` via `df -B1 --output=size,used` every 60 s; percent
+      = used * 100 / size truncated (waybar statvfs math; df's own Use%
+      differs); tooltip `411.2GiB/637.6GiB used` (waybar pow_format);
+      yellow ≥ 80%, red ≥ 90%.
+    - [x] Network: default-route interface from `/proc/net/route` (lowest
+      metric), signal from `/proc/net/wireless` (waybar dBm→% formula),
+      SSID from `iw dev <if> link`, rates from `/proc/net/dev` averaged
+      over 20 s; wifi/eth/disconnected formats and tooltips; click opens
+      `iwgtk`. Changes show at once via `ip monitor route link` (waybar
+      uses netlink events). Hidden until the first full read (startup
+      flickered disconnected → eth → wifi).
+    - [x] Checked by log: `Huawei-Guest (93%)`, up 11.1 kb/s vs kernel
+      11.3 kb/s, disk `64%` `411.2GiB/637.6GiB used`.
+    - [x] Visual check, click opens iwgtk, Wi-Fi off/on shows at once (user).
+  - Difference: waybar's tooltip rates divide by milliseconds (1000x too
+    small, waybar bug); ours are real. Only IPv4 default routes.
+  - Files: `services/{Disk,Network}.qml`, `modules/{Disk,Network}.qml`,
+    `lib/net.js`, `lib/format.js`, `tests/tst_net.qml`, `tests/tst_format.qml`
 
 - [ ] **Task 10: Parity pass against waybar** (S)
   - Acceptance: every row of the spec parity table checked side by side;
@@ -200,7 +215,8 @@ behavior checked on the laptop, docs updated when behavior changes.
       `make install` / `make uninstall`.
     - README: install, run, dev loop, tested Quickshell version.
     - Dots (after user approval): `niri.service.wants/qshell.service`
-      replaces `waybar.service`; `power.fish` calls the IPC refresh;
+      replaces `waybar.service`; `power.fish` calls
+      `qs -c qshell ipc call powerprofile refresh` (instant switch);
       waybar config kept for rollback.
   - Verify: reboot or relogin; bar starts; `systemctl --user status qshell`.
   - Files: `contrib/qshell.service`, `Makefile`, `README.md`; in dots:

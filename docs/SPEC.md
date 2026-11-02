@@ -37,7 +37,7 @@ wallpaper, multi-monitor customization beyond "one bar per screen".
 - Quickshell 0.3.2 (Arch `quickshell`), QML + JavaScript (V4 engine)
 - Qt 6.12 tooling: `qmllint`, `qmlformat`, `qmltestrunner`
   (`/usr/lib/qt6/bin/qmltestrunner`)
-- External tools kept at runtime: `df`, `iw`, `brightnessctl`, `udevadm`, and the
+- External tools kept at runtime: `df`, `iw`, `ip`, `brightnessctl`, `udevadm`, and the
   apps opened on click (`pavucontrol`, `iwgtk`, `gnome-calendar`)
 - No build step. Quickshell loads QML at runtime and hot-reloads on save.
 
@@ -181,7 +181,7 @@ modules padded 5px and spaced 5px; `|` separators between right modules.
 | Audio | volume icon (3 levels) + `%`; headphone icons on headphone port; ` ` prefix for Bluetooth; `󰖁` when muted | click opens `pavucontrol`; scroll changes volume |
 | Backlight | 10-step icon + `%` | scroll changes brightness |
 | Network | ` ssid` / ` eth` / `` | tooltip: ssid, signal %, up/down bits/s; click opens `iwgtk`; refresh 20s |
-| Power profile | icon per `platform_profile` | performance `#ff5555`, low-power `#50fa7b`; tooltip `Power profile: X`; refresh 10s and on IPC call |
+| Power profile | icon per `platform_profile` | performance `#ff5555`, low-power `#50fa7b`; tooltip `Power profile: X`; refresh 1s and on IPC call |
 | Temperature | ` N°C` (thermal_zone0, acpitz) | red at ≥75°C |
 | CPU | ` N%` | refresh 10s |
 | Memory | ` N%` | tooltip `used/total GiB used` (1 decimal); refresh 30s |
@@ -224,7 +224,7 @@ IPC instead of `pkill -SIGRTMIN+8 waybar`.
 | CPU, memory, temperature | waybar | `FileView` on `/proc`, `/sys` | native |
 | Backlight | waybar | read: `FileView` on sysfs, re-read on udev change events (`udevadm monitor`, long-lived); write: `brightnessctl` | sysfs has no inotify; QML has no udev or logind API |
 | Disk | waybar | `df` via `Process`, 60s | no native statvfs; stays external |
-| Network | waybar (nl80211) | counters: `FileView`; SSID and signal: `iw dev wlan0 link` | `Quickshell.Networking` is NetworkManager-only; see Open Questions |
+| Network | waybar (nl80211) | route, signal, counters: `FileView` on `/proc/net/*`; SSID: `iw dev <if> link`; changes: `ip monitor route link` (long-lived) | `Quickshell.Networking` is NetworkManager-only (iwd here, see Decisions) |
 | Clock and time zones | waybar | `SystemClock`; fixed UTC offsets (MSK +3, CST +8, no DST in either) | QML's JS engine has no `Intl` and ignores `timeZone` (verified 2026-11-02) |
 | Notifications (v2) | mako | `NotificationServer` + own popups and center | the original goal |
 
