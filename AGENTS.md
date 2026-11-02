@@ -4,7 +4,9 @@ Guidance for agents working in this repository.
 
 - What and why: `docs/SPEC.md`. Order of work: `tasks/plan.md`,
   `tasks/todo.md` (tick tasks there when done).
-- `services/` = data singletons, no visuals. `modules/` = visuals.
+- `services/` = data singletons, no visuals. Modules import them as
+  `import qs.services as Services` and write `Services.Audio.volume`:
+  services and modules may share a name (Audio, Backlight). `modules/` = visuals.
   `Theme.qml` = every color, font, size. `lib/*.js` = pure logic with
   tests in `tests/`.
 - Before a commit: `make check` (test + lint). Check behavior on the

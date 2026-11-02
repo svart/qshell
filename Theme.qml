@@ -17,6 +17,21 @@ Singleton {
     readonly property int modulePadding: 5
     readonly property int moduleMargin: 5
 
+    // Audio: waybar "pulseaudio" formats, verbatim (Nerd Font glyphs).
+    readonly property var audioFormats: ({
+            format: "{icon} {volume}%",
+            bluetooth: "\uf294 {icon} {volume}%",
+            muted: "\u{f0581}",
+            icons: {
+                headphone: ["\uf025 \uf026", "\uf025 \uf027", "\uf025 \uf028"],
+                default: ["\uf026", "\uf027", "\uf028"]
+            }
+        })
+
+    // Backlight: waybar "backlight" format and 10 level icons.
+    readonly property string backlightFormat: "{icon} {percent}%"
+    readonly property var backlightIcons: ["\u{f1a4e}", "\u{f1a4f}", "\u{f1a50}", "\u{f1a51}", "\u{f1a52}", "\u{f1a53}", "\u{f1a54}", "\u{f1a55}", "\u{f1a56}", "\u{f06e8}"]
+
     // Language module: waybar style.css #language { min-width: 35px }
     readonly property int languageMinWidth: 35
 

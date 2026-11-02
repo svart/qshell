@@ -2,13 +2,13 @@
 import QtQuick
 import Quickshell
 import qs.components
-import qs.services
+import qs.services as Services
 import "../lib/tz.js" as Tz
 
 BarText {
     id: root
 
-    text: Qt.formatDateTime(Time.now, "ddd yyyy-MM-dd HH:mm t")
+    text: Qt.formatDateTime(Services.Time.now, "ddd yyyy-MM-dd HH:mm t")
 
     HoverHandler {
         id: hover
@@ -23,7 +23,7 @@ BarText {
         hovered: hover.hovered
 
         CalendarGrid {
-            today: Time.now
+            today: Services.Time.now
         }
 
         // Blank line between calendar and zone list (waybar: "\n\n").
@@ -32,11 +32,11 @@ BarText {
         }
 
         Repeater {
-            model: Time.zones
+            model: Services.Time.zones
 
             ThemedText {
                 required property var modelData
-                text: modelData.name + " " + Qt.formatDateTime(Tz.inZone(Time.now, modelData.offsetMinutes), "ddd HH:mm")
+                text: modelData.name + " " + Qt.formatDateTime(Tz.inZone(Services.Time.now, modelData.offsetMinutes), "ddd HH:mm")
             }
         }
     }

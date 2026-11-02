@@ -37,7 +37,7 @@ wallpaper, multi-monitor customization beyond "one bar per screen".
 - Quickshell 0.3.2 (Arch `quickshell`), QML + JavaScript (V4 engine)
 - Qt 6.12 tooling: `qmllint`, `qmlformat`, `qmltestrunner`
   (`/usr/lib/qt6/bin/qmltestrunner`)
-- External tools kept at runtime: `df`, `iw`, `brightnessctl`, and the
+- External tools kept at runtime: `df`, `iw`, `brightnessctl`, `udevadm`, and the
   apps opened on click (`pavucontrol`, `iwgtk`, `gnome-calendar`)
 - No build step. Quickshell loads QML at runtime and hot-reloads on save.
 
@@ -132,6 +132,8 @@ Singleton {
 ```
 
 - Services expose `readonly` properties and plain functions; no visuals.
+  Modules import them namespaced (`import qs.services as Services`,
+  `Services.Audio.volume`), since a module and its service may share a name.
 - Parsing and formatting live in `lib/*.js` so they are unit-testable
   without a running compositor.
 - No literal colors, fonts, or sizes outside `Theme.qml`.
@@ -220,7 +222,7 @@ IPC instead of `pkill -SIGRTMIN+8 waybar`.
 | Language | waybar `niri/language` | `Socket` on `$NIRI_SOCKET` event stream | no process; the same stream gives workspaces later |
 | Power profile | `powerprofile.sh` + `SIGRTMIN+8` | `FileView` on sysfs + `IpcHandler` | script and signal hack removed |
 | CPU, memory, temperature | waybar | `FileView` on `/proc`, `/sys` | native |
-| Backlight | waybar | read: `FileView` on sysfs; write: `brightnessctl` | QML has no logind/D-Bus call API |
+| Backlight | waybar | read: `FileView` on sysfs, re-read on udev change events (`udevadm monitor`, long-lived); write: `brightnessctl` | sysfs has no inotify; QML has no udev or logind API |
 | Disk | waybar | `df` via `Process`, 60s | no native statvfs; stays external |
 | Network | waybar (nl80211) | counters: `FileView`; SSID and signal: `iw dev wlan0 link` | `Quickshell.Networking` is NetworkManager-only; see Open Questions |
 | Clock and time zones | waybar | `SystemClock`; fixed UTC offsets (MSK +3, CST +8, no DST in either) | QML's JS engine has no `Intl` and ignores `timeZone` (verified 2026-11-02) |

@@ -45,6 +45,10 @@ PanelWindow {
         Separator {}
         Language {}
         Separator {}
+        Audio {}
+        Separator {}
+        Backlight {}
+        Separator {}
         Clock {}
     }
 
