@@ -52,4 +52,29 @@ TestCase {
         compare(Calendar.weekdayOrder(0), [0, 1, 2, 3, 4, 5, 6]);
         compare(Calendar.weekdayOrder(1), [1, 2, 3, 4, 5, 6, 0]);
     }
+
+    // Expected values from GNU `date +%V` (ISO 8601: Monday first, week 1
+    // holds the year's first Thursday).
+    function test_isoWeek_data() {
+        return [
+            { tag: "2026-01-01 Thu", date: new Date(2026, 0, 1), expected: 1 },
+            { tag: "2026-11-01 Sun", date: new Date(2026, 10, 1), expected: 44 },
+            { tag: "2026-11-02 Mon", date: new Date(2026, 10, 2), expected: 45 },
+            { tag: "2026-12-28 Mon, week 53", date: new Date(2026, 11, 28), expected: 53 },
+            { tag: "2027-01-01 Fri belongs to 2026 week 53", date: new Date(2027, 0, 1), expected: 53 },
+            { tag: "2027-01-04 Mon", date: new Date(2027, 0, 4), expected: 1 },
+            { tag: "2024-12-30 Mon belongs to 2025 week 1", date: new Date(2024, 11, 30), expected: 1 },
+            { tag: "2021-01-03 Sun", date: new Date(2021, 0, 3), expected: 53 },
+        ];
+    }
+
+    function test_isoWeek(data) {
+        compare(Calendar.isoWeek(data.date), data.expected);
+    }
+
+    function test_shiftMonth() {
+        compare(Calendar.shiftMonth(2026, 10, 1), { year: 2026, month: 11 });
+        compare(Calendar.shiftMonth(2026, 11, 1), { year: 2027, month: 0 });
+        compare(Calendar.shiftMonth(2026, 0, -1), { year: 2025, month: 11 });
+    }
 }

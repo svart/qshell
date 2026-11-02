@@ -140,6 +140,7 @@ Singleton {
     readonly property color tile: dark ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.55)
     readonly property color text: dark ? "#ffffff" : "#1d1d1f"
     readonly property color textSecondary: dark ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0, 0, 0, 0.55)
+    readonly property color textFaint: dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.36)
     readonly property color divider: dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
     readonly property color hover: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
     readonly property color pressed: dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10)
@@ -158,6 +159,15 @@ Singleton {
     readonly property int bar2IconSize: 20
     readonly property int bar2ValueIconSize: 19
     readonly property int bar2AppIconSize: 24
+
+    // Dropdowns from the bar: frosted cards under their button.
+    readonly property int panelRadius: 16
+    readonly property int panelPadding: 16
+    readonly property int panelGap: 6
+    readonly property int panelTitleSize: 18
+    readonly property int panelTextSize: 15
+    readonly property int panelSmallSize: 13
+    readonly property int calendarWidth: 380
     readonly property int notificationWidth: 360
     readonly property int notificationMargin: 10
     readonly property int notificationSpacing: 8

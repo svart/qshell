@@ -1,12 +1,21 @@
-// Date and time in the bar center. Click: calendar (Task 21).
+// Date and time in the bar center. Click opens the calendar.
 import QtQuick
 import qs
 import qs.components
 import qs.services as Services
 
 BarButton {
+    id: root
+
     padding: 11
     spacing: 8
+    active: calendar.visible
+    onClicked: Menus.toggle(calendar)
+
+    CalendarPanel {
+        id: calendar
+        anchorItem: root
+    }
 
     UiText {
         text: Qt.formatDateTime(Services.Time.now, "ddd d MMM")

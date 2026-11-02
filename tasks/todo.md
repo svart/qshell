@@ -497,7 +497,21 @@ installed service keeps the old bar meanwhile.
     `modules/{Workspaces,ClockButton,LayoutPill,SystemValues,StatusButton,BellButton,Tray}.qml`,
     `services/{Niri,Disk}.qml`, `lib/{niri,iconpaths,disk}.js`, tests
 
-- [ ] **Task 21: Calendar dropdown** (M)
+- [x] **Task 21: Calendar dropdown** (M) — done 2026-11-02
+  - Acceptance:
+    - [x] `components/Dropdown.qml`: frosted card under a bar button,
+      grabbing popup through `Menus` (one open at a time; outside click,
+      bar click, Escape close), 6 px gap. Reused by the next dropdowns.
+    - [x] `modules/CalendarPanel.qml`: month grid Monday first with ISO
+      weeks (`lib/calendar.js` isoWeek, checked against `date +%V`),
+      today circled in the accent, weekends dimmed; previous / Today /
+      next; Local (zone abbreviation), Moscow and Shanghai with day and
+      offset (`lib/tz.js` relative: "Today, +2h", "Tomorrow, +7h");
+      "Open Calendar" (gnome-calendar). Reopens on the current month.
+      Tests pass in 4 local time zones. Checked by screenshots, forced
+      open, dark and light.
+    - [x] Click the clock opens/closes; navigation; outside click and
+      Escape close (checked by user).
 - [ ] **Task 22: Control center** (L) — includes the polkit rule for power
   modes (system change, ask first)
 - [ ] **Task 23: System activity and window menu** (M)

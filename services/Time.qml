@@ -9,8 +9,8 @@ Singleton {
 
     // Fixed UTC offsets (see lib/tz.js); only zones without DST.
     readonly property var zones: [
-        { name: "MSK", offsetMinutes: 3 * 60 },
-        { name: "CST", offsetMinutes: 8 * 60 },
+        { name: "MSK", city: "Moscow", offsetMinutes: 3 * 60 },
+        { name: "CST", city: "Shanghai", offsetMinutes: 8 * 60 },
     ]
 
     SystemClock {
