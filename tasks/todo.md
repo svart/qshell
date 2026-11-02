@@ -1,0 +1,200 @@
+# Tasks: qshell
+
+Spec: [docs/SPEC.md](../docs/SPEC.md). Plan: [plan.md](plan.md).
+Every task also meets the standing bar: `make test` and `make lint` clean,
+behavior checked on the laptop, docs updated when behavior changes.
+
+## Phase 0: Foundation and spikes
+
+- [x] **Task 1: Skeleton bar, theme, and test harness** (M) — done 2026-11-02
+  - Acceptance:
+    - [x] `qs -p .` shows a top bar on every output with the waybar
+      background, height, font, and exclusive zone; hot reload works.
+    - [x] `Theme.qml` singleton; `BarText` and `Separator` components;
+      `import qs` / `import qs.components` work in Quickshell 0.3.2.
+    - [x] `make test` runs `tests/tst_format.qml` (passes; a failing test
+      gives exit 2); `make lint`, `make fmt`, `make check` work.
+    - [x] Spike (`spikes/fileview.qml`): FileView reads `/proc/meminfo`,
+      `/proc/stat`, backlight and `platform_profile` sysfs files.
+      **`reload()` is asynchronous**: `text()` right after it returns the
+      old contents; read in `onLoaded`.
+  - Also found: `/usr/bin/qmllint` and `/usr/bin/qmlformat` are Qt 5 and
+    check nothing; lint needs generated qmldirs and absolute paths (see
+    SPEC tooling notes, `scripts/lint.sh`).
+  - Files: `shell.qml`, `Bar.qml`, `Theme.qml`, `components/BarText.qml`,
+    `components/Separator.qml`, `lib/format.js`, `tests/tst_format.qml`,
+    `Makefile`, `scripts/lint.sh`, `.gitignore`, `spikes/fileview.qml`
+
+- [ ] **Task 2: Clock with tooltip popup, calendar, and time zones** (M)
+  - Acceptance:
+    - Bar text `ddd yyyy-MM-dd HH:mm t`, updates on the minute (`SystemClock`).
+    - Hover shows a `Tooltip` popup anchored under the module: month grid
+      with week numbers (`%W` semantics), today/weekday/week colors, and
+      local/MSK/CST times; click opens `gnome-calendar`.
+    - `lib/calendar.js` and `lib/tz.js` have tests (month starts, year
+      boundary weeks, offsets).
+  - Verify: `make test`; compare tooltip with waybar's.
+  - Files: `services/Time.qml`, `modules/Clock.qml`,
+    `components/Tooltip.qml`, `components/CalendarGrid.qml`,
+    `lib/calendar.js`, `lib/tz.js`, `tests/tst_calendar.qml`
+  - Depends on: 1
+
+- [ ] **Task 3: Tray with menus** (S)
+  - Acceptance:
+    - All current tray items show (blueman, iwgtk-indicator, fcitx5,
+      Telegram, ...), spacing 10.
+    - Left click activates, right click opens the item's menu at the icon,
+      menu items work; middle click matches waybar.
+  - Verify: click through each item's menu.
+  - Files: `modules/Tray.qml`, `shell.qml`
+  - Depends on: 1
+
+### Checkpoint A
+- [ ] Tests and lint clean; tooltip and tray menu reliable on niri
+- [ ] Review with user before continuing
+
+## Phase 1: Waybar parity
+
+- [ ] **Task 4: Taskbar** (S)
+  - Acceptance: one 28px icon per window (spacing 3) via
+    `ToplevelManager`; icon from `DesktopEntries`, fallback icon if none;
+    tooltip = title; left click focuses; middle click closes; list updates
+    on open/close.
+  - Verify: open/close Telegram, Discord, Chromium, Alacritty; compare.
+  - Files: `modules/Taskbar.qml`, `shell.qml`
+  - Depends on: 2 (Tooltip)
+
+- [ ] **Task 5: niri service and Language** (M)
+  - Acceptance: `services/Niri.qml` keeps one `Socket` on `$NIRI_SOCKET`,
+    sends `"EventStream"`, parses events in `lib/niri.js`, and reconnects
+    if niri restarts the socket; Language shows `en`/`ru`, min width 35px,
+    updates on layout switch.
+  - Verify: `make test` (event parsing fixtures); switch layouts.
+  - Files: `services/Niri.qml`, `lib/niri.js`, `lib/layouts.js`,
+    `modules/Language.qml`, `tests/tst_niri.qml`
+  - Depends on: 1
+
+- [ ] **Task 6: Audio and Backlight** (M)
+  - Acceptance:
+    - Audio via `Pipewire.defaultAudioSink`: icon levels, headphone and
+      Bluetooth variants, muted icon; scroll step equals waybar's; click
+      opens `pavucontrol`.
+    - Backlight reads sysfs, 10-step icon + %; scroll runs `brightnessctl`
+      with waybar's step; reflects key presses within ~1s.
+  - Verify: change volume/brightness by keys, scroll, and pavucontrol;
+    plug headphones and a BT headset if available.
+  - Files: `modules/Audio.qml`, `services/Backlight.qml`,
+    `modules/Backlight.qml`, `lib/icons.js`, `tests/tst_icons.qml`
+  - Depends on: 1
+
+- [ ] **Task 7: Battery and Power profile** (M)
+  - Acceptance:
+    - Battery via `UPower`: 5-step icon, `N% - XhYm`, charging and full
+      variants; blink white ≤20%, red ≤10% when not charging.
+    - Power profile from sysfs every 10s; icon and colors as spec;
+      `IpcHandler` target `powerprofile` with `refresh()`.
+  - Verify: `make test` (time formatting); unplug/plug AC;
+    `power performance` + `qs -p . ipc call powerprofile refresh`.
+  - Files: `modules/Battery.qml`, `services/PowerProfile.qml`,
+    `modules/PowerProfile.qml`, `lib/format.js`, `tests/tst_format.qml`
+  - Depends on: 1
+
+- [ ] **Task 8: CPU, Memory, Temperature** (M)
+  - Acceptance: CPU % from `/proc/stat` deltas; memory % and GiB tooltip
+    from `/proc/meminfo`; temperature from `thermal_zone0`, red ≥75°C;
+    intervals match waybar.
+  - Verify: `make test` (parsers with fixtures); compare values with waybar
+    under load (`stress` or a build).
+  - Files: `services/Cpu.qml`, `services/Memory.qml`,
+    `services/Temperature.qml`, `modules/{Cpu,Memory,Temperature}.qml`,
+    `lib/proc.js`, `tests/tst_proc.qml`
+  - Depends on: 1
+
+- [ ] **Task 9: Disk and Network** (M)
+  - Acceptance:
+    - Disk `/home` via `df -B1 --output=used,size /home` every 60s;
+      tooltip and 80/90% colors.
+    - Network: SSID and signal from `iw dev wlan0 link`, up/down rates from
+      `/sys/class/net/<if>/statistics`; wifi/eth/disconnected formats;
+      tooltip; click opens `iwgtk`; 20s refresh.
+  - Verify: `make test` (`df`/`iw` parsers); toggle Wi-Fi off/on; download
+    something and compare rates with waybar.
+  - Files: `services/Disk.qml`, `services/Network.qml`,
+    `modules/{Disk,Network}.qml`, `lib/net.js`, `tests/tst_net.qml`
+  - Depends on: 1
+
+- [ ] **Task 10: Parity pass against waybar** (S)
+  - Acceptance: every row of the spec parity table checked side by side;
+    differences fixed or written down as accepted in the spec.
+  - Verify: checklist in this task filled in.
+  - Files: `modules/*`, `Theme.qml`, `docs/SPEC.md`
+  - Depends on: 2–9
+
+### Checkpoint B
+- [ ] Parity table complete; review with user
+
+## Phase 2: Cutover
+
+- [ ] **Task 11: Service, install, dots integration** (S)
+  - Acceptance:
+    - `contrib/qshell.service` (`ExecStart=/usr/bin/qs -c qshell`,
+      `PartOf=graphical-session.target`, `Restart=on-failure`);
+      `make install` / `make uninstall`.
+    - README: install, run, dev loop, tested Quickshell version.
+    - Dots (after user approval): `niri.service.wants/qshell.service`
+      replaces `waybar.service`; `power.fish` calls the IPC refresh;
+      waybar config kept for rollback.
+  - Verify: reboot or relogin; bar starts; `systemctl --user status qshell`.
+  - Files: `contrib/qshell.service`, `Makefile`, `README.md`; in dots:
+    the wants link, `.config/fish/functions/power.fish`
+  - Depends on: 10
+
+### Checkpoint C
+- [ ] 3 days daily use without manual restarts
+- [ ] Ask user before removing waybar config and `powerprofile.sh` from dots
+
+## Phase 3: Notifications
+
+- [ ] **Task 12: Notification server and popups** (M)
+  - Acceptance: `NotificationServer` with actions, images, inline reply
+    and body markup enabled; popups top right with app icon, summary,
+    body, action buttons, inline reply field; click runs default action;
+    normal times out, critical stays; `keepOnReload` so hot reload keeps
+    them. Runs on a test D-Bus name or with mako stopped during dev.
+  - Verify: `notify-send` with urgencies and actions
+    (`notify-send -A yes=Yes -A no=No`); a Telegram message: reply inline.
+  - Files: `services/Notifications.qml`, `components/NotificationCard.qml`,
+    `modules/NotificationPopups.qml`, `shell.qml`
+  - Depends on: 11
+
+- [ ] **Task 13: Notification center and bar badge** (M)
+  - Acceptance: panel from the bar badge and `IpcHandler` (`Mod+N` in
+    niri calls `qs -c qshell ipc call notifications toggle`); grouped by
+    app; dismiss one/group/all; DND toggle (popups suppressed, still
+    stored); badge shows unread count and DND.
+  - Verify: send 10 notifications from 3 apps; exercise every control.
+  - Files: `modules/NotificationCenter.qml`, `modules/NotificationBadge.qml`,
+    `services/Notifications.qml`
+  - Depends on: 12
+
+- [ ] **Task 14: Persistent history** (S)
+  - Acceptance: history saved to `~/.local/state/qshell/notifications.json`
+    (mode 0600, capped, e.g. 200 entries) via `FileView`/`JsonAdapter`;
+    restored on start as read-only entries; tests for the
+    serialize/trim logic.
+  - Verify: `make test`; send, restart the service, entries still there.
+  - Files: `services/Notifications.qml`, `lib/history.js`,
+    `tests/tst_history.qml`
+  - Depends on: 13
+
+- [ ] **Task 15: Cut over from mako** (XS)
+  - Acceptance (after user approval): dots wants link for `mako.service`
+    removed, mako disabled; `Mod+N` / `Mod+Shift+N` binds added in niri
+    config; qshell owns `org.freedesktop.Notifications` after login.
+  - Verify: `busctl --user status org.freedesktop.Notifications` shows qs.
+  - Files (dots): `.config/systemd/user/niri.service.wants/mako.service`,
+    `.config/niri/config.kdl`
+  - Depends on: 14
+
+### Checkpoint D
+- [ ] All v2 success criteria in the spec met; review with user

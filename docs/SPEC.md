@@ -1,0 +1,256 @@
+# Spec: qshell
+
+Status: **approved 2026-11-02**. Implementation in progress (see tasks/todo.md).
+
+## Objective
+
+Replace waybar (and later mako) on the user's laptop with a personal
+desktop shell written in [Quickshell](https://quickshell.org) (QML).
+
+- **v1 (parity):** a top bar that behaves like the current waybar config in
+  `~/work/dots/.config/waybar/` and looks close to it. This is a starting
+  point, not the goal.
+- **v2 (notifications):** a notification daemon, popups, and a notification
+  center with history, replacing mako.
+- **Later:** a different look and new features. The architecture must make a
+  full restyle cheap: change the theme and module visuals without touching
+  data code.
+
+Principle: implement with Quickshell's native modules where this gives a
+real gain (fewer processes and scripts, event-driven updates, one codebase,
+one theme). Keep an external tool where Quickshell has no native API or
+where the native path needs a system change.
+
+Out of scope for v1: workspaces widget, OSD, launcher, lock screen,
+wallpaper, multi-monitor customization beyond "one bar per screen".
+
+### Target machine
+
+- ThinkPad X1 Carbon (21CB), eDP-1 2240x1400, scale 1
+- Arch Linux, niri 26.04, quickshell 0.3.2, Qt 6.12
+- Wi-Fi: iwd (NetworkManager is not running), wlan0
+- Power: TLP, `/sys/firmware/acpi/platform_profile` (no power-profiles-daemon)
+- Audio: PipeWire
+
+## Tech Stack
+
+- Quickshell 0.3.2 (Arch `quickshell`), QML + JavaScript (V4 engine)
+- Qt 6.12 tooling: `qmllint`, `qmlformat`, `qmltestrunner`
+  (`/usr/lib/qt6/bin/qmltestrunner`)
+- External tools kept at runtime: `df`, `iw`, `brightnessctl`, and the
+  apps opened on click (`pavucontrol`, `iwgtk`, `gnome-calendar`)
+- No build step. Quickshell loads QML at runtime and hot-reloads on save.
+
+## Commands
+
+```sh
+qs -p .                        # run from the repo with hot reload (dev)
+qs -c qshell                   # run the installed config
+make run                       # same as qs -p .
+make test                      # qmltestrunner -input tests
+make lint                      # scripts/lint.sh: qmllint with generated qmldirs
+make fmt                       # qmlformat -i over all .qml files
+make check                     # test + lint
+make install                   # (Task 11) symlink repo to ~/.config/quickshell/qshell,
+                               # install contrib/qshell.service
+qs -c qshell ipc call <target> <fn>   # poke a running shell (IpcHandler)
+journalctl --user -u qshell -f        # logs when run as a service
+```
+
+Tooling notes (found in Task 1):
+
+- `/usr/bin/qmllint` and `/usr/bin/qmlformat` belong to Qt 5
+  (`qt5-declarative`) and silently pass everything. The Makefile uses the
+  Qt 6 tools in `/usr/lib/qt6/bin`.
+- Qt 6 `qmllint` exits 0 on warnings unless given `--max-warnings 0`.
+- Quickshell's `qs` / `qs.<dir>` modules exist only as generated qmldir
+  files in its runtime VFS, so `scripts/lint.sh` lints a temporary copy with
+  the same generated qmldir files. Files must be passed by absolute path, or
+  qmllint ignores their own qmldir.
+- `.qmlls.ini` (git-ignored) is created by Quickshell on run and gives
+  `qmlls` the import paths for editor support.
+
+## Project Structure
+
+```text
+shell.qml            # ShellRoot: one Bar per screen; later the notification server
+Bar.qml              # PanelWindow for one screen; places modules
+Theme.qml            # singleton: every color, font, size, spacing, duration
+services/            # singletons: data and actions only, no visuals
+  Niri.qml           #   niri IPC event stream over $NIRI_SOCKET
+  Cpu.qml Memory.qml Temperature.qml Disk.qml Backlight.qml
+  Network.qml PowerProfile.qml Time.qml
+modules/             # bar widgets: visuals only, read services
+  Taskbar.qml Tray.qml Language.qml Audio.qml Backlight.qml Network.qml
+  PowerProfile.qml Temperature.qml Cpu.qml Memory.qml Disk.qml
+  Battery.qml Clock.qml
+components/          # shared visuals: BarText, Separator, Tooltip, Popup, CalendarGrid
+lib/                 # pure JS (.pragma library): parsers and formatters
+tests/               # qmltestrunner tests for lib/ (tst_*.qml)
+scripts/lint.sh      # qmllint wrapper (see tooling notes)
+spikes/              # throwaway experiments that answered a question; not loaded by the shell
+contrib/qshell.service
+Makefile
+docs/                # SPEC.md, architecture notes
+tasks/               # plan.md, todo.md
+```
+
+The split matters: `services/` hold state, `modules/` + `Theme.qml` hold
+the look. A later restyle rewrites `modules/` and `Theme.qml` only.
+
+## Code Style
+
+```qml
+// services/Memory.qml
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import "../lib/meminfo.js" as Meminfo
+
+Singleton {
+    id: root
+
+    readonly property real usedGiB: stats.usedGiB
+    readonly property real totalGiB: stats.totalGiB
+    readonly property int percent: stats.percent
+
+    property var stats: Meminfo.parse("")
+
+    // reload() is asynchronous: read the new text in onLoaded, never right after reload().
+    FileView {
+        id: meminfo
+        path: "/proc/meminfo"
+        onLoaded: root.stats = Meminfo.parse(text())
+    }
+
+    Timer {
+        interval: 30000; running: true; repeat: true
+        onTriggered: meminfo.reload()
+    }
+}
+```
+
+- Services expose `readonly` properties and plain functions; no visuals.
+- Parsing and formatting live in `lib/*.js` so they are unit-testable
+  without a running compositor.
+- No literal colors, fonts, or sizes outside `Theme.qml`.
+- 4-space indent, `qmlformat` output is the reference.
+- Conventional commits (`feat(clock): ...`), like the sibling projects.
+
+## Testing Strategy
+
+- **Unit:** `lib/*.js` via `qmltestrunner` (`tests/tst_*.qml`, `QtTest`
+  `TestCase`). Covers parsers (`/proc/stat`, `/proc/meminfo`, `df`, `iw`
+  output, niri events), formatters (battery time, bits/s, percent icons),
+  calendar math (week numbers, month grid), time-zone offsets.
+- **Static:** `make lint` clean. Only `uncreatable-type` is disabled (false
+  positive on `PanelWindow`), in `scripts/lint.sh` with a comment.
+- **Runtime:** each module is checked side by side with the running waybar
+  on the real laptop: same values, same click and scroll behavior.
+- Visual details are checked by eye. No screenshot tests.
+
+## Boundaries
+
+- **Always:** keep `services/` free of visuals; put parsing in `lib/` with a
+  test; run `make test` and `make lint` before a commit; verify each module
+  against waybar before marking it done.
+- **Ask first:** any change in `~/work/dots` (waybar, mako, niri config,
+  `power.fish`, systemd wants links); switching the waybar/mako services
+  off; system changes (NetworkManager, packages); adding a dependency.
+- **Never:** route niri keybind actions (volume, brightness, lock) through
+  the shell, because they must keep working when the shell crashes; commit
+  secrets or notification contents; delete waybar/mako config before
+  qshell has run as the daily driver for a while.
+
+## Success Criteria
+
+### v1: waybar parity
+
+Bar: top edge, every output, height 36, layer top, exclusive zone;
+background `rgba(43,48,59,0.6)`, white text, JetBrainsMono NF 18px;
+modules padded 5px and spaced 5px; `|` separators between right modules.
+
+| Module | Shows | Interaction / state |
+|---|---|---|
+| Taskbar (left) | one 28px app icon per open window, spacing 3 | tooltip = title; left click focuses; middle click closes |
+| Tray | item icons, spacing 10 | left click activate; right click menu |
+| Language | layout short name (`en`, `ru`), min width 35px | updates on switch |
+| Audio | volume icon (3 levels) + `%`; headphone icons on headphone port; ` ` prefix for Bluetooth; `󰖁` when muted | click opens `pavucontrol`; scroll changes volume |
+| Backlight | 10-step icon + `%` | scroll changes brightness |
+| Network | ` ssid` / ` eth` / `` | tooltip: ssid, signal %, up/down bits/s; click opens `iwgtk`; refresh 20s |
+| Power profile | icon per `platform_profile` | performance `#ff5555`, low-power `#50fa7b`; tooltip `Power profile: X`; refresh 10s and on IPC call |
+| Temperature | ` N°C` (thermal_zone0, acpitz) | red at ≥75°C |
+| CPU | ` N%` | refresh 10s |
+| Memory | ` N%` | tooltip `used/total GiB used` (1 decimal); refresh 30s |
+| Disk (`/home`) | ` N%` | tooltip `used/total used`; yellow ≥80%, red ≥90%; refresh 60s |
+| Battery (BAT0) | level icon (5 steps) + `N% - XhYm`; charging and full variants | not charging: blink white at ≤20%, blink red at ≤10% (0.5s, alternate) |
+| Clock | `Mon 2026-11-02 04:31 CET` | tooltip: month calendar with week numbers on the left (today pink bold underlined, weekdays yellow, weeks dark gray) and a time list for local, Moscow, Shanghai; click opens `gnome-calendar` |
+
+Waybar defaults that the config does not set (scroll steps, CPU and
+temperature intervals, tray middle click) are checked on the running
+waybar and copied, not guessed.
+
+Done when: all rows match, the bar runs as a systemd user service for
+3 days as the daily driver, and `power.fish` refreshes the profile through
+IPC instead of `pkill -SIGRTMIN+8 waybar`.
+
+### v2: notifications
+
+- qshell owns `org.freedesktop.Notifications`; mako is off.
+- Popups at top right; normal ones time out, critical ones stay.
+- A timed-out notification moves to the center; it is never lost silently.
+- Action buttons, click runs the default action, inline reply where the
+  app supports it (Telegram).
+- Notification center: open from the bar and `Mod+N`; grouped by app;
+  dismiss one, dismiss a group, clear all; Do Not Disturb toggle.
+- Bar shows an unread count and DND state.
+- History survives a shell restart and logout (JSON file under
+  `~/.local/state/qshell/`); restored entries are read-only because the
+  sending app may be gone.
+
+## Native vs external decisions
+
+| Function | Today | qshell | Gain |
+|---|---|---|---|
+| Taskbar | waybar `wlr/taskbar` | `ToplevelManager` + `DesktopEntries` | native |
+| Tray | waybar | `SystemTray` + `DBusMenu` | native |
+| Audio | waybar pulseaudio | `Pipewire` (read and set volume) | native; enables an OSD later |
+| Battery | waybar, 60s poll | `UPower` | event-driven, no poll |
+| Language | waybar `niri/language` | `Socket` on `$NIRI_SOCKET` event stream | no process; the same stream gives workspaces later |
+| Power profile | `powerprofile.sh` + `SIGRTMIN+8` | `FileView` on sysfs + `IpcHandler` | script and signal hack removed |
+| CPU, memory, temperature | waybar | `FileView` on `/proc`, `/sys` | native |
+| Backlight | waybar | read: `FileView` on sysfs; write: `brightnessctl` | QML has no logind/D-Bus call API |
+| Disk | waybar | `df` via `Process`, 60s | no native statvfs; stays external |
+| Network | waybar (nl80211) | counters: `FileView`; SSID and signal: `iw dev wlan0 link` | `Quickshell.Networking` is NetworkManager-only; see Open Questions |
+| Clock and time zones | waybar | `SystemClock`; fixed UTC offsets (MSK +3, CST +8, no DST in either) | QML's JS engine has no `Intl` and ignores `timeZone` (verified 2026-11-02) |
+| Notifications (v2) | mako | `NotificationServer` + own popups and center | the original goal |
+
+Later candidates (not in v1/v2), with honest gain:
+
+- **Polkit agent** (`Services.Polkit`): no agent runs today, so GUI apps
+  cannot ask for a password. High gain, small effort.
+- **Volume/brightness OSD:** niri keeps spawning `pactl`/`brightnessctl`;
+  the shell only watches and draws. Visual gain only.
+- **Bluetooth popup** (`Quickshell.Bluetooth`) replacing the blueman
+  applet. Medium gain.
+- **Wi-Fi picker** replacing iwgtk: only with NetworkManager.
+- **Wallpaper** replacing `swaybg.service`: trivial; one fewer service.
+- **Lock screen** (`Pam` + session lock) replacing swaylock: possible, but
+  a shell crash while locked leaves no unlock UI. Low priority; keep
+  swaylock as fallback.
+- **Launcher** replacing wofi: large; only if wanted.
+
+## Decisions (2026-11-02)
+
+1. **Name:** `qshell`.
+2. **Network backend:** stay on iwd. The Network module uses `iw` for SSID
+   and signal; no Wi-Fi picker in the shell. Revisit NetworkManager (with
+   the iwd backend) only if a native Wi-Fi picker becomes a goal.
+3. **Parity strictness:** same behavior, close look. Small differences from
+   Qt vs GTK font rendering are accepted.
+4. **Git remote:** none for now.
+
+## Open Questions
+
+None.

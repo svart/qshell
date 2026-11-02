@@ -1,0 +1,17 @@
+# AGENTS.md
+
+Guidance for agents working in this repository.
+
+- What and why: `docs/SPEC.md`. Order of work: `tasks/plan.md`,
+  `tasks/todo.md` (tick tasks there when done).
+- `services/` = data singletons, no visuals. `modules/` = visuals.
+  `Theme.qml` = every color, font, size. `lib/*.js` = pure logic with
+  tests in `tests/`.
+- Before a commit: `make check` (test + lint). Check behavior on the
+  running laptop with `make run` (`qs -p .`) next to waybar.
+- Use Qt 6 tools from `/usr/lib/qt6/bin`; `/usr/bin/qmllint` and
+  `/usr/bin/qmlformat` are Qt 5 and pass everything.
+- `FileView.reload()` is asynchronous: read `text()` in `onLoaded`.
+- Ask before changing anything in `~/work/dots`, stopping waybar or mako,
+  or making system changes.
+- Conventional commits: `feat(clock): ...`, `fix(tray): ...`.
