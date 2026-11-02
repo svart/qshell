@@ -23,6 +23,16 @@ Singleton {
         action(["focus-window", "--id", String(id)]);
     }
 
+    // An action on a window. Actions that take --id get it; column actions
+    // (maximize, center, tabbed, move to workspace) work on the focused
+    // window, so it is focused first.
+    function windowAction(id, name, takesId) {
+        if (takesId)
+            action([name, "--id", String(id)]);
+        else
+            Quickshell.execDetached(["sh", "-c", 'niri msg action focus-window --id "$1" && niri msg action "$2"', "sh", String(id), name]);
+    }
+
     Socket {
         id: socket
 

@@ -1,7 +1,7 @@
 // Workspaces as groups of their windows' app icons (niri column order,
 // floating last), only workspaces with windows. The active group is tinted
 // with an accent outline; the focused window has a dot. Click focuses a
-// window; scroll switches workspaces. Right click: window menu (Task 23).
+// window, right click opens its window menu; scroll switches workspaces.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -27,6 +27,10 @@ Item {
     function iconFor(appId) {
         const entry = DesktopEntries.heuristicLookup(appId);
         return Quickshell.iconPath(entry ? entry.icon : appId, "application-x-executable");
+    }
+
+    WindowMenu {
+        id: windowMenu
     }
 
     // Scroll anywhere over the groups: next/previous workspace.
@@ -78,8 +82,13 @@ Item {
                             hoverEnabled: true
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: mouse => {
-                                if (mouse.button === Qt.LeftButton)
+                                if (mouse.button === Qt.LeftButton) {
                                     Services.Niri.focusWindow(modelData.id);
+                                } else {
+                                    windowMenu.window = modelData;
+                                    windowMenu.anchorItem = app;
+                                    Menus.toggle(windowMenu);
+                                }
                             }
 
                             IconImage {

@@ -550,7 +550,22 @@ installed service keeps the old bar meanwhile.
     battery itself "pending-charge": Battery.qml now reads the laptop
     battery; (3) hidden tiles still created the notification and Bluetooth
     services: now behind Loaders; (4) QML's sort is not stable (Wi-Fi order).
-- [ ] **Task 23: System activity and window menu** (M)
+- [ ] **Task 23: System activity and window menu** (M) — code done 2026-11-02, awaiting click check by user
+  - Acceptance:
+    - [x] CPU, memory and temperature sample every 2 s and keep 60 values
+      (`lib/graph.js` push/points, tested); the bar's values update every
+      2 s too.
+    - [x] `modules/SystemPanel.qml` from the bar's values: CPU graph and a
+      bar per thread, memory and temperature graphs (`components/Graph.qml`,
+      QtQuick.Shapes; temperature 20-100 °C, red when critical), `/` and
+      `/home` with the 80/90 % colors, "Open Process Monitor"
+      (alacritty -e htop). Screenshot after 24 s.
+    - [x] `modules/WindowMenu.qml` on right click of an app icon: maximize
+      column, fullscreen, float, center, tabbed, move to workspace
+      above/below, close (red), with the user's niri shortcuts; column
+      actions focus the window first (`Niri.windowAction`). Screenshot.
+    - [ ] Click checks: values open the panel; right click opens the menu
+      for that window; each action works (user check).
 - [ ] **Task 24: Polish and cutover** (M) — niri layer-rule for the bar
   (dots, ask first), old modules removed, docs
 

@@ -1,6 +1,6 @@
 // CPU, memory, temperature and disk in the bar. Temperature turns red at
 // the critical threshold; disk (the fuller of / and /home) yellow at 80 %
-// and red at 90 %. Click: system activity (Task 23).
+// and red at 90 %. Click opens system activity.
 import QtQuick
 import QtQuick.Layouts
 import qs
@@ -17,6 +17,13 @@ BarButton {
     readonly property color temperatureColor: Services.Temperature.critical ? Theme.critical : Theme.text
 
     spacing: 14
+    active: panel.visible
+    onClicked: Menus.toggle(panel)
+
+    SystemPanel {
+        id: panel
+        anchorItem: root
+    }
 
     component Value: RowLayout {
         property alias icon: valueIcon.name

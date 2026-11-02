@@ -169,6 +169,8 @@ Singleton {
     readonly property int panelSmallSize: 13
     readonly property int calendarWidth: 380
     readonly property int controlCenterWidth: 420
+    readonly property int systemPanelWidth: 400
+    readonly property int windowMenuWidth: 340
     readonly property int notificationWidth: 360
     readonly property int notificationMargin: 10
     readonly property int notificationSpacing: 8
