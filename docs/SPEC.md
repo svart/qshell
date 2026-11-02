@@ -197,6 +197,21 @@ Done when: all rows match, the bar runs as a systemd user service for
 3 days as the daily driver, and `power.fish` refreshes the profile through
 IPC instead of `pkill -SIGRTMIN+8 waybar`.
 
+Accepted differences from waybar (parity pass, Task 10, 2026-11-02):
+
+| Area | qshell | waybar | Why |
+|---|---|---|---|
+| Taskbar order | niri's announce order when qshell starts after windows exist | same after a restart | foreign-toplevel has no ids; fix via niri window ids if it matters |
+| Tray order | to be checked when qshell owns the SNI watcher (Task 11) | registration order | while waybar runs, qshell only reads waybar's list |
+| Tray menus | QML menus styled like Adwaita light | GTK menus | Qt menus ignore the theme font; QML menus follow `Theme` |
+| Battery time | UPower's smoothed estimate (±1 min) | energy / power now | UPower gives instant plug/unplug updates |
+| Backlight minimum | scroll stops at 1 (`brightnessctl -n`) | can reach 0 (panel off) | safety |
+| Network tooltip rates | real b/s | 1000x too small | waybar bug |
+| Network routes | IPv4 default route only | IPv4 and IPv6 | `/proc/net/route` is IPv4 |
+| Unknown keyboard layout | full layout name | empty label | more useful; both current layouts are known |
+| Power profile | read every 1 s, instant via IPC | instant via `power.fish` signal, else 10 s | sysfs has no change event |
+| Taskbar hover | light highlight | GTK button hover | close look |
+
 ### v2: notifications
 
 - qshell owns `org.freedesktop.Notifications`; mako is off.

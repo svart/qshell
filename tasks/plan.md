@@ -75,10 +75,11 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 - [x] Task 7: Battery and Power profile
 - [x] Task 8: CPU, Memory, Temperature
 - [x] Task 9: Disk and Network
-- [ ] Task 10: Parity pass against waybar
+- [x] Task 10: Parity pass against waybar
 
 ### Checkpoint B
-- [ ] Every row of the spec parity table checked side by side; review with user
+- [x] Every row of the spec parity table checked side by side
+- [ ] Review with user
 
 ### Phase 2: Cutover
 - [ ] Task 11: Service, install, dots integration

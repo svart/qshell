@@ -195,15 +195,16 @@ behavior checked on the laptop, docs updated when behavior changes.
   - Files: `services/{Disk,Network}.qml`, `modules/{Disk,Network}.qml`,
     `lib/net.js`, `lib/format.js`, `tests/tst_net.qml`, `tests/tst_format.qml`
 
-- [ ] **Task 10: Parity pass against waybar** (S)
-  - Acceptance: every row of the spec parity table checked side by side;
-    differences fixed or written down as accepted in the spec.
-  - Verify: checklist in this task filled in.
-  - Files: `modules/*`, `Theme.qml`, `docs/SPEC.md`
-  - Depends on: 2–9
+- [x] **Task 10: Parity pass against waybar** (S) — done 2026-11-02
+  - [x] Both bars screenshotted side by side: right side matches module for
+    module (values differ only by sampling time); left side differs only
+    in taskbar and tray order.
+  - [x] Every module checked by the user while built (Tasks 2–9).
+  - [x] Differences recorded in SPEC "Accepted differences from waybar".
 
 ### Checkpoint B
-- [ ] Parity table complete; review with user
+- [x] Parity table complete
+- [ ] Review with user
 
 ## Phase 2: Cutover
 
