@@ -17,6 +17,13 @@ Singleton {
     readonly property int modulePadding: 5
     readonly property int moduleMargin: 5
 
+    // Taskbar (waybar wlr/taskbar: "icon-size": 28, "spacing": 3; GTK button
+    // padding ~9px each side; hover is a light GTK-like button highlight)
+    readonly property int taskbarIconSize: 28
+    readonly property int taskbarSpacing: 3
+    readonly property int taskbarButtonPadding: 9
+    readonly property color taskbarHover: Qt.rgba(1, 1, 1, 0.15)
+
     // Tray (waybar: icon-size default 16, "spacing": 10)
     readonly property int trayIconSize: 16
     readonly property int traySpacing: 10

@@ -26,6 +26,10 @@ PanelWindow {
             bottom: parent.bottom
         }
         spacing: 0
+
+        Taskbar {
+            screen: bar.screen
+        }
     }
 
     RowLayout {
