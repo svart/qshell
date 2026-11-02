@@ -84,7 +84,7 @@ modules/             # bar widgets: visuals only, read services
   Taskbar.qml Tray.qml Language.qml Audio.qml Backlight.qml Network.qml
   PowerProfile.qml Temperature.qml Cpu.qml Memory.qml Disk.qml
   Battery.qml Clock.qml
-components/          # shared visuals: BarText, Separator, Tooltip, Popup, CalendarGrid
+components/          # shared visuals: ThemedText, BarText, Separator, Tooltip, CalendarGrid
 lib/                 # pure JS (.pragma library): parsers and formatters
 tests/               # qmltestrunner tests for lib/ (tst_*.qml)
 scripts/lint.sh      # qmllint wrapper (see tooling notes)

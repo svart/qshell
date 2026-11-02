@@ -25,19 +25,24 @@ behavior checked on the laptop, docs updated when behavior changes.
     `components/Separator.qml`, `lib/format.js`, `tests/tst_format.qml`,
     `Makefile`, `scripts/lint.sh`, `.gitignore`, `spikes/fileview.qml`
 
-- [ ] **Task 2: Clock with tooltip popup, calendar, and time zones** (M)
+- [x] **Task 2: Clock with tooltip popup, calendar, and time zones** (M) — done 2026-11-02
   - Acceptance:
-    - Bar text `ddd yyyy-MM-dd HH:mm t`, updates on the minute (`SystemClock`).
-    - Hover shows a `Tooltip` popup anchored under the module: month grid
-      with week numbers (`%W` semantics), today/weekday/week colors, and
-      local/MSK/CST times; click opens `gnome-calendar`.
-    - `lib/calendar.js` and `lib/tz.js` have tests (month starts, year
-      boundary weeks, offsets).
-  - Verify: `make test`; compare tooltip with waybar's.
-  - Files: `services/Time.qml`, `modules/Clock.qml`,
-    `components/Tooltip.qml`, `components/CalendarGrid.qml`,
-    `lib/calendar.js`, `lib/tz.js`, `tests/tst_calendar.qml`
-  - Depends on: 1
+    - [x] Bar text `ddd yyyy-MM-dd HH:mm t`, updates on the minute (`SystemClock`).
+    - [x] Popup under the module (`components/Tooltip.qml`, 500 ms delay):
+      month header, 2-letter weekdays from the locale (Sunday first for
+      en_US, as waybar), week numbers, today/weekday/week colors, then
+      MSK/CST times. Checked by screenshot with the tooltip forced open.
+    - [x] Hover shows/hides it with the delay; click opens `gnome-calendar`
+      (checked by user).
+    - [x] `lib/calendar.js`, `lib/tz.js` tested against `date`/`cal`;
+      tests pass with TZ=Europe/Berlin, UTC, America/New_York, Asia/Tokyo.
+  - Parity notes (from waybar 0.15.0 `clock.cpp`): `{tz_list}` skips the
+    local zone; week numbers use the config's `%W` (Monday-based) even
+    though rows start on Sunday, and the first row is numbered by the 1st of
+    the month. Copied as is.
+  - Files: `services/Time.qml`, `modules/Clock.qml`, `components/Tooltip.qml`,
+    `components/CalendarGrid.qml`, `components/ThemedText.qml`,
+    `lib/calendar.js`, `lib/tz.js`, `tests/tst_calendar.qml`, `tests/tst_tz.qml`
 
 - [ ] **Task 3: Tray with menus** (S)
   - Acceptance:

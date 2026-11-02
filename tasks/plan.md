@@ -61,7 +61,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 
 ### Phase 0: Foundation and spikes
 - [x] Task 1: Skeleton bar, theme, and test harness
-- [ ] Task 2: Clock with tooltip popup, calendar, and time zones
+- [x] Task 2: Clock with tooltip popup, calendar, and time zones
 - [ ] Task 3: Tray with menus
 
 ### Checkpoint A

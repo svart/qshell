@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.components
+import qs.modules
 
 PanelWindow {
     id: bar
@@ -36,12 +36,6 @@ PanelWindow {
         }
         spacing: 0
 
-        BarText {
-            text: "qshell"
-        }
-        Separator {}
-        BarText {
-            text: "skeleton"
-        }
+        Clock {}
     }
 }

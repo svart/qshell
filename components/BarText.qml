@@ -1,12 +1,9 @@
-// A text label styled like a waybar module (font, color, padding, margin).
+// A text label styled like a waybar module (padding, margin, full bar height).
 import QtQuick
 import QtQuick.Layouts
 import qs
 
-Text {
-    color: Theme.foreground
-    font.family: Theme.fontFamily
-    font.pixelSize: Theme.fontPixelSize
+ThemedText {
     verticalAlignment: Text.AlignVCenter
     leftPadding: Theme.modulePadding
     rightPadding: Theme.modulePadding
