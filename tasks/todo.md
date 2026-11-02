@@ -82,24 +82,34 @@ behavior checked on the laptop, docs updated when behavior changes.
 
 ## Phase 1: Waybar parity
 
-- [ ] **Task 4: Taskbar** (S)
-  - Acceptance: one 28px icon per window (spacing 3) via
-    `ToplevelManager`; icon from `DesktopEntries`, fallback icon if none;
-    tooltip = title; left click focuses; middle click closes; list updates
-    on open/close.
-  - Verify: open/close Telegram, Discord, Chromium, Alacritty; compare.
-  - Files: `modules/Taskbar.qml`, `shell.qml`
-  - Depends on: 2 (Tooltip)
+- [x] **Task 4: Taskbar** (S) — done 2026-11-02
+  - Acceptance:
+    - [x] One 28px icon per window on this bar's screen (`ToplevelManager`,
+      waybar "all-outputs": false), spacing 3 + ~9px GTK button padding;
+      icon via `DesktopEntries.heuristicLookup`, fallback
+      `application-x-executable`. Checked by screenshot next to waybar.
+    - [x] Tooltip = title; left click focuses; middle click closes; hover
+      highlight (checked by user).
+  - Known difference: on start, niri announces existing windows in its own
+    order, so after a qshell restart the order can differ from opening
+    order (waybar has the same problem after a restart). Fix if it
+    matters: sort by niri window id via `services/Niri.qml`.
+  - Files: `modules/Taskbar.qml`, `lib/screens.js`, `tests/tst_screens.qml`,
+    `Bar.qml`, `Theme.qml`
 
-- [ ] **Task 5: niri service and Language** (M)
-  - Acceptance: `services/Niri.qml` keeps one `Socket` on `$NIRI_SOCKET`,
-    sends `"EventStream"`, parses events in `lib/niri.js`, and reconnects
-    if niri restarts the socket; Language shows `en`/`ru`, min width 35px,
-    updates on layout switch.
-  - Verify: `make test` (event parsing fixtures); switch layouts.
-  - Files: `services/Niri.qml`, `lib/niri.js`, `lib/layouts.js`,
-    `modules/Language.qml`, `tests/tst_niri.qml`
-  - Depends on: 1
+- [x] **Task 5: niri service and Language** (M) — done 2026-11-02
+  - Acceptance:
+    - [x] `services/Niri.qml`: one `Socket` on `$NIRI_SOCKET`, sends
+      `"EventStream"`, events reduced by `lib/niri.js` (tested), reconnects
+      after 1 s if the socket drops.
+    - [x] Language shows `en`/`ru` from the XKB registry (`services/Xkb.qml`,
+      `lib/xkb.js`, tested; variants inherit the layout's short name), min
+      width 35px + padding, centered. Switched live with
+      `niri msg action switch-layout next` (screenshot), then restored.
+  - Waybar parity (0.15.0 `niri/language.cpp`): no tooltip, no clicks.
+    Difference: an unknown layout shows its full name; waybar shows "".
+  - Files: `services/Niri.qml`, `services/Xkb.qml`, `modules/Language.qml`,
+    `lib/niri.js`, `lib/xkb.js`, `tests/tst_niri.qml`, `tests/tst_xkb.qml`
 
 - [ ] **Task 6: Audio and Backlight** (M)
   - Acceptance:

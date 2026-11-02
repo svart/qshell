@@ -17,6 +17,9 @@ Singleton {
     readonly property int modulePadding: 5
     readonly property int moduleMargin: 5
 
+    // Language module: waybar style.css #language { min-width: 35px }
+    readonly property int languageMinWidth: 35
+
     // Taskbar (waybar wlr/taskbar: "icon-size": 28, "spacing": 3; GTK button
     // padding ~9px each side; hover is a light GTK-like button highlight)
     readonly property int taskbarIconSize: 28

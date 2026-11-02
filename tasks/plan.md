@@ -69,8 +69,8 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 - [x] Tooltip and tray menu work on niri; review with user
 
 ### Phase 1: Waybar parity
-- [ ] Task 4: Taskbar
-- [ ] Task 5: niri service and Language
+- [x] Task 4: Taskbar
+- [x] Task 5: niri service and Language
 - [ ] Task 6: Audio and Backlight
 - [ ] Task 7: Battery and Power profile
 - [ ] Task 8: CPU, Memory, Temperature

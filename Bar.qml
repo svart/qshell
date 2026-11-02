@@ -43,6 +43,8 @@ PanelWindow {
 
         Tray {}
         Separator {}
+        Language {}
+        Separator {}
         Clock {}
     }
 
