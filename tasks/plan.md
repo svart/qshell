@@ -88,7 +88,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 - [ ] 3 days as daily driver without restarts; then remove waybar from wants
 
 ### Phase 3: Notifications
-- [ ] Task 12: Notification server and popups
+- [x] Task 12: Notification server and popups
 - [ ] Task 13: Notification center and bar badge
 - [ ] Task 14: Persistent history
 - [ ] Task 15: Cut over from mako

@@ -28,6 +28,8 @@ waybar.service`), or two bars stack.
 
 ```sh
 make run      # qs -p . : a second bar from the working tree, hot reload
+make run-notifications   # same, plus the notification daemon (in development);
+                         # stops mako, which D-Bus starts again afterwards
 make check    # unit tests (lib/) and qmllint
 qs -c qshell ipc show                         # IPC targets of the running shell
 qs -c qshell ipc call powerprofile refresh    # e.g. after switching the profile

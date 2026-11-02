@@ -1,0 +1,78 @@
+import QtQuick
+import QtTest
+import "../lib/notify.js" as Notify
+
+TestCase {
+    name: "Notify"
+
+    function test_sanitizeBody_data() {
+        return [
+            { tag: "plain", input: "hello", expected: "hello" },
+            { tag: "newlines to br", input: "a\nb", expected: "a<br>b" },
+            { tag: "basic tags kept", input: "<b>bold</b> <i>it</i> <u>u</u>", expected: "<b>bold</b> <i>it</i> <u>u</u>" },
+            { tag: "attributes on basic tags dropped", input: "<b style=\"color:red\">x</b>", expected: "<b>x</b>" },
+            { tag: "img removed (no remote fetch)", input: "hi<img src=\"http://tracker.example/p.png\"/>there", expected: "hithere" },
+            { tag: "unknown tags removed, text kept", input: "<span foo=1>x</span><font color=red>y</font>", expected: "xy" },
+            { tag: "http link kept", input: "<a href=\"https://example.org/x?a=1&amp;b=2\">site</a>", expected: "<a href=\"https://example.org/x?a=1&amp;b=2\">site</a>" },
+            { tag: "mailto link kept", input: "<a href=\"mailto:a@b.c\">mail</a>", expected: "<a href=\"mailto:a@b.c\">mail</a>" },
+            { tag: "file link dropped", input: "<a href=\"file:///etc/passwd\">x</a>", expected: "x" },
+            { tag: "javascript link dropped", input: "<a href='javascript:alert(1)'>x</a>", expected: "x" },
+            { tag: "entities kept", input: "a &lt; b &amp; c", expected: "a &lt; b &amp; c" },
+            { tag: "uppercase tags", input: "<B>x</B><IMG SRC=x>", expected: "<b>x</b>" },
+        ];
+    }
+
+    function test_sanitizeBody(data) {
+        compare(Notify.sanitizeBody(data.input), data.expected);
+    }
+
+    // urgency: 0 low, 1 normal, 2 critical (NotificationUrgency order).
+    function test_popupTimeout_data() {
+        const d = { low: 5000, normal: 8000 };
+        return [
+            { tag: "app timeout wins (ms, notify-send -t 3000)", expire: 3000, urgency: 1, expected: 3000 },
+            { tag: "unset -> normal default", expire: -1, urgency: 1, expected: 8000 },
+            { tag: "zero -> default (kept in the center anyway)", expire: 0, urgency: 1, expected: 8000 },
+            { tag: "low default", expire: -1, urgency: 0, expected: 5000 },
+            { tag: "critical stays", expire: 3000, urgency: 2, expected: 0 },
+        ];
+    }
+
+    function test_popupTimeout(data) {
+        compare(Notify.popupTimeout(data.expire, data.urgency, { low: 5000, normal: 8000 }), data.expected);
+    }
+
+    function test_buttonActions() {
+        const actions = [{ identifier: "default", text: "Open" }, { identifier: "mail-mark-read", text: "Mark as read" }];
+        compare(Notify.buttonActions(actions).map(a => a.identifier), ["mail-mark-read"]);
+        compare(Notify.defaultAction(actions).text, "Open");
+        compare(Notify.defaultAction([]), null);
+    }
+
+    function test_iconUrl() {
+        compare(Notify.iconUrl("/tmp/avatar.png"), "file:///tmp/avatar.png");
+        compare(Notify.iconUrl("file:///tmp/a.png"), "file:///tmp/a.png");
+        compare(Notify.iconUrl("image://qsimage/191/1"), "image://qsimage/191/1");
+        compare(Notify.iconUrl(""), "");
+        compare(Notify.iconUrl("telegram"), "", "icon names are resolved elsewhere");
+    }
+
+    // macOS-style ages.
+    function test_relativeTime_data() {
+        const now = new Date(2026, 10, 2, 12, 0, 0).getTime();
+        const m = 60000;
+        return [
+            { tag: "now", t: now - 30 * 1000, now: now, expected: "now" },
+            { tag: "future clock skew", t: now + 5000, now: now, expected: "now" },
+            { tag: "minutes", t: now - 2 * m, now: now, expected: "2m ago" },
+            { tag: "59 minutes", t: now - 59 * m, now: now, expected: "59m ago" },
+            { tag: "hours", t: now - 3 * 60 * m, now: now, expected: "3h ago" },
+            { tag: "days", t: now - 2 * 24 * 60 * m, now: now, expected: "2d ago" },
+        ];
+    }
+
+    function test_relativeTime(data) {
+        compare(Notify.relativeTime(data.t, data.now), data.expected);
+    }
+
+}

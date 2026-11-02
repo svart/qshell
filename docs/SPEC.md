@@ -76,6 +76,7 @@ Tooling notes (found in Task 1):
 shell.qml            # ShellRoot: one Bar per screen; later the notification server
 Bar.qml              # PanelWindow for one screen; places modules
 Theme.qml            # singleton: every color, font, size, spacing, duration
+Appearance.qml       # singleton: light/dark mode (system color scheme or IPC)
 services/            # singletons: data and actions only, no visuals
   Niri.qml           #   niri IPC event stream over $NIRI_SOCKET
   Cpu.qml Memory.qml Temperature.qml Disk.qml Backlight.qml
@@ -216,6 +217,9 @@ Accepted differences from waybar (parity pass, Task 10, 2026-11-02):
 
 - qshell owns `org.freedesktop.Notifications`; mako is off.
 - Popups at top right; normal ones time out, critical ones stay.
+- macOS-style banners on a blurred background, in a light and a dark
+  palette; "auto" follows the system color scheme
+  (`org.gnome.desktop.interface color-scheme`), IPC can override.
 - A timed-out notification moves to the center; it is never lost silently.
 - Action buttons, click runs the default action, inline reply where the
   app supports it (Telegram).

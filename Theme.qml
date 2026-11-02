@@ -122,6 +122,40 @@ Singleton {
     readonly property int tooltipPaddingY: 6
     readonly property int tooltipDelay: 500
 
+    // Notifications: macOS-style banners on a blurred background (niri
+    // supports ext-background-effect), light or dark per Appearance.
+    readonly property bool dark: Appearance.dark
+    readonly property string uiFontFamily: "Adwaita Sans"
+    readonly property int notificationWidth: 360
+    readonly property int notificationMargin: 10
+    readonly property int notificationSpacing: 8
+    readonly property int notificationPadding: 12
+    readonly property int notificationRadius: 18
+    readonly property int notificationIconSize: 40
+    readonly property int notificationBadgeSize: 18
+    readonly property int notificationSummarySize: 14
+    readonly property int notificationBodySize: 13
+    readonly property int notificationSmallSize: 12
+    readonly property int notificationBodyLines: 4
+    readonly property int notificationMaxPopups: 5
+    readonly property int notificationAnimation: 220
+    // Translucent: the compositor blurs what is behind (macOS "material").
+    readonly property color notificationBackground: dark ? Qt.rgba(36 / 255, 36 / 255, 38 / 255, 0.68) : Qt.rgba(248 / 255, 248 / 255, 250 / 255, 0.86)
+    readonly property color notificationBorder: dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.1)
+    readonly property color notificationText: dark ? "#ffffff" : "#1d1d1f"
+    readonly property color notificationSecondary: dark ? Qt.rgba(1, 1, 1, 0.6) : Qt.rgba(0, 0, 0, 0.5)
+    readonly property color notificationButton: dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.06)
+    readonly property color notificationButtonHover: dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.12)
+    readonly property color notificationField: dark ? Qt.rgba(0, 0, 0, 0.25) : Qt.rgba(1, 1, 1, 0.75)
+    // Apple system red and blue.
+    readonly property color notificationCritical: dark ? "#ff453a" : "#ff3b30"
+    readonly property color notificationLink: dark ? "#0a84ff" : "#007aff"
+    // Popup time when the app gives none; critical stays until dismissed.
+    readonly property var notificationTimeouts: ({
+            low: 5000,
+            normal: 8000
+        })
+
     // Pango <big> scales text by 1.2; waybar's clock tooltip wraps the calendar in it.
     readonly property real bigScale: 1.2
 

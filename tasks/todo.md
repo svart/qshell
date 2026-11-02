@@ -234,17 +234,43 @@ behavior checked on the laptop, docs updated when behavior changes.
 
 ## Phase 3: Notifications
 
-- [ ] **Task 12: Notification server and popups** (M)
-  - Acceptance: `NotificationServer` with actions, images, inline reply
-    and body markup enabled; popups top right with app icon, summary,
-    body, action buttons, inline reply field; click runs default action;
-    normal times out, critical stays; `keepOnReload` so hot reload keeps
-    them. Runs on a test D-Bus name or with mako stopped during dev.
-  - Verify: `notify-send` with urgencies and actions
-    (`notify-send -A yes=Yes -A no=No`); a Telegram message: reply inline.
+- [x] **Task 12: Notification server and popups** (M) — done 2026-11-02
+  - Feature flag: only with `QSHELL_NOTIFICATIONS=1` (`make run-notifications`
+    stops mako and sets it). The installed service loads from the repo, so
+    unfinished notification code must not run there; removed in Task 15.
+  - Acceptance:
+    - [x] `NotificationServer` with actions, images, inline reply, body
+      markup (sanitized by `lib/notify.js`: no `<img>`, only http/https/mailto
+      links), `keepOnReload`.
+    - [x] Popups top right under the bar (overlay layer, zone 0, keyboard
+      only on click), newest first, at most 5; dark rounded cards (Theme),
+      red border for critical; app icon/name, summary, body (6 lines),
+      image, action buttons, reply field.
+    - [x] Timeouts measured: app `-t 3000` 3.0 s; low 5.0 s; normal 8 s;
+      replaced (`notify-send -r`) restarts: 8.0 s after the replacement;
+      app `CloseNotification` removes at once; critical stays. Popup
+      timeout hides only the popup: the notification stays tracked.
+    - [x] Click runs the default action, buttons run actions, x / middle
+      click dismiss, right click hides; hover pauses the timer; Telegram
+      inline reply (checked by user; design approved).
+  - Look (user request: macOS style, light and dark): banners on a real
+    blurred background (niri supports ext-background-effect; Quickshell
+    `BackgroundEffect.blurRegion`, per-card rounded regions also used as the
+    input mask), radius 18, app icon 40px or the app's image (round) with
+    an app-icon badge, bold title + age ("now", "2m ago"), body 4 lines;
+    on hover: x instead of the age, action buttons, reply field. Cards
+    slide in/out from the right. Palettes in `Theme.qml` switch on
+    `Appearance.dark`: "auto" follows `org.gnome.desktop.interface
+    color-scheme` (gsettings monitor), `qs ipc call appearance
+    setMode dark|light|auto` overrides until restart. Checked by
+    screenshots in both modes, hover forced in a scratch copy.
+  - Bugs found while testing: `expireTimeout` is in ms, not s; a JS-array
+    model rebuilt every card (restarting all timers) on each change, now a
+    `ListModel`.
   - Files: `services/Notifications.qml`, `components/NotificationCard.qml`,
-    `modules/NotificationPopups.qml`, `shell.qml`
-  - Depends on: 11
+    `modules/NotificationPopups.qml`, `lib/notify.js`, `tests/tst_notify.qml`,
+    `Appearance.qml`, `lib/appearance.js`, `tests/tst_appearance.qml`,
+    `shell.qml`, `Theme.qml`, `Makefile`, `README.md`
 
 - [ ] **Task 13: Notification center and bar badge** (M)
   - Acceptance: panel from the bar badge and `IpcHandler` (`Mod+N` in
