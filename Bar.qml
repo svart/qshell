@@ -51,6 +51,12 @@ PanelWindow {
         Separator {}
         PowerProfile {}
         Separator {}
+        Temperature {}
+        Separator {}
+        Cpu {}
+        Separator {}
+        Memory {}
+        Separator {}
         Battery {}
         Separator {}
         Clock {}

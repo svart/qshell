@@ -58,6 +58,14 @@ Singleton {
             "low-power": "#50fa7b"
         })
 
+    // CPU, memory, temperature: waybar formats (memory "{}" is the percentage).
+    readonly property string cpuFormat: "\uf2db {usage}%"
+    readonly property string memoryFormat: "\uf0c9 {percentage}%"
+    readonly property string memoryTooltipFormat: "{used}/{total}GiB used"
+    readonly property string temperatureFormat: "\uf2c9 {temperatureC}\u00b0C"
+    // style.css #temperature.critical { color: red }
+    readonly property color temperatureCriticalColor: "red"
+
     // Language module: waybar style.css #language { min-width: 35px }
     readonly property int languageMinWidth: 35
 
