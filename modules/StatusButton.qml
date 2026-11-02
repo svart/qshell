@@ -21,19 +21,19 @@ BarButton {
     }
 
     Icon {
-        size: Theme.bar2IconSize
+        size: Theme.barIconSize
         name: Services.Network.state === "wifi" ? IconPaths.wifiIcon(Services.Network.signalStrength) : Services.Network.state === "ethernet" ? "ethernet" : "wifi-off"
         color: Services.Network.state === "disconnected" ? Theme.textSecondary : Theme.text
     }
 
     Icon {
-        size: Theme.bar2IconSize
+        size: Theme.barIconSize
         visible: Features.bluetooth && Services.Bluetooth.enabled
         name: "bluetooth"
     }
 
     Icon {
-        size: Theme.bar2IconSize
+        size: Theme.barIconSize
         visible: Services.Audio.ready
         name: IconPaths.volumeIcon(Services.Audio.volume, Services.Audio.muted)
     }
@@ -43,7 +43,7 @@ BarButton {
         spacing: 5
 
         BatteryIcon {
-            size: Theme.bar2IconSize - 2
+            size: Theme.barIconSize - 2
             level: Services.Battery.capacity
             charging: Services.Battery.status === "Charging"
         }

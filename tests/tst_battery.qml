@@ -5,14 +5,6 @@ import "../lib/battery.js" as Battery
 TestCase {
     name: "Battery"
 
-    // Your waybar battery config, ASCII stand-ins for the glyphs.
-    readonly property var formats: ({
-        "format": "{icon}  {capacity}% - {time}",
-        "format-charging": "{icon}  Z {capacity}% - {time}",
-        "format-full": "{icon}  Z full",
-        "format-time": "{H}h{M}m",
-        "icons": ["0", "1", "2", "3", "4"]
-    })
     readonly property var states: ({ good: 95, warning: 20, critical: 10 })
 
     // UPower state names -> waybar status (battery.cpp precedence rules).
@@ -59,32 +51,6 @@ TestCase {
         compare(Battery.formatTime(1064, "{H}h{M}m"), "0h17m");
         compare(Battery.formatTime(0, "{H}h{M}m"), "", "unknown time: empty");
         compare(Battery.formatTime(59, "{H}h{M}m"), "", "under a minute: 0h0m is empty in waybar");
-    }
-
-    function test_label_data() {
-        return [
-            { tag: "discharging", info: { status: "Discharging", capacity: 62, seconds: 13380 }, expected: "3  62% - 3h43m" },
-            { tag: "charging", info: { status: "Charging", capacity: 76, seconds: 1064 }, expected: "3  Z 76% - 0h17m" },
-            { tag: "full", info: { status: "Full", capacity: 100, seconds: 0 }, expected: "4  Z full" },
-            { tag: "plugged keeps the dash (waybar)", info: { status: "Plugged", capacity: 80, seconds: 0 }, expected: "4  80% - " },
-        ];
-    }
-
-    function test_label(data) {
-        compare(Battery.label(data.info, formats, states), data.expected);
-    }
-
-    function test_tooltip() {
-        compare(Battery.tooltip({ status: "Discharging", seconds: 13380 }, formats), "Empty in 3h43m");
-        compare(Battery.tooltip({ status: "Charging", seconds: 1064 }, formats), "Full in 0h17m");
-        compare(Battery.tooltip({ status: "Plugged", seconds: 0 }, formats), "Plugged");
-    }
-
-    function test_blinking() {
-        verify(Battery.blinking("Discharging", "warning"));
-        verify(Battery.blinking("Plugged", "critical"));
-        verify(!Battery.blinking("Charging", "critical"));
-        verify(!Battery.blinking("Discharging", "good"));
     }
 
     function test_statusLine() {

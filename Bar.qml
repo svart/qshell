@@ -1,4 +1,6 @@
-// The top bar on one screen. Modules are added to the left and right rows.
+// The bar on one screen: one full-width frosted strip along the top edge.
+// Left: workspace groups; center: clock; right: tray, layout, system
+// values, status, notifications.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -15,85 +17,78 @@ PanelWindow {
         right: true
     }
     implicitHeight: Theme.barHeight
-    color: Theme.barBackground
+    color: "transparent"
     WlrLayershell.namespace: "qshell-bar"
+    BackgroundEffect.blurRegion: Region {
+        item: background
+    }
 
-    RowLayout {
-        id: left
-        anchors {
-            left: parent.left
-            top: parent.top
-            bottom: parent.bottom
-        }
-        spacing: 0
+    Rectangle {
+        id: background
+        anchors.fill: parent
+        color: Theme.glassBar
 
-        Taskbar {
-            screen: bar.screen
+        // A hairline along the bottom edge.
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 1
+            color: Theme.glassBorder
         }
     }
 
+    Workspaces {
+        anchors.left: parent.left
+        anchors.leftMargin: 4
+        anchors.verticalCenter: parent.verticalCenter
+        screen: bar.screen
+    }
+
+    ClockButton {
+        anchors.centerIn: parent
+    }
+
     RowLayout {
-        id: right
-        anchors {
-            right: parent.right
-            top: parent.top
-            bottom: parent.bottom
-        }
-        spacing: 0
+        anchors.right: parent.right
+        anchors.rightMargin: 4
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 4
 
         Tray {}
-        Separator {}
-        Language {}
-        Separator {}
-        Audio {}
-        Separator {}
-        Backlight {}
-        Separator {}
-        Network {}
-        Separator {}
-        // Bluetooth (Features.qml): a Loader, so an instance without it
-        // never touches BlueZ.
-        Loader {
-            active: Features.bluetooth
-            visible: active
-            Layout.fillHeight: true
-            sourceComponent: Bluetooth {}
-        }
-        Separator {
-            visible: Features.bluetooth
-        }
-        PowerProfile {}
-        Separator {}
-        Temperature {}
-        Separator {}
-        Cpu {}
-        Separator {}
-        Memory {}
-        Separator {}
-        Disk {}
-        Separator {}
-        Battery {}
-        Separator {}
-        Clock {}
 
-        // Notification button (Features.qml): a Loader, so an instance with
-        // notifications off never creates the notification daemon.
-        Separator {
-            visible: Features.notifications
+        Rectangle {
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: 16
+            color: Theme.divider
         }
+
+        LayoutPill {
+            Layout.leftMargin: 4
+            Layout.rightMargin: 2
+        }
+
+        SystemValues {}
+
+        Rectangle {
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: 16
+            color: Theme.divider
+        }
+
+        StatusButton {}
+
         Loader {
             active: Features.notifications
             visible: active
-            Layout.fillHeight: true
-            Layout.leftMargin: Theme.moduleMargin
-            Layout.rightMargin: Theme.moduleMargin
-            sourceComponent: NotificationBadge {}
+            Layout.alignment: Qt.AlignVCenter
+            sourceComponent: BellButton {}
         }
     }
 
-    // Sees every press on the bar first: closes an open menu (the compositor
-    // does not, since the bar is our own surface), then lets the press
-    // continue to the module underneath.
+    // Sees every press on the bar first: closes an open menu or dropdown
+    // (the compositor does not, since the bar is our own surface), then lets
+    // the press continue.
     MouseArea {
         anchors.fill: parent
         z: 1

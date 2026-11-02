@@ -26,7 +26,7 @@ MouseArea {
         id: label
         anchors.centerIn: parent
         text: Services.Xkb.shortName(Services.Niri.keyboardLayout).toUpperCase()
-        font.pixelSize: Theme.bar2SmallFontSize
+        font.pixelSize: Theme.barSmallFontSize
         font.weight: Font.Bold
         font.letterSpacing: 0.5
     }

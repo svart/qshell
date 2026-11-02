@@ -34,7 +34,7 @@ BarButton {
 
         Icon {
             id: valueIcon
-            size: Theme.bar2ValueIconSize
+            size: Theme.barValueIconSize
             color: parent.color
         }
 
@@ -72,7 +72,7 @@ BarButton {
         target: root
         hovered: root.containsMouse
 
-        ThemedText {
+        TooltipText {
             text: "CPU " + Services.Cpu.usage[0] + "%  ·  Memory " + Services.Memory.stats.usedGiB.toFixed(1) + " of " + Services.Memory.stats.totalGiB.toFixed(1) + " GiB  ·  " + Services.Temperature.celsius + " °C\n" + Services.Disk.mounts.map(m => m.mount + " " + m.percent + "%").join("  ·  ")
         }
     }

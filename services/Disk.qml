@@ -17,11 +17,6 @@ Singleton {
     // [{ mount, size, used, percent }] for / and /home.
     property var mounts: []
     readonly property var fullest: DiskLib.fullest(mounts)
-    // /home, as the old bar module shows it.
-    readonly property var home: mounts.find(m => m.mount === "/home") ?? null
-    readonly property real size: home ? home.size : 0
-    readonly property real used: home ? home.used : 0
-    readonly property int percentUsed: home ? home.percent : 0
 
     Process {
         id: df

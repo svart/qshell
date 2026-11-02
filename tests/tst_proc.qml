@@ -34,10 +34,6 @@ TestCase {
         compare(Proc.cpuUsage(s, s), [0, 0, 0]);
     }
 
-    function test_cpuTooltip() {
-        compare(Proc.cpuTooltip([25, 50, 0]), "Total: 25%\nCore0: 50%\nCore1: 0%");
-    }
-
     readonly property string meminfo: "MemTotal:       32516332 kB\nMemFree:         1031156 kB\nMemAvailable:   23607856 kB\nBuffers:          100000 kB\n"
 
     function test_memory() {

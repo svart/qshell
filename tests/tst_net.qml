@@ -39,13 +39,6 @@ TestCase {
         compare(Net.parseIwLink("Not connected.\n"), "");
     }
 
-    readonly property string netdev: "Inter-|   Receive                                                |  Transmit\n" + " face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n" + "    lo: 1000 10 0 0 0 0 0 0 1000 10 0 0 0 0 0 0\n" + " wlan0: 1188290675 991681 0 0 0 0 0 0 109107110 274157 0 0 0 0 0 0\n"
-
-    function test_netDevBytes() {
-        compare(Net.netDevBytes(netdev, "wlan0"), { rx: 1188290675, tx: 109107110 });
-        compare(Net.netDevBytes(netdev, "eth9"), null);
-    }
-
     function test_state() {
         compare(Net.state("", false, ""), "disconnected");
         compare(Net.state("wlan0", true, "Huawei-Guest"), "wifi");

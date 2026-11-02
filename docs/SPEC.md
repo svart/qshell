@@ -73,19 +73,23 @@ Tooling notes (found in Task 1):
 ## Project Structure
 
 ```text
-shell.qml            # ShellRoot: one Bar per screen; later the notification server
+shell.qml            # ShellRoot: one Bar per screen; notifications, OSD, polkit, wallpaper (Features.qml)
 Bar.qml              # PanelWindow for one screen; places modules
 Theme.qml            # singleton: every color, font, size, spacing, duration
 Appearance.qml       # singleton: light/dark mode (system color scheme or IPC)
+Features.qml         # singleton: optional features, switched off by QSHELL_* env vars
 services/            # singletons: data and actions only, no visuals
   Niri.qml           #   niri IPC event stream over $NIRI_SOCKET
-  Cpu.qml Memory.qml Temperature.qml Disk.qml Backlight.qml
-  Network.qml PowerProfile.qml Time.qml
-modules/             # bar widgets: visuals only, read services
-  Taskbar.qml Tray.qml Language.qml Audio.qml Backlight.qml Network.qml
-  PowerProfile.qml Temperature.qml Cpu.qml Memory.qml Disk.qml
-  Battery.qml Clock.qml
-components/          # shared visuals: ThemedText, BarText, Separator, Tooltip, CalendarGrid, Menu
+  Cpu.qml Memory.qml Temperature.qml Disk.qml Backlight.qml Battery.qml
+  Network.qml Wifi.qml Bluetooth.qml Audio.qml Media.qml PowerProfile.qml
+  Session.qml Time.qml Xkb.qml Notifications.qml Polkit.qml Osd.qml Wallpaper.qml
+modules/             # visuals only, read services
+  Workspaces.qml WindowMenu.qml ClockButton.qml CalendarPanel.qml Tray.qml
+  LayoutPill.qml SystemValues.qml SystemPanel.qml StatusButton.qml
+  ControlCenter.qml BellButton.qml NotificationPopups.qml
+  NotificationCenter.qml Osd.qml PolkitDialog.qml Wallpaper.qml
+components/          # shared visuals: UiText, Icon, BarButton, Dropdown, Menu, Menus,
+                     # Tooltip, Tile, Slider, Switch, Segmented, Graph, ...
 lib/                 # pure JS (.pragma library): parsers and formatters
 tests/               # qmltestrunner tests for lib/ (tst_*.qml)
 scripts/lint.sh      # qmllint wrapper (see tooling notes)
@@ -170,6 +174,9 @@ Singleton {
 
 ### v1: waybar parity
 
+Replaced by the v3 bar on 2026-11-02 (Task 24); kept as the record of
+what v1 matched.
+
 Bar: top edge, every output, height 36, layer top, exclusive zone;
 background `rgba(43,48,59,0.6)`, white text, JetBrainsMono NF 18px;
 modules padded 5px and spaced 5px; `|` separators between right modules.
@@ -232,7 +239,7 @@ Accepted differences from waybar (parity pass, Task 10, 2026-11-02):
   200 entries, with Do Not Disturb); restored entries are read-only because
   the sending app may be gone. Quickshell's in-memory images are not saved.
 
-### v3: bar redesign (approved 2026-11-02)
+### v3: bar redesign (approved 2026-11-02, live since Task 24)
 
 Design: canvas https://claude.ai/artifact/V8TaQLRvX8tFeTEYJREDbT (private;
 the mockup's accent is teal, the approved accent is the darker blue below).
@@ -266,7 +273,8 @@ Not waybar parity any more: a modern, easy bar with dropdowns.
   battery line; Lock, Sleep, Restart and Shut down, the last two
   confirmed); notification bell with the unread count.
 - Dropdowns: grabbing popups through `Menus` (one at a time; click
-  outside or Escape closes).
+  outside or Escape closes). Tray menus and tooltips are frosted cards in
+  the same palette.
 
 ## Native vs external decisions
 

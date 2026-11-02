@@ -16,8 +16,8 @@ import "../lib/scroll.js" as Scroll
 RowLayout {
     spacing: Theme.traySpacing
     Layout.fillHeight: true
-    Layout.leftMargin: Theme.moduleMargin + Theme.modulePadding
-    Layout.rightMargin: Theme.moduleMargin + Theme.modulePadding
+    Layout.leftMargin: Theme.trayMargin
+    Layout.rightMargin: Theme.trayMargin
 
     Repeater {
         model: SystemTray.items
@@ -69,12 +69,11 @@ RowLayout {
                 source: entry.modelData.icon
                 // GTK draws "-symbolic" icons in the text color; Qt draws them as shipped (dark).
                 layer.enabled: String(source).includes("-symbolic")
-                // In the text color: the old bar is always dark (white text),
-                // the new bar follows the light/dark palette.
+                // In the text color of the light/dark palette.
                 layer.effect: MultiEffect {
-                    brightness: !Features.newBar || Theme.dark ? 1.0 : 0.0
+                    brightness: Theme.dark ? 1.0 : 0.0
                     colorization: 1.0
-                    colorizationColor: Features.newBar ? Theme.text : Theme.foreground
+                    colorizationColor: Theme.text
                 }
             }
 
@@ -90,13 +89,13 @@ RowLayout {
                 hovered: entry.containsMouse && entry.tipTitle !== ""
 
                 // Plain text: tray tooltips come from any app; no markup or images.
-                ThemedText {
+                TooltipText {
                     text: entry.tipTitle
                     textFormat: Text.PlainText
-                    font.bold: entry.modelData.tooltipDescription !== ""
+                    font.weight: entry.modelData.tooltipDescription !== "" ? Font.DemiBold : Font.Normal
                 }
 
-                ThemedText {
+                TooltipText {
                     visible: text !== ""
                     text: entry.modelData.tooltipDescription
                     textFormat: Text.PlainText

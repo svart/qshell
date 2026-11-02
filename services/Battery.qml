@@ -28,7 +28,6 @@ Singleton {
     // Seconds until full or empty; 0 when unknown or not applicable.
     readonly property int seconds: status === "Charging" ? device.timeToFull : status === "Discharging" ? device.timeToEmpty : 0
     readonly property string level: BatteryLib.levelState(capacity, states)
-    readonly property bool blinking: BatteryLib.blinking(status, level)
     // TLP's charge stop threshold (100 = none).
     property int chargeLimit: 100
 

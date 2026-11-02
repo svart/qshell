@@ -10,8 +10,8 @@ Singleton {
     readonly property bool notifications: Quickshell.env("QSHELL_NOTIFICATIONS") !== "0"
     // Polkit authentication agent (one per session).
     readonly property bool polkit: Quickshell.env("QSHELL_POLKIT") !== "0"
-    // Bluetooth bar icon and popup (hides blueman's tray icon; blueman stays
-    // the pairing agent).
+    // Bluetooth in the status button and control center (hides blueman's
+    // tray icon; blueman stays the pairing agent).
     readonly property bool bluetooth: Quickshell.env("QSHELL_BLUETOOTH") !== "0"
     // Wallpaper (replaces swaybg).
     readonly property bool wallpaper: Quickshell.env("QSHELL_WALLPAPER") !== "0"
@@ -19,9 +19,6 @@ Singleton {
     // layer-rule (place-within-backdrop) for "qshell-backdrop", in the dots
     // niri config; without it the blurred copy would cover the wallpaper.
     readonly property bool wallpaperBackdrop: wallpaper && Quickshell.env("QSHELL_WALLPAPER_BACKDROP") !== "0"
-    // v3 bar redesign: in development, only with QSHELL_NEWBAR=1 until the
-    // cutover (Task 24); the old bar runs otherwise.
-    readonly property bool newBar: Quickshell.env("QSHELL_NEWBAR") === "1"
     // Volume/brightness/microphone on-screen display.
     readonly property bool osd: Quickshell.env("QSHELL_OSD") !== "0"
 }

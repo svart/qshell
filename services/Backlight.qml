@@ -34,14 +34,6 @@ Singleton {
         pendingPercent = -1;
     }
 
-    // Scroll steps in waybar's sign (up = -1), 1% each. -n keeps it at 1 or
-    // more (waybar allows 0, which turns many panels off).
-    function scroll(steps) {
-        if (steps === 0)
-            return;
-        setter.exec(["brightnessctl", "-q", "-n", "-d", device, "set", Math.abs(steps) + "%" + (steps < 0 ? "+" : "-")]);
-    }
-
     FileView {
         id: current
         path: "/sys/class/backlight/" + root.device + "/brightness"
@@ -59,7 +51,7 @@ Singleton {
     }
 
     // The kernel sends a udev "change" event for every brightness write
-    // (brightness keys via niri's brightnessctl, scrolling here, logind).
+    // (brightness keys via niri's brightnessctl, the control center's slider, logind).
     // waybar listens to the same events through libudev. One event, one read,
     // so quick key presses show every step.
     Process {

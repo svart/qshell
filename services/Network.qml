@@ -1,7 +1,7 @@
 // Network state for the default-route interface, as waybar's network module.
-// Route, wireless signal and byte counters come from /proc; the SSID from
+// Route and wireless signal come from /proc; the SSID from
 // `iw dev <if> link` (iwd: no NetworkManager for Quickshell.Networking).
-// Changes show at once via `ip monitor`; rates are averaged over 20 s.
+// Changes show at once via `ip monitor`.
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -15,10 +15,6 @@ Singleton {
     property bool wireless: false
     property int signalDbm: 0
     property string essid: ""
-    // bits per second over the last interval
-    property real upBits: 0
-    property real downBits: 0
-    property var lastBytes: null
     // The first route -> wireless -> SSID read has finished. Before that the
     // state would flicker (disconnected, eth, wifi) as each step loads.
     property bool ready: false
@@ -36,10 +32,7 @@ Singleton {
         path: "/proc/net/route"
         onLoaded: {
             const iface = NetLib.defaultRouteIface(text());
-            if (iface !== root.iface) {
-                root.iface = iface;
-                root.lastBytes = null;
-            }
+            root.iface = iface;
             wirelessFile.reload();
         }
     }
@@ -70,35 +63,12 @@ Singleton {
         }
     }
 
-    FileView {
-        id: dev
-        path: "/proc/net/dev"
-        onLoaded: {
-            const bytes = NetLib.netDevBytes(text(), root.iface);
-            const now = Date.now();
-            if (bytes && root.lastBytes) {
-                const seconds = (now - root.lastBytes.time) / 1000;
-                if (seconds > 0) {
-                    root.downBits = Math.max(0, bytes.rx - root.lastBytes.rx) * 8 / seconds;
-                    root.upBits = Math.max(0, bytes.tx - root.lastBytes.tx) * 8 / seconds;
-                }
-            } else {
-                root.downBits = 0;
-                root.upBits = 0;
-            }
-            root.lastBytes = bytes ? Object.assign({ time: now }, bytes) : null;
-        }
-    }
-
-    // waybar "interval": 20 for the rates; also refreshes signal strength.
+    // Signal strength has no change events: re-read every 20 s (as waybar).
     Timer {
         interval: 20000
         running: true
         repeat: true
-        onTriggered: {
-            root.refresh();
-            dev.reload();
-        }
+        onTriggered: root.refresh()
     }
 
     // Route and link changes (connect, disconnect, roaming) show at once,

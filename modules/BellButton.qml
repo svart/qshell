@@ -24,7 +24,7 @@ BarButton {
     }
 
     Icon {
-        size: Theme.bar2IconSize
+        size: Theme.barIconSize
         name: Services.Notifications.dnd ? "bell-off" : "bell"
         color: Services.Notifications.dnd ? Theme.textSecondary : Theme.text
     }

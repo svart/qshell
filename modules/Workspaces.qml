@@ -21,7 +21,7 @@ Item {
     property int scrollRest: 0
 
     implicitWidth: row.implicitWidth
-    implicitHeight: Theme.bar2ButtonHeight
+    implicitHeight: Theme.barButtonHeight
     Layout.alignment: Qt.AlignVCenter
 
     function iconFor(appId) {
@@ -58,8 +58,8 @@ Item {
                 required property var modelData
 
                 implicitWidth: icons.implicitWidth + 16
-                implicitHeight: Theme.bar2ButtonHeight
-                radius: Theme.bar2ButtonRadius
+                implicitHeight: Theme.barButtonHeight
+                radius: Theme.barButtonRadius
                 color: modelData.active ? Theme.accentSoft : Theme.groupFill
                 border.width: 1
                 border.color: modelData.active ? Theme.accentOutline : modelData.urgent ? Theme.critical : Theme.groupBorder
@@ -77,8 +77,8 @@ Item {
 
                             required property var modelData
 
-                            implicitWidth: Theme.bar2AppIconSize
-                            implicitHeight: Theme.bar2ButtonHeight
+                            implicitWidth: Theme.barAppIconSize
+                            implicitHeight: Theme.barButtonHeight
                             hoverEnabled: true
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: mouse => {
@@ -93,7 +93,7 @@ Item {
 
                             IconImage {
                                 anchors.centerIn: parent
-                                implicitSize: Theme.bar2AppIconSize
+                                implicitSize: Theme.barAppIconSize
                                 source: root.iconFor(app.modelData.appId)
                                 opacity: app.containsMouse || app.modelData.focused ? 1 : 0.85
                             }
@@ -113,7 +113,7 @@ Item {
                                 target: app
                                 hovered: app.containsMouse
 
-                                ThemedText {
+                                TooltipText {
                                     text: app.modelData.title || app.modelData.appId
                                     textFormat: Text.PlainText
                                 }

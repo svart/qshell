@@ -5,13 +5,6 @@ import "../lib/audio.js" as Audio
 TestCase {
     name: "Audio"
 
-    readonly property var formats: ({
-        format: "{icon} {volume}%",
-        bluetooth: "B {icon} {volume}%",
-        muted: "M",
-        icons: { headphone: ["h0", "h1", "h2"], default: ["d0", "d1", "d2"] },
-    })
-
     // Port keys in waybar's order (pulseaudio.cpp); first substring match wins.
     function test_portKey_data() {
         return [
@@ -31,35 +24,6 @@ TestCase {
         verify(Audio.isBluetooth("bluez_output.00_11_22_33_44_55.1"));
         verify(Audio.isBluetooth("bluez_output.00_11.a2dp-sink"));
         verify(!Audio.isBluetooth("alsa_output.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Speaker__sink"));
-    }
-
-    function test_label_data() {
-        return [
-            { tag: "speaker", s: { volume: 50, muted: false, bluetooth: false, port: "speaker" }, expected: "d1 50%" },
-            { tag: "headphone icons", s: { volume: 100, muted: false, bluetooth: false, port: "headphone" }, expected: "h2 100%" },
-            { tag: "muted", s: { volume: 50, muted: true, bluetooth: false, port: "speaker" }, expected: "M" },
-            { tag: "bluetooth", s: { volume: 10, muted: false, bluetooth: true, port: "headphone" }, expected: "B h0 10%" },
-            { tag: "bluetooth muted uses format-muted", s: { volume: 10, muted: true, bluetooth: true, port: "" }, expected: "M" },
-        ];
-    }
-
-    function test_label(data) {
-        compare(Audio.label(data.s, formats), data.expected);
-    }
-
-    function test_stepVolume_data() {
-        return [
-            { tag: "up 1%", volume: 0.43, steps: -1, expected: 0.44 },
-            { tag: "down 1%", volume: 0.43, steps: 1, expected: 0.42 },
-            { tag: "two notches up", volume: 0.43, steps: -2, expected: 0.45 },
-            { tag: "max 100%", volume: 0.995, steps: -1, expected: 1.0 },
-            { tag: "min 0%", volume: 0.004, steps: 1, expected: 0 },
-            { tag: "float noise rounded", volume: 0.07 + 0.0000001, steps: -1, expected: 0.08 },
-        ];
-    }
-
-    function test_stepVolume(data) {
-        fuzzyCompare(Audio.stepVolume(data.volume, data.steps), data.expected, 1e-9);
     }
 
     // `pactl -f json list sinks` shapes (this laptop's names, 2026-11-02).

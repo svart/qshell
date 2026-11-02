@@ -39,30 +39,14 @@ ShellRoot {
         PolkitDialog {}
     }
 
-    // One bar per screen: the v3 bar with QSHELL_NEWBAR=1 (Features.qml).
+    // One bar per screen.
     Variants {
         model: Quickshell.screens
 
-        Scope {
-            id: perScreen
-
+        Bar {
             required property var modelData
 
-            LazyLoader {
-                active: !Features.newBar
-
-                Bar {
-                    screen: perScreen.modelData
-                }
-            }
-
-            LazyLoader {
-                active: Features.newBar
-
-                NewBar {
-                    screen: perScreen.modelData
-                }
-            }
+            screen: modelData
         }
     }
 }

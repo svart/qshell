@@ -471,8 +471,8 @@ behavior checked on the laptop, docs updated when behavior changes.
 
 ## Phase 5: Bar redesign (spec: SPEC "v3: bar redesign")
 
-Gate: `QSHELL_NEWBAR=1` (Features.newBar) until the cutover task; the
-installed service keeps the old bar meanwhile.
+Gate: `QSHELL_NEWBAR=1` (Features.newBar) until the cutover (Task 24, done
+2026-11-02); the flag and the old bar are gone since.
 
 - [x] **Task 20: New bar shell and workspaces** (L) — done 2026-11-02
   - Acceptance:
@@ -550,7 +550,7 @@ installed service keeps the old bar meanwhile.
     battery itself "pending-charge": Battery.qml now reads the laptop
     battery; (3) hidden tiles still created the notification and Bluetooth
     services: now behind Loaders; (4) QML's sort is not stable (Wi-Fi order).
-- [ ] **Task 23: System activity and window menu** (M) — code done 2026-11-02, awaiting click check by user
+- [x] **Task 23: System activity and window menu** (M) — done 2026-11-02
   - Acceptance:
     - [x] CPU, memory and temperature sample every 2 s and keep 60 values
       (`lib/graph.js` push/points, tested); the bar's values update every
@@ -564,8 +564,33 @@ installed service keeps the old bar meanwhile.
       column, fullscreen, float, center, tabbed, move to workspace
       above/below, close (red), with the user's niri shortcuts; column
       actions focus the window first (`Niri.windowAction`). Screenshot.
-    - [ ] Click checks: values open the panel; right click opens the menu
+    - [x] Click checks: values open the panel; right click opens the menu
       for that window; each action works (user check).
-- [ ] **Task 24: Polish and cutover** (M) — niri layer-rule for the bar
-  (dots, ask first), old modules removed, docs
+- [x] **Task 24: Polish and cutover** (M) — done 2026-11-02
+  - Acceptance:
+    - [x] Tray menus (`components/Menu.qml`) and tooltips
+      (`components/Tooltip.qml`, `TooltipText.qml`) are frosted cards in
+      the v3 palette, light and dark; menu rows keep the check mark and
+      icon columns when any row has one; submenus line up with their row.
+      Screenshots in both modes.
+    - [x] Submenus open to the right while they fit, else to the left;
+      after one opened left, deeper ones keep going left (GTK/macOS), so a
+      submenu never covers the list it came from (`lib/menu.js` cascade,
+      dropX, tested). Checked on a 3-level tray menu at the screen edge.
+    - [x] Cutover: `Bar.qml` is the v3 bar (was `NewBar.qml`);
+      `Features.newBar` removed. Removed the old bar and what only it
+      used: 15 modules (Taskbar, Language, Audio, Backlight, Battery,
+      Bluetooth, BluetoothPopup, Clock, Cpu, Disk, Memory, Network,
+      NotificationBadge, PowerProfile, Temperature), BarText, Separator,
+      CalendarGrid, ThemedText, `lib/screens.js`, unused lib functions
+      (format percent/levelIcon/powFormat, audio label/stepVolume,
+      battery label/tooltip/blinking, calendar weekNumberMonday, proc
+      cpuTooltip, net netDevBytes) and their tests, unused service members
+      (network rates, scroll handlers, battery blinking, disk /home
+      fields) and the old Theme constants; `bar2*` tokens are `bar*`.
+    - [x] `make check`: 199 tests pass, lint clean; the installed service
+      reloaded with no errors.
+    - [ ] niri layer-rule: add `qshell-bar` to the non-xray blur rule
+      (dots, user's call).
+    - [x] Docs: README, SPEC structure.
 

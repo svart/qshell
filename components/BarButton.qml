@@ -14,13 +14,13 @@ MouseArea {
     property bool active: false
 
     implicitWidth: row.implicitWidth + 2 * padding
-    implicitHeight: Theme.bar2ButtonHeight
+    implicitHeight: Theme.barButtonHeight
     Layout.alignment: Qt.AlignVCenter
     hoverEnabled: true
 
     Rectangle {
         anchors.fill: parent
-        radius: Theme.bar2ButtonRadius
+        radius: Theme.barButtonRadius
         color: root.pressed ? Theme.pressed : root.containsMouse || root.active ? Theme.hover : "transparent"
     }
 

@@ -7,7 +7,7 @@ Text {
 
     color: Theme.text
     font.family: Theme.uiFontFamily
-    font.pixelSize: Theme.bar2FontSize
+    font.pixelSize: Theme.barFontSize
     font.features: tabular ? {
         "tnum": 1
     } : {}

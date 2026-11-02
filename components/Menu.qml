@@ -1,6 +1,8 @@
-// A popup menu for a DBus menu handle (tray menus), drawn with Theme fonts
-// and colors. grabFocus makes it a grabbing popup, so the compositor closes
-// it on a click outside. Submenus open on hover or click, to the right.
+// A popup menu for a DBus menu handle (tray menus): a frosted card in the
+// v3 palette, like the window menu. grabFocus makes it a grabbing popup, so
+// the compositor closes it on a click outside. Submenus open on hover or
+// click, to the right, or to the left when the right side has no room
+// (lib/menu.js cascade).
 //
 // Usage: Menu { handle: trayItem.menu; anchorItem: someItem }, opened with
 // Menus.toggle(menu) from a click handler (Wayland needs the click's input
@@ -10,6 +12,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Wayland
 import Quickshell.Widgets
 import qs
 import qs.components
@@ -20,10 +23,29 @@ PopupWindow {
 
     property var handle: null
     property Item anchorItem: null
-    // Submenu: open to the right of anchorItem instead of below it.
+    // Submenu: open beside anchorItem instead of below it.
     property bool cascade: false
+    // The menu this submenu came from (untyped: the type is this file).
+    property var parentMenu: null
+    // Screen width and, for the top-level menu, its anchor's screen x;
+    // set when the menu opens.
+    property real screenWidth: 0
+    property real anchorX: 0
+    // Which side this menu opened on and its estimated screen x, which its
+    // own submenus need to pick their side.
+    readonly property var side: cascade && parentMenu ? MenuLib.cascade(parentMenu.screenX, parentMenu.implicitWidth, implicitWidth, screenWidth, parentMenu.openLeft) : {
+        left: false,
+        x: MenuLib.dropX(anchorX, implicitWidth, screenWidth)
+    }
+    readonly property bool openLeft: side.left
+    readonly property real screenX: side.x
     // The row whose submenu is open (a row delegate; var because rows are inline delegates).
     property var openRow: null
+    readonly property var entries: MenuLib.collapseSeparators(opener.children.values)
+    // Check mark and icon columns are kept for every row when any row has
+    // one, so the labels line up.
+    readonly property bool anyCheck: entries.some(e => e.buttonType !== QsMenuButtonType.None)
+    readonly property bool anyIcon: entries.some(e => e.icon !== "")
 
     // An entry was activated: the whole menu tree should close.
     signal triggered
@@ -41,6 +63,8 @@ PopupWindow {
     function setupSubmenu(submenu, row) {
         submenu.handle = row.modelData;
         submenu.anchorItem = row;
+        submenu.parentMenu = root;
+        submenu.screenWidth = Qt.binding(() => root.screenWidth);
         submenu.cascade = true;
         submenu.triggered.connect(root.triggered);
         submenu.visible = true;
@@ -52,19 +76,35 @@ PopupWindow {
         visible = false;
     }
 
-    // The linter cannot resolve PopupAnchor (see Tooltip.qml).
-    // qmllint disable missing-property
+    // The linter cannot resolve PopupAnchor or its Margins (see Tooltip.qml).
+    // qmllint disable missing-property unqualified unresolved-type
     anchor.item: anchorItem
-    anchor.edges: cascade ? Edges.Right | Edges.Top : Edges.Bottom | Edges.Left
-    anchor.gravity: Edges.Bottom | Edges.Right
-    // qmllint enable missing-property
+    anchor.edges: !cascade ? Edges.Bottom | Edges.Left : openLeft ? Edges.Left | Edges.Top : Edges.Right | Edges.Top
+    anchor.gravity: openLeft ? Edges.Bottom | Edges.Left : Edges.Bottom | Edges.Right
+    // Below the bar like the dropdowns. A submenu sits beside its parent's
+    // card (the row is inset by the card's padding) and lines its first row
+    // up with the row that opened it.
+    anchor.margins.top: cascade ? -Theme.menuPadding : Theme.panelGap
+    anchor.margins.left: cascade ? -Theme.menuPadding : 0
+    anchor.margins.right: cascade ? -Theme.menuPadding : 0
+    // qmllint enable missing-property unqualified unresolved-type
     grabFocus: true
-    color: Theme.menuBackground
-    implicitWidth: rows.implicitWidth
-    implicitHeight: rows.implicitHeight + 2 * Theme.menuPaddingY
+    color: "transparent"
+    implicitWidth: Math.max(Theme.menuMinWidth, rows.implicitWidth + 2 * Theme.menuPadding)
+    implicitHeight: rows.implicitHeight + 2 * Theme.menuPadding
+    BackgroundEffect.blurRegion: Region {
+        item: card
+        radius: Theme.menuRadius
+    }
 
     // Closed by the compositor (click on another client) or by dismiss().
     onVisibleChanged: {
+        if (visible && !cascade && anchorItem) {
+            anchorX = anchorItem.mapToItem(null, 0, 0).x;
+            // The bar window; the linter types it as QObject.
+            const bar = anchorItem.QsWindow.window;
+            screenWidth = bar && bar.screen ? bar.screen.width : 0; // qmllint disable missing-property
+        }
         if (!visible) {
             openSubmenu(null);
             Menus.hidden(root);
@@ -76,32 +116,39 @@ PopupWindow {
         menu: root.handle
     }
 
-    Item {
+    Rectangle {
+        id: card
+
         anchors.fill: parent
+        radius: Theme.menuRadius
+        color: Theme.glassPanel
+        border.width: 1
+        border.color: Theme.glassBorder
         focus: true
         Keys.onEscapePressed: root.dismiss()
     }
 
     ColumnLayout {
         id: rows
-        y: Theme.menuPaddingY
-        width: parent.width
+        x: Theme.menuPadding
+        y: Theme.menuPadding
+        width: parent.width - 2 * Theme.menuPadding
         spacing: 0
 
         Repeater {
-            model: MenuLib.collapseSeparators(opener.children.values)
+            model: root.entries
 
             MouseArea {
                 id: row
 
                 required property QsMenuEntry modelData
                 readonly property bool highlighted: (containsMouse || root.openRow === row) && modelData.enabled
-                readonly property color textColor: !modelData.enabled ? Theme.menuDisabled : highlighted ? Theme.menuHighlightText : Theme.menuForeground
+                readonly property color textColor: modelData.enabled ? Theme.text : Theme.textFaint
                 readonly property var submenu: submenuLoader.item
 
                 Layout.fillWidth: true
                 implicitWidth: content.implicitWidth + 2 * Theme.menuItemPaddingX
-                implicitHeight: modelData.isSeparator ? 1 + 2 * Theme.menuSeparatorMargin : content.implicitHeight + 2 * Theme.menuItemPaddingY
+                implicitHeight: modelData.isSeparator ? 1 + 2 * Theme.menuSeparatorMargin : Theme.menuItemHeight
                 enabled: !modelData.isSeparator && modelData.enabled
                 hoverEnabled: true
 
@@ -118,15 +165,17 @@ PopupWindow {
                 Rectangle {
                     visible: row.modelData.isSeparator
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width
+                    x: Theme.menuItemPaddingX
+                    width: parent.width - 2 * Theme.menuItemPaddingX
                     height: 1
-                    color: Theme.menuSeparator
+                    color: Theme.glassBorder
                 }
 
                 Rectangle {
                     anchors.fill: parent
                     visible: row.highlighted
-                    color: Theme.menuHighlight
+                    radius: Theme.menuItemRadius
+                    color: row.pressed ? Theme.pressed : Theme.hover
                 }
 
                 RowLayout {
@@ -138,42 +187,41 @@ PopupWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Theme.menuSpacing
 
-                    // Check box / radio state (Nerd Font glyphs).
-                    ThemedText {
-                        visible: row.modelData.buttonType !== QsMenuButtonType.None
+                    // Check box and radio entries: a check mark when on
+                    // (as in macOS menus), an empty slot when off.
+                    Icon {
+                        visible: root.anyCheck
+                        opacity: row.modelData.buttonType !== QsMenuButtonType.None && row.modelData.checkState === Qt.Checked ? 1 : 0
+                        name: "check"
+                        size: Theme.menuIconSize
                         color: row.textColor
-                        text: {
-                            const on = row.modelData.checkState === Qt.Checked;
-                            if (row.modelData.buttonType === QsMenuButtonType.RadioButton)
-                                return on ? "󰐾" : "󰐽";
-                            return on ? "󰄲" : "󰄱";
-                        }
                     }
 
                     IconImage {
-                        visible: row.modelData.icon !== ""
+                        visible: root.anyIcon
                         implicitSize: Theme.menuIconSize
                         source: row.modelData.icon
                         // Symbolic icons take the text color, as in GTK.
                         layer.enabled: String(source).includes("-symbolic")
                         layer.effect: MultiEffect {
-                            brightness: row.highlighted ? 1.0 : 0.0
+                            brightness: Theme.dark ? 1.0 : 0.0
                             colorization: 1.0
                             colorizationColor: row.textColor
                         }
                     }
 
-                    ThemedText {
+                    UiText {
                         Layout.fillWidth: true
                         text: row.modelData.text
-                        textFormat: Text.PlainText
                         color: row.textColor
+                        font.pixelSize: Theme.panelTextSize
                     }
 
-                    ThemedText {
+                    Icon {
                         visible: row.modelData.hasChildren
-                        text: "›"
-                        color: row.textColor
+                        name: "chevron-right"
+                        size: Theme.menuIconSize
+                        color: Theme.textSecondary
                     }
                 }
 
