@@ -5,6 +5,11 @@
 // separate: when a popup times out, the notification stays. While the
 // center is open or Do Not Disturb is on, new notifications get no popup
 // (critical ones still do under Do Not Disturb).
+//
+// History: the center's list and Do Not Disturb are saved to
+// $XDG_STATE_HOME/qshell/notifications.json (folder mode 700) and come
+// back after a restart as read-only entries ("archived": no actions, no
+// reply; the app that sent them may be gone).
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -12,6 +17,7 @@ import Quickshell.Io
 import Quickshell.Services.Notifications
 import qs
 import "../lib/notify.js" as Notify
+import "../lib/history.js" as HistoryLib
 
 Singleton {
     id: root
@@ -26,18 +32,36 @@ Singleton {
     property var times: ({})
     // All tracked notifications (ObjectModel).
     readonly property var tracked: server.trackedNotifications
-    // Center groups: [{ app, latest, items: [{ n, app, time }] }].
+    // Restored history entries (read-only), see lib/history.js.
+    property var archived: []
+    // Center groups: [{ app, latest, items: [{ n, entry, key, app, time }] }];
+    // n is a live notification, entry an archived one.
     readonly property var groups: Notify.groupByApp(tracked.values.map(n => ({
                     n: n,
+                    entry: null,
+                    key: "n" + n.id,
                     app: n.appName,
                     time: times[n.id] ?? 0
-                })))
+                })).concat(archived.map(e => ({
+                    n: null,
+                    entry: e,
+                    key: e.key,
+                    app: e.appName,
+                    time: e.time
+                }))))
 
     property bool centerOpen: false
     property bool dnd: false
-    // Ids that arrived since the center was last opened.
+    // Keys ("n<id>" live, "a<i>" archived) not seen in the center yet.
     property var unreadIds: ({})
     readonly property int unread: Object.keys(unreadIds).length
+
+    readonly property string historyDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/qshell"
+    readonly property int historyLimit: 200
+    // Nothing is saved before the file was read (or found missing), so a
+    // start never overwrites the history with an empty list.
+    property bool historyLoaded: false
+    property bool historyDirReady: false
 
     // App icon for a notification: its icon, else its desktop entry's, else
     // a desktop entry found by app name; "" when none.
@@ -101,6 +125,8 @@ Singleton {
     function clearAll() {
         for (const n of tracked.values.slice())
             n.dismiss();
+        archived = [];
+        unreadIds = {};
     }
 
     function clearApp(app) {
@@ -108,15 +134,118 @@ Singleton {
             if (n.appName === app)
                 n.dismiss();
         }
+        for (const e of archived) {
+            if (e.appName === app)
+                markUnread(e.key, false);
+        }
+        archived = archived.filter(e => e.appName !== app);
     }
 
-    function markUnread(id, on) {
+    function removeArchived(key) {
+        archived = archived.filter(e => e.key !== key);
+        markUnread(key, false);
+    }
+
+    function markUnread(key, on) {
         const ids = Object.assign({}, unreadIds);
         if (on)
-            ids[id] = true;
+            ids[key] = true;
         else
-            delete ids[id];
+            delete ids[key];
         unreadIds = ids;
+    }
+
+    function saveHistory() {
+        if (!historyLoaded || !historyDirReady)
+            return;
+        const live = tracked.values.filter(n => !n.transient).map(n => HistoryLib.toEntry("n" + n.id, Notify.snapshot(n), iconFor(n), times[n.id] ?? Date.now(), unreadIds["n" + n.id] === true));
+        const old = archived.map(e => Object.assign({}, e, {
+                    unread: unreadIds[e.key] === true
+                }));
+        historyFile.setText(HistoryLib.serialize(live.concat(old), dnd, historyLimit));
+    }
+
+    function loadHistory(text) {
+        const saved = HistoryLib.parse(text);
+        const restored = HistoryLib.restore(saved.entries);
+        const ids = Object.assign({}, unreadIds);
+        for (const e of restored) {
+            if (e.unread)
+                ids[e.key] = true;
+        }
+        unreadIds = ids;
+        archived = restored;
+        dnd = saved.dnd;
+        adoptReloaded();
+    }
+
+    // Notifications kept over a hot reload (lastGeneration) are also in the
+    // history file; they arrive after it was read. Drop their archived
+    // copies and give them back their arrival time.
+    function adoptReloaded() {
+        const kept = tracked.values.filter(n => n.lastGeneration).map(n => ({
+                    key: "n" + n.id,
+                    summary: n.summary
+                }));
+        if (kept.length === 0 || archived.length === 0)
+            return;
+        const r = HistoryLib.adopt(archived, kept);
+        for (const key in r.times)
+            times[key.slice(1)] = r.times[key];
+        for (const e of archived) {
+            if (r.archived.includes(e))
+                continue;
+            // The live notification takes over the copy's unread state.
+            if (unreadIds[e.key] === true)
+                markUnread(e.origKey, true);
+            markUnread(e.key, false);
+        }
+        archived = r.archived;
+    }
+
+    Connections {
+        target: root.tracked
+
+        function onValuesChanged() {
+            root.adoptReloaded();
+        }
+    }
+
+    onGroupsChanged: saveTimer.restart()
+    onDndChanged: saveTimer.restart()
+    onUnreadIdsChanged: saveTimer.restart()
+
+    Timer {
+        id: saveTimer
+        interval: 500
+        onTriggered: root.saveHistory()
+    }
+
+    Process {
+        command: ["install", "-d", "-m", "700", root.historyDir]
+        running: true
+        onExited: code => {
+            root.historyDirReady = code === 0;
+            if (code !== 0)
+                console.warn("notifications: cannot create", root.historyDir, "- history is not saved");
+        }
+    }
+
+    FileView {
+        id: historyFile
+
+        path: root.historyDir + "/notifications.json"
+        atomicWrites: true
+        printErrors: false
+        onLoaded: {
+            // Only the first read: later "loaded" signals follow our own writes.
+            if (root.historyLoaded)
+                return;
+            root.loadHistory(text());
+            root.historyLoaded = true;
+        }
+        onLoadFailed: root.historyLoaded = true
+        onSaveFailed: error => console.warn("notifications: cannot save history:", FileViewError.toString(error))
     }
 
     function openCenter() {
@@ -152,11 +281,11 @@ Singleton {
             notification.tracked = true;
             notification.closed.connect(() => {
                 root.removePopup(id);
-                root.markUnread(id, false);
+                root.markUnread("n" + id, false);
             });
             if (root.centerOpen)
                 return;
-            root.markUnread(id, true);
+            root.markUnread("n" + id, true);
             if (!root.dnd || notification.urgency === NotificationUrgency.Critical)
                 root.showPopup(notification);
         }

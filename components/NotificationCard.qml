@@ -21,6 +21,8 @@ Item {
     required property Notification notification
     // Shown in the notification center: no timer, no own background blur.
     property bool inCenter: false
+    // A restored history entry instead of a live notification (read-only).
+    property var archived: null
     // Arrival time, ms; reset when the app replaces the content.
     property real received: Date.now()
 
@@ -46,6 +48,17 @@ Item {
     property bool restarting: false
 
     function refresh() {
+        if (archived) {
+            view = Object.assign(Notify.snapshot(null), {
+                summary: archived.summary,
+                body: archived.body,
+                appName: archived.appName,
+                image: archived.image,
+                urgency: archived.urgency
+            });
+            appIcon = archived.appIcon;
+            return;
+        }
         if (!notification)
             return;
         view = Notify.snapshot(notification);
@@ -61,6 +74,8 @@ Item {
     function dismiss() {
         if (notification)
             Services.Notifications.dismiss(notification);
+        else if (archived)
+            Services.Notifications.removeArchived(archived.key);
     }
 
     function restartTimer() {

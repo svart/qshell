@@ -226,9 +226,10 @@ Accepted differences from waybar (parity pass, Task 10, 2026-11-02):
 - Notification center: open from the bar and `Mod+N`; grouped by app;
   dismiss one, dismiss a group, clear all; Do Not Disturb toggle.
 - Bar shows an unread count and DND state.
-- History survives a shell restart and logout (JSON file under
-  `~/.local/state/qshell/`); restored entries are read-only because the
-  sending app may be gone.
+- History survives a shell restart and logout
+  (`$XDG_STATE_HOME/qshell/notifications.json`, folder mode 700, newest
+  200 entries, with Do Not Disturb); restored entries are read-only because
+  the sending app may be gone. Quickshell's in-memory images are not saved.
 
 ## Native vs external decisions
 

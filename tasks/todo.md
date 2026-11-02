@@ -302,15 +302,26 @@ behavior checked on the laptop, docs updated when behavior changes.
     `Features.qml`, `shell.qml`, `Bar.qml`, `Theme.qml`, `lib/notify.js`,
     `tests/tst_notify.qml`
 
-- [ ] **Task 14: Persistent history** (S)
-  - Acceptance: history saved to `~/.local/state/qshell/notifications.json`
-    (mode 0600, capped, e.g. 200 entries) via `FileView`/`JsonAdapter`;
-    restored on start as read-only entries; tests for the
-    serialize/trim logic.
-  - Verify: `make test`; send, restart the service, entries still there.
-  - Files: `services/Notifications.qml`, `lib/history.js`,
-    `tests/tst_history.qml`
-  - Depends on: 13
+- [x] **Task 14: Persistent history** (S) — done 2026-11-02
+  - Acceptance:
+    - [x] `$XDG_STATE_HOME/qshell/notifications.json` (folder created with
+      mode 700 by `install -d`; atomic writes; 200 newest; with Do Not
+      Disturb and unread flags), saved 500 ms after any change, never before
+      the first read. `lib/history.js` (serialize, parse tolerant of
+      garbage, images that survive a restart, restore, adopt): 11 tests.
+    - [x] Restored entries are read-only cards in the center (no actions or
+      reply; x removes them; Clear all and group x include them).
+    - [x] Measured with XDG_STATE_HOME in the scratchpad: save → kill →
+      start restores 3 entries, DND on, unread kept; hot reload keeps 2
+      live notifications without duplicates, with their times and unread
+      state (Quickshell hands kept notifications back after the file is
+      read, marked lastGeneration); a new n1 after a real restart does not
+      replace the saved n1; Clear all empties the file, keeps DND.
+  - Test mistake on the way: a helper put `cd` inside the backgrounded
+    subshell, so `$!` was the subshell; two test instances kept running
+    until found by working directory and stopped.
+  - Files: `services/Notifications.qml`, `components/NotificationCard.qml`,
+    `modules/NotificationCenter.qml`, `lib/history.js`, `tests/tst_history.qml`
 
 - [ ] **Task 15: Cut over from mako** (XS)
   - Acceptance (after user approval): dots wants link for `mako.service`

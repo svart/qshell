@@ -90,7 +90,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 ### Phase 3: Notifications
 - [x] Task 12: Notification server and popups
 - [x] Task 13: Notification center and bar badge
-- [ ] Task 14: Persistent history
+- [x] Task 14: Persistent history
 - [ ] Task 15: Cut over from mako
 
 ### Checkpoint D
@@ -105,7 +105,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 | App icon not found for some app IDs | Medium | `DesktopEntries.heuristicLookup`, then a fallback icon; test with Telegram, Discord, Chromium, Firefox |
 | `FileView` and `/proc`/sysfs (size 0 files, no inotify) | Resolved | Task 1: works; `reload()` is async, read in `onLoaded` |
 | Fonts render differently in Qt than in GTK | Low | Accept small drift (spec open question 3) |
-| Notification history leaks private text | Medium | History file mode 0600 under `~/.local/state`; size cap; never commit it |
+| Notification history leaks private text | Medium | History folder mode 700 under `$XDG_STATE_HOME`; 200-entry cap; outside the repo |
 | Shell crash removes bar and notifications | Medium | systemd `Restart=on-failure`; keybinds stay in niri |
 
 ## Open Questions

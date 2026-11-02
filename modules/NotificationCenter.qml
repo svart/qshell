@@ -206,7 +206,8 @@ Scope {
                             spacing: 6
 
                             IconImage {
-                                readonly property string icon: Services.Notifications.iconFor(group.modelData.items[0].n)
+                                readonly property var first: group.modelData.items[0]
+                                readonly property string icon: first.n ? Services.Notifications.iconFor(first.n) : first.entry.appIcon
                                 visible: icon !== ""
                                 implicitSize: 16
                                 source: icon
@@ -244,6 +245,7 @@ Scope {
                                 Layout.fillWidth: true
                                 inCenter: true
                                 notification: modelData.n
+                                archived: modelData.entry
                                 received: modelData.time || Date.now()
                             }
                         }
