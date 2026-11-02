@@ -218,8 +218,8 @@ Accepted differences from waybar (parity pass, Task 10, 2026-11-02):
 - qshell owns `org.freedesktop.Notifications`; mako is off.
 - Popups at top right; normal ones time out, critical ones stay.
 - macOS-style banners on a blurred background, in a light and a dark
-  palette; "auto" follows the system color scheme
-  (`org.gnome.desktop.interface color-scheme`), IPC can override.
+  palette; dark by default, "auto" follows the system color scheme
+  (`org.gnome.desktop.interface color-scheme`); IPC switches it.
 - A timed-out notification moves to the center; it is never lost silently.
 - Action buttons, click runs the default action, inline reply where the
   app supports it (Telegram).
@@ -253,8 +253,9 @@ Later candidates (not in v1/v2), with honest gain:
 - **Polkit agent** (`Services.Polkit`): done (Task 16). No agent ran
   before, so GUI apps could not ask for a password. Dialog in the
   notification palette; password only in the field.
-- **Volume/brightness OSD:** niri keeps spawning `pactl`/`brightnessctl`;
-  the shell only watches and draws. Visual gain only.
+- **Volume/brightness OSD:** done (Task 17), with microphone mute. niri
+  keeps spawning `pactl`/`brightnessctl`; the shell only watches and draws,
+  top right, moving notification popups down while it shows.
 - **Bluetooth popup** (`Quickshell.Bluetooth`) replacing the blueman
   applet. Medium gain.
 - **Wi-Fi picker** replacing iwgtk: only with NetworkManager.

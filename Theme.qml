@@ -163,6 +163,13 @@ Singleton {
     readonly property int polkitWidth: 420
     readonly property int polkitIconSize: 48
     readonly property color polkitBackdrop: Qt.rgba(0, 0, 0, 0.35)
+    // On-screen display: a frosted pill in the top right corner; the
+    // notification popups move down below it while it shows.
+    readonly property int osdWidth: 300
+    readonly property int osdHeight: 52
+    readonly property int osdIconSize: 22
+    readonly property int osdDuration: 1500
+    readonly property int osdFade: 150
     // Popup time when the app gives none; critical stays until dismissed.
     readonly property var notificationTimeouts: ({
             low: 5000,

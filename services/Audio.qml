@@ -1,4 +1,5 @@
-// Default output (PipeWire sink): volume, mute, port and Bluetooth state.
+// Default output (PipeWire sink): volume, mute, port and Bluetooth state;
+// default input: mute.
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -16,6 +17,11 @@ Singleton {
     readonly property string port: sink !== null ? AudioLib.portKey((sink.properties["device.form_factor"] ?? "") + " " + sink.name) : ""
     readonly property string description: sink !== null ? sink.description : ""
 
+    // Default input (microphone): mute state for the on-screen display.
+    readonly property PwNode source: Pipewire.defaultAudioSource
+    readonly property bool sourceReady: source !== null && source.ready && source.audio !== null
+    readonly property bool sourceMuted: sourceReady && source.audio.muted
+
     // Scroll steps in waybar's sign (up = -1), 1% each.
     function scroll(steps) {
         if (ready && steps !== 0)
@@ -24,6 +30,6 @@ Singleton {
 
     // Volume and mute are only available for tracked nodes.
     PwObjectTracker {
-        objects: root.sink !== null ? [root.sink] : []
+        objects: [root.sink, root.source].filter(n => n !== null)
     }
 }

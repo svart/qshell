@@ -374,3 +374,30 @@ behavior checked on the laptop, docs updated when behavior changes.
     `Features.qml`, `shell.qml`, `Theme.qml`, `Makefile`, `README.md`,
     `AGENTS.md`
 
+- [x] **Task 17: Volume, brightness and microphone OSD** (S) — done 2026-11-02
+  - Acceptance:
+    - [x] `modules/Osd.qml`: frosted pill in the top right corner (user
+      request; first at the bottom center); notification popups move down
+      below it while it shows (`services/Osd.qml` holds the state); palette
+      as notifications (light/dark), Adwaita
+      symbolic icon in the text color, level bar, percent / "Muted";
+      microphone mute shows "Microphone on/off". Click-through (empty input
+      region), no keyboard, 1.5 s after the last change, 150 ms fade.
+    - [x] Watches `Services.Audio` (volume, mute, and now the default
+      source's mute) and `Services.Backlight` (udev events); niri keeps
+      running pactl/brightnessctl, so keys work without the shell. Ignores
+      changes in the first 1.5 s (services settling).
+    - [x] `lib/osd.js` (icons incl. overamplified > 100%, bar fraction):
+      10 tests. Live check in a scratch copy: volume 45%, muted, brightness
+      70%, microphone off, light palette, gone after the timeout
+      (screenshots); all values restored after.
+    - [x] Volume, mute, mic-mute and brightness keys (checked by user).
+    - [x] On by default in `Features.qml`; checked on the installed
+      service: OSD top right, a popup moves down and back (screenshots).
+  - Off with `QSHELL_OSD=0`; `make run` sets that.
+  - Same change: the light/dark palette defaults to dark (user request);
+    `qs ipc call appearance setMode auto` follows the system again.
+  - Files: `modules/Osd.qml`, `services/Osd.qml`, `services/Audio.qml`, `lib/osd.js`,
+    `modules/NotificationPopups.qml`, `Appearance.qml`,
+    `tests/tst_osd.qml`, `Features.qml`, `shell.qml`, `Theme.qml`, `Makefile`
+

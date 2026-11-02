@@ -26,7 +26,8 @@ PanelWindow {
     // (as PopupAnchor in Tooltip.qml); top/right exist at runtime.
     // qmllint disable missing-property
     margins {
-        top: Theme.notificationMargin
+        // Below the on-screen display while it shows (same corner).
+        top: Theme.notificationMargin + (Features.osd && Services.Osd.shown ? Theme.osdHeight + Theme.notificationSpacing : 0)
         right: Theme.notificationMargin
     }
     // qmllint enable missing-property

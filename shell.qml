@@ -17,6 +17,13 @@ ShellRoot {
         }
     }
 
+    // Volume/brightness/microphone OSD (Features.qml: off with QSHELL_OSD=0).
+    LazyLoader {
+        active: Features.osd
+
+        Osd {}
+    }
+
     // Polkit authentication agent (Features.qml: off with QSHELL_POLKIT=0).
     LazyLoader {
         active: Features.polkit
