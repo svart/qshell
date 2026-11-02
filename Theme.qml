@@ -178,6 +178,12 @@ Singleton {
     readonly property int bluetoothPopupWidth: 330
     readonly property int bluetoothPopupRadius: 14
     readonly property int bluetoothIconSize: 20
+    // Wallpaper: default image (as swaybg had it); `qs ipc call wallpaper
+    // set <path>` replaces it. The overview backdrop is a blurred, dimmed
+    // copy (niri layer-rule place-within-backdrop on "qshell-backdrop").
+    readonly property string wallpaper: "~/Pictures/walls/vladstudio_plants_4096x2160.jpg"
+    readonly property real wallpaperBackdropBlur: 1.0
+    readonly property real wallpaperBackdropDim: 0.25
     // Popup time when the app gives none; critical stays until dismissed.
     readonly property var notificationTimeouts: ({
             low: 5000,

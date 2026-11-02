@@ -260,7 +260,9 @@ Later candidates (not in v1/v2), with honest gain:
   blueman's tray icon; blueman keeps running as the BlueZ pairing agent,
   since Quickshell has none.
 - **Wi-Fi picker** replacing iwgtk: only with NetworkManager.
-- **Wallpaper** replacing `swaybg.service`: trivial; one fewer service.
+- **Wallpaper** replacing `swaybg.service`: done (Task 19), with a blurred
+  copy in niri's overview backdrop and `ipc call wallpaper set <path>`.
+  Costs ~38 MB more than swaybg (blur buffers).
 - **Lock screen** (`Pam` + session lock) replacing swaylock: possible, but
   a shell crash while locked leaves no unlock UI. Low priority; keep
   swaylock as fallback.

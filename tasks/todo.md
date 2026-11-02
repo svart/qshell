@@ -428,3 +428,31 @@ behavior checked on the laptop, docs updated when behavior changes.
     `tests/tst_bluetooth.qml`, `modules/Tray.qml`, `Bar.qml`, `Features.qml`,
     `Theme.qml`, `Makefile`
 
+- [x] **Task 19: Wallpaper** (S) — done 2026-11-02
+  - Acceptance:
+    - [x] `modules/Wallpaper.qml`: one background-layer window per screen,
+      image cropped to fill (swaybg -m fill), loaded at screen size
+      (12 MB texture instead of 35 MB for the 4096x2160 JPEG).
+    - [x] `services/Wallpaper.qml`: `Theme.wallpaper` default (swaybg's
+      image); `qs ipc call wallpaper set <path>|get`, saved in
+      `$XDG_STATE_HOME/qshell/wallpaper.json`; `~/` expanded, relative
+      paths refused, unreadable files ignored and logged. `lib/wallpaper.js`:
+      4 tests. Checked in a scratch copy: set, persist across restart, bad
+      paths.
+    - [x] Overview backdrop: blurred, dimmed copy at quarter size on
+      namespace `qshell-backdrop` (Features.wallpaperBackdrop).
+    - [x] Dots (approved): niri `layer-rule` place-within-backdrop for
+      `qshell-backdrop` (added first, so the blurred copy never covered the
+      wallpaper); swaybg's wants link removed (repo and home), swaybg
+      stopped; unit file and package kept for rollback.
+    - [x] On by default in `Features.qml`; desktop shows the wallpaper and
+      the overview a blurred, dimmed backdrop (screenshots after
+      `niri msg action toggle-overview`).
+  - Memory, measured: the service went from 327 to 365 MB RSS (+38 MB;
+    swaybg used 10 MB). The estimate (12 MB texture) missed the backdrop's
+    full-screen blur buffers. Possible later: render the blur once into a
+    static texture. Gains: overview backdrop, IPC, one fewer service.
+  - Files: `modules/Wallpaper.qml`, `services/Wallpaper.qml`,
+    `lib/wallpaper.js`, `tests/tst_wallpaper.qml`, `Features.qml`,
+    `shell.qml`, `Theme.qml`, `Makefile`
+

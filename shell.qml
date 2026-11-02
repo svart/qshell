@@ -17,6 +17,13 @@ ShellRoot {
         }
     }
 
+    // Wallpaper (Features.qml: off with QSHELL_WALLPAPER=0).
+    LazyLoader {
+        active: Features.wallpaper
+
+        Wallpaper {}
+    }
+
     // Volume/brightness/microphone OSD (Features.qml: off with QSHELL_OSD=0).
     LazyLoader {
         active: Features.osd
