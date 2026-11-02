@@ -208,21 +208,25 @@ behavior checked on the laptop, docs updated when behavior changes.
 
 ## Phase 2: Cutover
 
-- [ ] **Task 11: Service, install, dots integration** (S)
+- [x] **Task 11: Service, install, dots integration** (S) — done 2026-11-02
   - Acceptance:
-    - Tray item order matches waybar once qshell owns the SNI watcher.
-    - `contrib/qshell.service` (`ExecStart=/usr/bin/qs -c qshell`,
-      `PartOf=graphical-session.target`, `Restart=on-failure`);
-      `make install` / `make uninstall`.
-    - README: install, run, dev loop, tested Quickshell version.
-    - Dots (after user approval): `niri.service.wants/qshell.service`
-      replaces `waybar.service`; `power.fish` calls
-      `qs -c qshell ipc call powerprofile refresh` (instant switch);
-      waybar config kept for rollback.
-  - Verify: reboot or relogin; bar starts; `systemctl --user status qshell`.
-  - Files: `contrib/qshell.service`, `Makefile`, `README.md`; in dots:
-    the wants link, `.config/fish/functions/power.fish`
-  - Depends on: 10
+    - [x] `contrib/systemd/qshell.service` (`qs -c qshell`,
+      `PartOf=graphical-session.target`, `Restart=on-failure`,
+      `WantedBy=niri.service`); `make install` links the repo to
+      `~/.config/quickshell/qshell` (refuses to replace anything else) and
+      installs the unit into `~/.local/share/systemd/user` (as
+      niri-monitors); `make uninstall`. `systemd-analyze verify` clean.
+    - [x] README: install, run, dev loop, tested Quickshell version.
+    - [x] Dots (approved): waybar's `niri.service.wants` link removed (repo
+      and home); `systemctl --user enable qshell` adds qshell's;
+      `power.fish` calls `qs -c qshell ipc call powerprofile refresh`.
+      waybar config, `powerprofile.sh` and the package kept for rollback.
+    - [x] Switched live: waybar stopped, qshell service active, owns
+      `org.kde.StatusNotifierWatcher`, all 5 tray items registered, IPC ok.
+    - [ ] Tray item order matches waybar's after a fresh login (the live
+      switch reshuffled registrations: fcitx5 and blueman re-registered).
+  - Rollback: `systemctl --user disable --now qshell`, restore the dots
+    link (`git revert`), `systemctl --user start waybar`.
 
 ### Checkpoint C
 - [ ] 3 days daily use without manual restarts

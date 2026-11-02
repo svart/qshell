@@ -82,7 +82,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 - [ ] Review with user
 
 ### Phase 2: Cutover
-- [ ] Task 11: Service, install, dots integration
+- [x] Task 11: Service, install, dots integration
 
 ### Checkpoint C
 - [ ] 3 days as daily driver without restarts; then remove waybar from wants

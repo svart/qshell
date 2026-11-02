@@ -1,9 +1,17 @@
 MAKEFLAGS += --no-print-directory
 
 QT_BIN ?= /usr/lib/qt6/bin
+
+# Install: the repo is linked as the Quickshell config "qshell" (so edits
+# hot-reload the running shell) and the user unit goes next to
+# niri-monitors' in ~/.local/share/systemd/user.
+CONFIG_HOME ?= $(HOME)/.config
+DATADIR ?= $(HOME)/.local/share
+SYSTEMDUSERUNITDIR ?= $(DATADIR)/systemd/user
+QS_CONFIG := $(CONFIG_HOME)/quickshell/qshell
 QML_FILES = $(shell find . -name "*.qml" -not -path "./.git/*")
 
-.PHONY: run test lint fmt check
+.PHONY: run test lint fmt check install uninstall
 
 # Run from the repo with hot reload (a second bar appears next to the installed one).
 run:
@@ -21,3 +29,17 @@ fmt:
 	$(QT_BIN)/qmlformat -i $(QML_FILES)
 
 check: test lint
+
+# Refuses to replace anything at $(QS_CONFIG) that is not our own link.
+install:
+	@if [ -e "$(QS_CONFIG)" ] && [ "$$(readlink "$(QS_CONFIG)")" != "$(CURDIR)" ]; then \
+		echo "$(QS_CONFIG) exists and is not a link to $(CURDIR); move it away first" >&2; exit 1; fi
+	install -dm755 "$(CONFIG_HOME)/quickshell" "$(SYSTEMDUSERUNITDIR)"
+	ln -sfn "$(CURDIR)" "$(QS_CONFIG)"
+	install -m644 contrib/systemd/qshell.service "$(SYSTEMDUSERUNITDIR)/qshell.service"
+	systemctl --user daemon-reload
+
+uninstall:
+	@if [ -L "$(QS_CONFIG)" ]; then rm "$(QS_CONFIG)"; fi
+	rm -f "$(SYSTEMDUSERUNITDIR)/qshell.service"
+	systemctl --user daemon-reload

@@ -51,8 +51,8 @@ make test                      # qmltestrunner -input tests (offscreen)
 make lint                      # scripts/lint.sh: qmllint with generated qmldirs
 make fmt                       # qmlformat -i over all .qml files
 make check                     # test + lint
-make install                   # (Task 11) symlink repo to ~/.config/quickshell/qshell,
-                               # install contrib/qshell.service
+make install                   # link repo to ~/.config/quickshell/qshell, install
+                               # contrib/systemd/qshell.service to ~/.local/share/systemd/user
 qs -c qshell ipc call <target> <fn>   # poke a running shell (IpcHandler)
 journalctl --user -u qshell -f        # logs when run as a service
 ```
@@ -89,7 +89,7 @@ lib/                 # pure JS (.pragma library): parsers and formatters
 tests/               # qmltestrunner tests for lib/ (tst_*.qml)
 scripts/lint.sh      # qmllint wrapper (see tooling notes)
 spikes/              # throwaway experiments that answered a question; not loaded by the shell
-contrib/qshell.service
+contrib/systemd/qshell.service
 Makefile
 docs/                # SPEC.md, architecture notes
 tasks/               # plan.md, todo.md
