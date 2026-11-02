@@ -4,7 +4,8 @@ import QtQuick
 import Quickshell
 
 Singleton {
-    readonly property date now: clock.date
+    // clock.date is briefly undefined while the config reloads.
+    readonly property date now: clock.date ?? new Date()
 
     // Fixed UTC offsets (see lib/tz.js); only zones without DST.
     readonly property var zones: [
