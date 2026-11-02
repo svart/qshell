@@ -49,6 +49,8 @@ PanelWindow {
         Separator {}
         Backlight {}
         Separator {}
+        Network {}
+        Separator {}
         PowerProfile {}
         Separator {}
         Temperature {}
@@ -56,6 +58,8 @@ PanelWindow {
         Cpu {}
         Separator {}
         Memory {}
+        Separator {}
+        Disk {}
         Separator {}
         Battery {}
         Separator {}

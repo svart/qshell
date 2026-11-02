@@ -81,4 +81,30 @@ TestCase {
     function test_levelIcon(data) {
         compare(Format.levelIcon(data.percent, data.icons), data.expected);
     }
+
+    // waybar pow_format: "{coefficient:.1f}{prefix}{unit}", 1000 or 1024 (with "i").
+    function test_powFormat_data() {
+        return [
+            { tag: "bytes binary GiB", value: 441470615552, unit: "B", binary: true, expected: "411.2GiB" },
+            { tag: "bytes binary total", value: 684632686592, unit: "B", binary: true, expected: "637.6GiB" },
+            { tag: "small binary", value: 512, unit: "B", binary: true, expected: "512.0B" },
+            { tag: "bits decimal k", value: 1234, unit: "b/s", binary: false, expected: "1.2kb/s" },
+            { tag: "bits decimal M", value: 45600000, unit: "b/s", binary: false, expected: "45.6Mb/s" },
+            { tag: "zero", value: 0, unit: "b/s", binary: false, expected: "0.0b/s" },
+        ];
+    }
+
+    function test_powFormat(data) {
+        compare(Format.powFormat(data.value, data.unit, data.binary), data.expected);
+    }
+
+    // waybar getState for "high is bad" states (disk): largest threshold reached.
+    function test_stateAtLeast() {
+        const states = { warning: 80, critical: 90 };
+        compare(Format.stateAtLeast(64, states), "");
+        compare(Format.stateAtLeast(80, states), "warning");
+        compare(Format.stateAtLeast(89, states), "warning");
+        compare(Format.stateAtLeast(90, states), "critical");
+        compare(Format.stateAtLeast(100, states), "critical");
+    }
 }

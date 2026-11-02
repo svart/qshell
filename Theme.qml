@@ -66,6 +66,26 @@ Singleton {
     // style.css #temperature.critical { color: red }
     readonly property color temperatureCriticalColor: "red"
 
+    // Disk: waybar formats; style.css #disk.warning yellow, .critical red.
+    readonly property string diskFormat: "\uf0a0 {percentage_used}%"
+    readonly property string diskTooltipFormat: "{used}/{total} used"
+    readonly property var diskStateColors: ({
+            "warning": "yellow",
+            "critical": "red"
+        })
+
+    // Network: waybar formats per state (wifi, ethernet, disconnected).
+    readonly property var networkFormats: ({
+            "wifi": "\uf1eb {essid}",
+            "ethernet": "\uf0c1 eth",
+            "disconnected": "\uf072"
+        })
+    readonly property var networkTooltipFormats: ({
+            "wifi": "\uf1eb {essid} ({signalStrength}%) \ueaa1 {bandwidthUpBits} \uea9a {bandwidthDownBits}",
+            "ethernet": "\uf0c1 {ifname} \ueaa1 {bandwidthUpBits} \uea9a {bandwidthDownBits}",
+            "disconnected": "Disconnected"
+        })
+
     // Language module: waybar style.css #language { min-width: 35px }
     readonly property int languageMinWidth: 35
 
