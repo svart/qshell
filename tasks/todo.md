@@ -465,3 +465,26 @@ behavior checked on the laptop, docs updated when behavior changes.
     `lib/wallpaper.js`, `tests/tst_wallpaper.qml`, `Features.qml`,
     `shell.qml`, `Theme.qml`, `Makefile`
 
+## Phase 5: Bar redesign (spec: SPEC "v3: bar redesign")
+
+Gate: `QSHELL_NEWBAR=1` (Features.newBar) until the cutover task; the
+installed service keeps the old bar meanwhile.
+
+- [ ] **Task 20: New bar shell and workspaces** (L)
+  - Acceptance:
+    - [ ] Palette tokens in `Theme.qml` (accent blue, glass alphas) used by
+      the whole shell; notification/OSD/dialog colors follow.
+    - [ ] Stroke icon set (`components/Icon.qml`, paths in `lib/`).
+    - [ ] Full-width frosted bar (`NewBar.qml`), blur region, input only
+      on the bar; clock in the center; tray, layout pill, four values,
+      status icons, bell on the right, all live from existing services.
+    - [ ] Workspace groups from the niri event stream (`lib/niri.js`
+      reducer for workspaces and windows, tested); click focuses, scroll
+      switches workspaces.
+- [ ] **Task 21: Calendar dropdown** (M)
+- [ ] **Task 22: Control center** (L) — includes the polkit rule for power
+  modes (system change, ask first)
+- [ ] **Task 23: System activity and window menu** (M)
+- [ ] **Task 24: Polish and cutover** (M) — niri layer-rule for the bar
+  (dots, ask first), old modules removed, docs
+

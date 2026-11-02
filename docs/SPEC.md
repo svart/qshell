@@ -232,6 +232,41 @@ Accepted differences from waybar (parity pass, Task 10, 2026-11-02):
   200 entries, with Do Not Disturb); restored entries are read-only because
   the sending app may be gone. Quickshell's in-memory images are not saved.
 
+### v3: bar redesign (approved 2026-11-02)
+
+Design: canvas https://claude.ai/artifact/V8TaQLRvX8tFeTEYJREDbT (private;
+the mockup's accent is teal, the approved accent is the darker blue below).
+Not waybar parity any more: a modern, easy bar with dropdowns.
+
+- **Shape**: one full-width frosted bar, 36 px, 8 px from the sides and 6 px
+  from the top, radius 12; blur of the windows below (niri layer-rule, non-xray).
+- **Palette** (whole shell: bar, dropdowns, notifications, OSD, dialogs):
+  accent `#2b78e4` dark / `#0062cc` light (white text on it); glass alpha
+  bar 0.55 dark / 0.66 light, panels 0.62 / 0.70; light tiles 0.55.
+  Adwaita Sans (UI), tabular figures; one stroke icon set drawn in QML.
+- **Left: workspaces** as groups of their windows' app icons, in niri column
+  order, floating last. No numbers; only workspaces with windows. Active
+  group tinted with an accent outline; focused window has a dot. Click an
+  icon focuses it; right click opens the window menu (maximize column,
+  fullscreen, float, center, tabbed, move to workspace above/below, close,
+  with the user's niri shortcuts); scroll switches workspaces.
+- **Center: date and time**; click opens the calendar: month grid, ISO
+  weeks, Monday first, previous/next/Today, local/Moscow/Shanghai times.
+- **Right**: tray icons; keyboard layout pill (click = next layout); CPU,
+  memory, temperature, disk values (disk = the fuller of `/` and `/home`;
+  temperature red ≥ 75 °C, disk yellow ≥ 80 % and red ≥ 90 %), click opens
+  system activity (history graphs for CPU, memory, temperature; per-thread
+  CPU bars; `/` and `/home` usage; open a process monitor); one status
+  button (Wi-Fi, Bluetooth, volume, battery %) opening the control center
+  (tiles Wi-Fi via `iwctl` with iwgtk for new networks, Bluetooth, Do Not
+  Disturb, light/dark; power mode Saver/Balanced/Performance through a
+  polkit rule (no password); brightness and volume sliders, output device
+  picker, microphone switch; now playing (MPRIS) when a player is active;
+  battery line; Lock, Sleep, Restart and Shut down, the last two
+  confirmed); notification bell with the unread count.
+- Dropdowns: grabbing popups through `Menus` (one at a time; click
+  outside or Escape closes).
+
 ## Native vs external decisions
 
 | Function | Today | qshell | Gain |
