@@ -521,6 +521,13 @@ Gate: `QSHELL_NEWBAR=1` (Features.newBar) until the cutover (Task 24, done
       open, dark and light.
     - [x] Click the clock opens/closes; navigation; outside click and
       Escape close (checked by user).
+    - [x] Mark days by click or drag (one range, for planning only):
+      a soft accent band per row (`lib/calendar.js` dayKey, cellIndexAt,
+      rangeSegments, tested); today keeps its accent circle, smaller
+      inside the band. Kept across month navigation, cleared on reopen,
+      a click on a blank cell or on the single marked day. Checked by
+      screenshots (forced open, 1 and 3 rows).
+    - [x] Dragging checked by user.
 - [x] **Task 22: Control center** (L) — done 2026-11-02
   - Acceptance:
     - [x] `modules/ControlCenter.qml` (Dropdown) from the status button:

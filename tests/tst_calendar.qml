@@ -57,4 +57,40 @@ TestCase {
         compare(Calendar.shiftMonth(2026, 11, 1), { year: 2027, month: 0 });
         compare(Calendar.shiftMonth(2026, 0, -1), { year: 2025, month: 11 });
     }
+
+    function test_dayKey() {
+        compare(Calendar.dayKey(1970, 0, 1), 0);
+        compare(Calendar.dayKey(2026, 10, 2) - Calendar.dayKey(2026, 9, 31), 2);
+        // Europe DST starts 2026-03-29 and ends 2026-10-25.
+        compare(Calendar.dayKey(2026, 2, 30) - Calendar.dayKey(2026, 2, 29), 1);
+        compare(Calendar.dayKey(2026, 9, 26) - Calendar.dayKey(2026, 9, 25), 1);
+        compare(Calendar.dayKey(2027, 0, 1) - Calendar.dayKey(2026, 11, 31), 1);
+    }
+
+    // 8 columns of 40 px, rows 36 px apart, 16 cells (2 rows).
+    function test_cellIndexAt() {
+        compare(Calendar.cellIndexAt(0, 0, 40, 36, 8, 16), 0);
+        compare(Calendar.cellIndexAt(39.9, 35.9, 40, 36, 8, 16), 0);
+        compare(Calendar.cellIndexAt(40, 36, 40, 36, 8, 16), 9);
+        compare(Calendar.cellIndexAt(319, 71, 40, 36, 8, 16), 15);
+        compare(Calendar.cellIndexAt(-1, 0, 40, 36, 8, 16), -1);
+        compare(Calendar.cellIndexAt(320, 0, 40, 36, 8, 16), -1);
+        compare(Calendar.cellIndexAt(0, 72, 40, 36, 8, 16), -1);
+    }
+
+    // November 2026, Monday first: row 0 is blank until Sunday the 1st.
+    function test_rangeSegments() {
+        const k = d => Calendar.dayKey(2026, 10, d);
+        const rows = Calendar.monthRows(2026, 10, 1).map(r => r.days.map(d => d ? k(d) : -1));
+        compare(Calendar.rangeSegments(rows, -1, -1), []);
+        compare(Calendar.rangeSegments(rows, k(3), k(3)), [{ row: 1, from: 1, to: 1 }]);
+        compare(Calendar.rangeSegments(rows, k(5), k(18)), [
+            { row: 1, from: 3, to: 6 },
+            { row: 2, from: 0, to: 6 },
+            { row: 3, from: 0, to: 2 }
+        ]);
+        // A range from another month leaves no band; one ending in it clips.
+        compare(Calendar.rangeSegments(rows, k(-10), k(-5)), []);
+        compare(Calendar.rangeSegments(rows, k(-3), k(1)), [{ row: 0, from: 6, to: 6 }]);
+    }
 }

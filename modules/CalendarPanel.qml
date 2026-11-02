@@ -1,5 +1,7 @@
 // Calendar dropdown from the clock: month grid (Monday first, ISO weeks),
 // previous / Today / next, then local, Moscow and Shanghai times.
+// Click or drag over days to mark a range for planning (cleared on reopen,
+// by a click on a blank cell, or a click on the single marked day).
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -18,17 +20,48 @@ Dropdown {
     property int viewMonth: now.getMonth()
     readonly property bool showingToday: viewYear === now.getFullYear() && viewMonth === now.getMonth()
     readonly property var cells: {
-        const out = [{ text: "", kind: "corner" }];
+        const out = [
+            {
+                text: "",
+                kind: "corner"
+            }
+        ];
         for (const dow of Calendar.weekdayOrder(1))
-            out.push({ text: Qt.locale().dayName(dow, Locale.ShortFormat).slice(0, 2), kind: "weekday" });
+            out.push({
+                text: Qt.locale().dayName(dow, Locale.ShortFormat).slice(0, 2),
+                kind: "weekday"
+            });
         for (const row of Calendar.monthRows(viewYear, viewMonth, 1)) {
-            out.push({ text: String(Calendar.isoWeek(row.weekDate)), kind: "week" });
+            out.push({
+                text: String(Calendar.isoWeek(row.weekDate)),
+                kind: "week"
+            });
             row.days.forEach((day, i) => {
                 const today = showingToday && day === now.getDate();
-                out.push({ text: day ? String(day) : "", kind: today ? "today" : i >= 5 ? "weekend" : "day" });
+                out.push({
+                    text: day ? String(day) : "",
+                    kind: !day ? "blank" : today ? "today" : i >= 5 ? "weekend" : "day",
+                    key: day ? Calendar.dayKey(viewYear, viewMonth, day) : -1
+                });
             });
         }
         return out;
+    }
+
+    // Marked days: Calendar.dayKey of where the drag started and where it is
+    // now; -1 = none. Kept as dates, so they survive month navigation.
+    property int markStart: -1
+    property int markEnd: -1
+    readonly property int markFirst: Math.min(markStart, markEnd)
+    readonly property int markLast: Math.max(markStart, markEnd)
+    readonly property var markBands: Calendar.rangeSegments(Calendar.monthRows(viewYear, viewMonth, 1).map(row => row.days.map(day => day ? Calendar.dayKey(viewYear, viewMonth, day) : -1)), markFirst, markLast)
+    readonly property real cellWidth: (panelWidth - 2 * Theme.panelPadding) / 8
+    readonly property int cellHeight: 34
+    readonly property int rowSpacing: 2
+
+    function keyAt(x, y) {
+        const i = Calendar.cellIndexAt(x, y, cellWidth, cellHeight + rowSpacing, 8, cells.length);
+        return i < 0 || cells[i].key === undefined ? -1 : cells[i].key;
     }
 
     function go(delta) {
@@ -44,8 +77,10 @@ Dropdown {
 
     panelWidth: Theme.calendarWidth
     onVisibleChanged: {
-        if (visible)
+        if (visible) {
             goToday();
+            markStart = markEnd = -1;
+        }
     }
 
     component NavButton: MouseArea {
@@ -108,38 +143,107 @@ Dropdown {
         }
     }
 
-    Grid {
+    MouseArea {
+        id: days
+
+        property int hoverKey: -1
+        property bool wasSingle: false
+        property bool moved: false
+
         Layout.fillWidth: true
-        columns: 8
-        rowSpacing: 2
+        implicitHeight: grid.implicitHeight
+        hoverEnabled: true
+        preventStealing: true
 
+        // Past the grid edge the drag sticks to the nearest row or Monday.
+        onPositionChanged: mouse => {
+            hoverKey = root.keyAt(mouse.x, mouse.y);
+            if (!pressed || root.markStart < 0)
+                return;
+            const k = root.keyAt(Math.max(root.cellWidth, Math.min(mouse.x, width - 1)), Math.max(0, Math.min(mouse.y, height - 1)));
+            if (k >= 0 && k !== root.markEnd) {
+                root.markEnd = k;
+                moved = true;
+            }
+        }
+        onExited: hoverKey = -1
+        onPressed: mouse => {
+            const k = root.keyAt(mouse.x, mouse.y);
+            wasSingle = k >= 0 && root.markStart === k && root.markEnd === k;
+            moved = false;
+            root.markStart = root.markEnd = k;
+        }
+        onReleased: {
+            if (wasSingle && !moved)
+                root.markStart = root.markEnd = -1;
+        }
+
+        // Marked range: one band per row behind the days (per-cell pieces
+        // show seams at fractional cell widths). Grid row 0 is the weekdays,
+        // column 0 the week numbers.
         Repeater {
-            model: root.cells
+            model: root.markBands
 
-            Item {
-                id: cell
-
+            Rectangle {
                 required property var modelData
 
-                width: (root.panelWidth - 2 * Theme.panelPadding) / 8
-                height: 34
+                x: (modelData.from + 1.5) * root.cellWidth - height / 2
+                y: (modelData.row + 1) * (root.cellHeight + root.rowSpacing) + (root.cellHeight - height) / 2
+                width: (modelData.to - modelData.from) * root.cellWidth + height
+                height: 32
+                radius: height / 2
+                color: Theme.accentSoft
+            }
+        }
 
-                Rectangle {
-                    visible: cell.modelData.kind === "today"
-                    anchors.centerIn: parent
-                    width: 32
-                    height: 32
-                    radius: 16
-                    color: Theme.accent
-                }
+        Grid {
+            id: grid
 
-                UiText {
-                    anchors.centerIn: parent
-                    text: cell.modelData.text
-                    tabular: true
-                    font.pixelSize: cell.modelData.kind === "week" || cell.modelData.kind === "weekday" ? Theme.panelSmallSize : Theme.panelTextSize
-                    font.weight: cell.modelData.kind === "today" || cell.modelData.kind === "weekday" ? Font.Bold : Font.Normal
-                    color: cell.modelData.kind === "today" ? Theme.accentText : cell.modelData.kind === "week" ? Theme.textFaint : cell.modelData.kind === "weekday" || cell.modelData.kind === "weekend" ? Theme.textSecondary : Theme.text
+            width: parent.width
+            columns: 8
+            rowSpacing: root.rowSpacing
+
+            Repeater {
+                model: root.cells
+
+                Item {
+                    id: cell
+
+                    required property var modelData
+                    readonly property int key: modelData.key === undefined ? -1 : modelData.key
+                    readonly property bool marked: key >= 0 && key >= root.markFirst && key <= root.markLast
+
+                    width: root.cellWidth
+                    height: root.cellHeight
+
+                    Rectangle {
+                        visible: cell.key >= 0 && cell.key === days.hoverKey && !cell.marked && !days.pressed && cell.modelData.kind !== "today"
+                        anchors.centerIn: parent
+                        width: 32
+                        height: 32
+                        radius: 16
+                        color: Theme.hover
+                    }
+
+                    // Today stays a filled accent circle; inside the band it
+                    // shrinks so the band shows around it.
+                    Rectangle {
+                        visible: cell.modelData.kind === "today"
+                        anchors.centerIn: parent
+                        width: cell.marked ? 26 : 32
+                        height: width
+                        radius: width / 2
+                        color: Theme.accent
+                    }
+
+                    UiText {
+                        anchors.centerIn: parent
+                        text: cell.modelData.text
+                        tabular: true
+                        font.pixelSize: cell.modelData.kind === "week" || cell.modelData.kind === "weekday" ? Theme.panelSmallSize : Theme.panelTextSize
+                        font.weight: cell.modelData.kind === "today" || cell.modelData.kind === "weekday" ? Font.Bold : Font.Normal
+                        color: cell.modelData.kind === "today" ? Theme.accentText : cell.modelData.kind === "week" ? Theme.textFaint : cell.modelData.kind === "weekday" || cell.modelData.kind === "weekend" ? Theme.textSecondary : Theme.text
+                    }
                 }
             }
         }
@@ -153,7 +257,13 @@ Dropdown {
 
     // Local time and the other zones (fixed UTC offsets, see lib/tz.js).
     Repeater {
-        model: [{ city: "Local", offsetMinutes: -root.now.getTimezoneOffset(), local: true }].concat(Services.Time.zones)
+        model: [
+            {
+                city: "Local",
+                offsetMinutes: -root.now.getTimezoneOffset(),
+                local: true
+            }
+        ].concat(Services.Time.zones)
 
         RowLayout {
             id: zone

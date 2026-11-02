@@ -262,6 +262,7 @@ Not waybar parity any more: a modern, easy bar with dropdowns.
   with the user's niri shortcuts); scroll switches workspaces.
 - **Center: date and time**; click opens the calendar: month grid, ISO
   weeks, Monday first, previous/next/Today, local/Moscow/Shanghai times.
+  Click or drag over days marks a range for planning (display only).
 - **Right**: tray icons; keyboard layout pill (click = next layout); CPU,
   memory, temperature, disk values (disk = the fuller of `/` and `/home`;
   temperature red ≥ 75 °C, disk yellow ≥ 80 % and red ≥ 90 %), click opens
