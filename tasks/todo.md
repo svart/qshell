@@ -590,7 +590,11 @@ Gate: `QSHELL_NEWBAR=1` (Features.newBar) until the cutover (Task 24, done
       fields) and the old Theme constants; `bar2*` tokens are `bar*`.
     - [x] `make check`: 199 tests pass, lint clean; the installed service
       reloaded with no errors.
-    - [ ] niri layer-rule: add `qshell-bar` to the non-xray blur rule
-      (dots, user's call).
+    - [x] niri layer-rule for `qshell-bar`: declined 2026-11-02. The bar
+      has an exclusive zone, so niri keeps windows below it and only the
+      wallpaper is behind it; xray blur already shows that. Non-xray would
+      add a constant GPU cost (the bar is always visible) for no visible
+      gain. Revisit only if a window under the bar (e.g. a floating one
+      dragged up) looks wrong.
     - [x] Docs: README, SPEC structure.
 
