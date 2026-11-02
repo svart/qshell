@@ -1,11 +1,14 @@
-// On-screen display state: what to show and whether it is showing. Watches
-// Services.Audio (volume, mute, microphone mute) and Services.Backlight;
-// the keys stay bound in niri to pactl and brightnessctl, so they work even
-// when the shell is down. modules/Osd.qml draws it; notification popups
-// move down while it shows (same corner).
+// On-screen display state: what to show and whether it is showing.
+// Shown only on request, from the keyboard: niri's volume, brightness and
+// mic-mute binds run pactl/brightnessctl (so the keys work without the
+// shell) and then `qs -c qshell ipc call osd volume|brightness|mic`
+// (one function per kind: "show" would clash with `qs ipc show`).
+// Changes from the control center, pavucontrol or apps show nothing.
+// modules/Osd.qml draws it; notification popups move down while it shows.
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs
 
 Singleton {
@@ -14,22 +17,13 @@ Singleton {
     // "volume", "brightness" or "mic"
     property string kind: "volume"
     property bool shown: false
-    // Values settle while the services start; changes before that are not
-    // user actions.
-    property bool armed: false
 
     function show(newKind) {
-        if (!armed)
+        if (newKind !== "volume" && newKind !== "brightness" && newKind !== "mic")
             return;
         kind = newKind;
         shown = true;
         hideTimer.restart();
-    }
-
-    Timer {
-        interval: 1500
-        running: true
-        onTriggered: root.armed = true
     }
 
     Timer {
@@ -38,28 +32,19 @@ Singleton {
         onTriggered: root.shown = false
     }
 
-    Connections {
-        target: Audio
+    IpcHandler {
+        target: "osd"
 
-        function onVolumeChanged() {
+        function volume(): void {
             root.show("volume");
         }
 
-        function onMutedChanged() {
-            root.show("volume");
+        function brightness(): void {
+            root.show("brightness");
         }
 
-        function onSourceMutedChanged() {
+        function mic(): void {
             root.show("mic");
-        }
-    }
-
-    Connections {
-        target: Backlight
-
-        function onPercentChanged() {
-            if (Backlight.ready)
-                root.show("brightness");
         }
     }
 }
