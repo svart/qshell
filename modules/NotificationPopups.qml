@@ -96,7 +96,7 @@ PanelWindow {
             width: list.width
             notification: Services.Notifications.byId[nid]
             received: Services.Notifications.times[nid] ?? Date.now()
-            onTimedOut: Services.Notifications.hidePopup(notification)
+            onTimedOut: Services.Notifications.hidePopup(nid)
             Component.onCompleted: root.regions = root.regions.concat([region])
             Component.onDestruction: root.regions = root.regions.filter(r => r !== region)
         }

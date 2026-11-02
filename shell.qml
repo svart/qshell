@@ -7,12 +7,15 @@ import Quickshell
 import qs.modules
 
 ShellRoot {
-    // Notifications are in development: only with QSHELL_NOTIFICATIONS=1
-    // (make run-notifications), so the installed service keeps mako.
+    // Notifications are in development (Features.qml): off in the installed
+    // service, which keeps mako until the cutover.
     LazyLoader {
-        active: Quickshell.env("QSHELL_NOTIFICATIONS") === "1"
+        active: Features.notifications
 
-        NotificationPopups {}
+        Scope {
+            NotificationPopups {}
+            NotificationCenter {}
+        }
     }
 
     Variants {

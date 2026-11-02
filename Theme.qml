@@ -150,6 +150,14 @@ Singleton {
     // Apple system red and blue.
     readonly property color notificationCritical: dark ? "#ff453a" : "#ff3b30"
     readonly property color notificationLink: dark ? "#0a84ff" : "#007aff"
+    // Notification center: one frosted sheet with lighter cards on it.
+    readonly property int notificationCenterWidth: 380
+    readonly property int notificationCenterTitleSize: 17
+    readonly property color notificationCenterCard: dark ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.65)
+    // Bar button: bell, bell with a slash for Do Not Disturb (Nerd Font).
+    readonly property string notificationBell: "\u{f009a}"
+    readonly property string notificationBellOff: "\u{f009b}"
+    readonly property color notificationBellIdle: Qt.rgba(1, 1, 1, 0.55)
     // Popup time when the app gives none; critical stays until dismissed.
     readonly property var notificationTimeouts: ({
             low: 5000,

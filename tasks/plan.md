@@ -89,7 +89,7 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 
 ### Phase 3: Notifications
 - [x] Task 12: Notification server and popups
-- [ ] Task 13: Notification center and bar badge
+- [x] Task 13: Notification center and bar badge
 - [ ] Task 14: Persistent history
 - [ ] Task 15: Cut over from mako
 

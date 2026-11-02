@@ -75,4 +75,40 @@ TestCase {
         compare(Notify.relativeTime(data.t, data.now), data.expected);
     }
 
+
+    // Center: groups by app, newest group first, newest first inside.
+    function test_groupByApp() {
+        const items = [
+            { app: "Telegram", time: 100, n: "t1" },
+            { app: "Firefox", time: 300, n: "f1" },
+            { app: "Telegram", time: 200, n: "t2" },
+            { app: "", time: 50, n: "x1" },
+        ];
+        const groups = Notify.groupByApp(items);
+        compare(groups.map(g => g.app), ["Firefox", "Telegram", ""]);
+        compare(groups[1].items.map(i => i.n), ["t2", "t1"]);
+        compare(groups[0].latest, 300);
+        compare(Notify.groupByApp([]).length, 0);
+    }
+
+    // Cards show a snapshot: the object can vanish while a card is on screen.
+    function test_snapshot() {
+        const action = { identifier: "default", text: "Open" };
+        const n = { summary: "S", body: "B", appName: "A", image: "/i.png", urgency: 2, expireTimeout: 3000, hasInlineReply: true, inlineReplyPlaceholder: "Say", actions: [action] };
+        const v = Notify.snapshot(n);
+        compare(v.summary, "S");
+        compare(v.urgency, 2);
+        compare(v.actions.length, 1);
+        compare(v.actions[0].text, "Open");
+        verify(v.actions[0].action === action, "keeps the live action for invoking");
+        n.summary = "changed";
+        compare(v.summary, "S", "a copy, not a view");
+    }
+
+    function test_snapshot_null() {
+        const v = Notify.snapshot(null);
+        compare(v.summary, "");
+        compare(v.actions.length, 0);
+        compare(v.urgency, 1);
+    }
 }

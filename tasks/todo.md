@@ -272,15 +272,35 @@ behavior checked on the laptop, docs updated when behavior changes.
     `Appearance.qml`, `lib/appearance.js`, `tests/tst_appearance.qml`,
     `shell.qml`, `Theme.qml`, `Makefile`, `README.md`
 
-- [ ] **Task 13: Notification center and bar badge** (M)
-  - Acceptance: panel from the bar badge and `IpcHandler` (`Mod+N` in
-    niri calls `qs -c qshell ipc call notifications toggle`); grouped by
-    app; dismiss one/group/all; DND toggle (popups suppressed, still
-    stored); badge shows unread count and DND.
-  - Verify: send 10 notifications from 3 apps; exercise every control.
-  - Files: `modules/NotificationCenter.qml`, `modules/NotificationBadge.qml`,
-    `services/Notifications.qml`
-  - Depends on: 12
+- [x] **Task 13: Notification center and bar badge** (M) — done 2026-11-02
+  - Acceptance:
+    - [x] Center: frosted sheet sliding in from the right below the bar
+      (same palettes and blur as the popups); header with Do Not Disturb
+      and Clear all; groups by app (newest group first; icon, name, count,
+      x clears the group); cards = popup cards without timer; empty state.
+      Opening hides popups and marks all read; while open, new
+      notifications go to the list without a popup.
+    - [x] Opens/closes from the bar button and IPC
+      (`notifications toggle|open|close|clear|toggleDnd`); closes on
+      Escape (exclusive keyboard while open) and on any click outside (a
+      transparent full-screen layer below the sheet, over the bar).
+    - [x] Do Not Disturb: no popups, still tracked and counted; critical
+      still pops up. Bar button: bell + unread count, crossed bell under
+      DND; left click center, right click DND. Checked by screenshots.
+    - [x] Click outside / Escape / bar button close it; group x and Clear
+      all; reply from the center (checked by user).
+  - Robustness: cards render from a snapshot (`lib/notify.js` snapshot),
+    because Quickshell destroys a notification as soon as it is dismissed
+    or closed while its card may still be on screen or sliding out (Clear
+    all produced null TypeErrors before). Popups hide by id. No warnings
+    in the log after the fix.
+  - `Features.qml` gates everything (`QSHELL_NOTIFICATIONS=1`); the bar
+    button sits in a Loader so the installed service never creates the
+    daemon. DND and unread are in memory until Task 14.
+  - Files: `services/Notifications.qml`, `modules/NotificationCenter.qml`,
+    `modules/NotificationBadge.qml`, `components/NotificationCard.qml`,
+    `Features.qml`, `shell.qml`, `Bar.qml`, `Theme.qml`, `lib/notify.js`,
+    `tests/tst_notify.qml`
 
 - [ ] **Task 14: Persistent history** (S)
   - Acceptance: history saved to `~/.local/state/qshell/notifications.json`

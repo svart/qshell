@@ -64,6 +64,20 @@ PanelWindow {
         Battery {}
         Separator {}
         Clock {}
+
+        // Notification button (Features.qml): a Loader, so the installed
+        // service never creates the notification daemon.
+        Separator {
+            visible: Features.notifications
+        }
+        Loader {
+            active: Features.notifications
+            visible: active
+            Layout.fillHeight: true
+            Layout.leftMargin: Theme.moduleMargin
+            Layout.rightMargin: Theme.moduleMargin
+            sourceComponent: NotificationBadge {}
+        }
     }
 
     // Sees every press on the bar first: closes an open menu (the compositor

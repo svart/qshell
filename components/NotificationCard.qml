@@ -1,9 +1,10 @@
 // One notification as a macOS-style banner: app icon (or the app's image
 // with a small app-icon badge), bold title, age, body; on hover a close
 // button, action buttons and the reply field appear.
-// Click runs the default action; middle click or x dismisses; right click
-// hides the popup (the notification stays in the center). The popup timer
-// pauses while hovered or while typing a reply.
+// Click runs the default action; middle click or x dismisses. As a popup:
+// right click hides it (the notification stays in the center), and it
+// times out (paused while hovered or while typing a reply). In the center
+// (inCenter) there is no timer.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -18,19 +19,21 @@ Item {
     id: root
 
     required property Notification notification
+    // Shown in the notification center: no timer, no own background blur.
+    property bool inCenter: false
     // Arrival time, ms; reset when the app replaces the content.
     property real received: Date.now()
 
     // The popup's time is up (or the user hid it with a right click).
     signal timedOut
 
-    readonly property int timeout: Notify.popupTimeout(notification.expireTimeout, notification.urgency, Theme.notificationTimeouts)
-    readonly property var defaultAction: Notify.defaultAction(notification.actions)
-    readonly property string appIcon: {
-        const name = notification.appIcon || (DesktopEntries.byId(notification.desktopEntry)?.icon ?? "") || (DesktopEntries.heuristicLookup(notification.appName)?.icon ?? "");
-        return Notify.iconUrl(name) || (name !== "" ? Quickshell.iconPath(name, true) : "");
-    }
-    readonly property string image: Notify.iconUrl(notification.image)
+    // What the card shows: a copy, refreshed on every change signal. The
+    // notification object can vanish while the card is still on screen.
+    property var view: Notify.snapshot(null)
+    property string appIcon: ""
+    readonly property int timeout: Notify.popupTimeout(view.expireTimeout, view.urgency, Theme.notificationTimeouts)
+    readonly property var defaultAction: Notify.defaultAction(view.actions)
+    readonly property string image: Notify.iconUrl(view.image)
     readonly property bool hovered: hover.hovered
     readonly property bool expanded: hovered || reply.activeFocus
     // Rounded card area: the popup window blurs behind it and takes input in it.
@@ -42,16 +45,35 @@ Item {
     // Set briefly to restart the timer when the app replaces the content.
     property bool restarting: false
 
+    function refresh() {
+        if (!notification)
+            return;
+        view = Notify.snapshot(notification);
+        appIcon = Services.Notifications.iconFor(notification);
+    }
+
+    // Runs an action (snapshot entry) if the notification still exists.
+    function run(entry) {
+        if (notification)
+            Services.Notifications.invoke(notification, entry.action);
+    }
+
+    function dismiss() {
+        if (notification)
+            Services.Notifications.dismiss(notification);
+    }
+
     function restartTimer() {
         restarting = true;
         Qt.callLater(() => root.restarting = false);
     }
 
     implicitHeight: content.implicitHeight + 2 * Theme.notificationPadding
+    Component.onCompleted: refresh()
 
     Timer {
         interval: root.timeout
-        running: root.timeout > 0 && !root.hovered && !reply.activeFocus && !root.restarting
+        running: !root.inCenter && root.timeout > 0 && !root.hovered && !reply.activeFocus && !root.restarting
         onTriggered: root.timedOut()
     }
 
@@ -66,13 +88,43 @@ Item {
         target: root.notification
 
         function onSummaryChanged() {
+            root.refresh();
             root.received = Date.now();
             root.restartTimer();
         }
 
         function onBodyChanged() {
+            root.refresh();
             root.received = Date.now();
             root.restartTimer();
+        }
+
+        function onAppNameChanged() {
+            root.refresh();
+        }
+
+        function onAppIconChanged() {
+            root.refresh();
+        }
+
+        function onImageChanged() {
+            root.refresh();
+        }
+
+        function onUrgencyChanged() {
+            root.refresh();
+        }
+
+        function onActionsChanged() {
+            root.refresh();
+        }
+
+        function onHasInlineReplyChanged() {
+            root.refresh();
+        }
+
+        function onExpireTimeoutChanged() {
+            root.refresh();
         }
     }
 
@@ -83,9 +135,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.notificationRadius
-        color: Theme.notificationBackground
+        color: root.inCenter ? Theme.notificationCenterCard : Theme.notificationBackground
         border.width: 1
-        border.color: root.notification.urgency === NotificationUrgency.Critical ? Theme.notificationCritical : Theme.notificationBorder
+        border.color: root.view.urgency === NotificationUrgency.Critical ? Theme.notificationCritical : Theme.notificationBorder
     }
 
     MouseArea {
@@ -94,11 +146,11 @@ Item {
         cursorShape: root.defaultAction ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: mouse => {
             if (mouse.button === Qt.MiddleButton)
-                Services.Notifications.dismiss(root.notification);
-            else if (mouse.button === Qt.RightButton)
+                root.dismiss();
+            else if (mouse.button === Qt.RightButton && !root.inCenter)
                 root.timedOut();
             else if (root.defaultAction)
-                Services.Notifications.invoke(root.notification, root.defaultAction);
+                root.run(root.defaultAction);
         }
     }
 
@@ -194,7 +246,7 @@ Item {
 
                 Label {
                     Layout.fillWidth: true
-                    text: root.notification.summary || root.notification.appName
+                    text: root.view.summary || root.view.appName
                     font.weight: Font.DemiBold
                     font.pixelSize: Theme.notificationSummarySize
                     wrapMode: Text.NoWrap
@@ -228,15 +280,15 @@ Item {
                         id: closeArea
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: Services.Notifications.dismiss(root.notification)
+                        onClicked: root.dismiss()
                     }
                 }
             }
 
             Label {
                 Layout.fillWidth: true
-                visible: text !== "" && root.notification.summary !== ""
-                text: Notify.sanitizeBody(root.notification.body)
+                visible: text !== "" && root.view.summary !== ""
+                text: Notify.sanitizeBody(root.view.body)
                 textFormat: Text.StyledText
                 linkColor: Theme.notificationLink
                 maximumLineCount: Theme.notificationBodyLines
@@ -251,12 +303,12 @@ Item {
 
                 Repeater {
                     id: actionRepeater
-                    model: Notify.buttonActions(root.notification.actions)
+                    model: Notify.buttonActions(root.view.actions)
 
                     Button {
-                        required property NotificationAction modelData
+                        required property var modelData
                         text: modelData.text
-                        onClicked: Services.Notifications.invoke(root.notification, modelData)
+                        onClicked: root.run(modelData)
                     }
                 }
             }
@@ -265,7 +317,7 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: 6
-                visible: root.expanded && root.notification.hasInlineReply
+                visible: root.expanded && root.view.hasInlineReply
                 spacing: 6
 
                 Rectangle {
@@ -280,7 +332,7 @@ Item {
                         id: reply
 
                         function send() {
-                            if (text.trim() === "")
+                            if (text.trim() === "" || !root.notification)
                                 return;
                             root.notification.sendInlineReply(text);
                             text = "";
@@ -300,7 +352,7 @@ Item {
 
                         Label {
                             visible: reply.text === ""
-                            text: root.notification.inlineReplyPlaceholder || "Reply"
+                            text: root.view.inlineReplyPlaceholder || "Reply"
                             color: Theme.notificationSecondary
                             wrapMode: Text.NoWrap
                         }
