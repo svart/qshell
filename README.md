@@ -7,8 +7,29 @@ history, Do Not Disturb), is the session's polkit agent (password dialog
 for apps that need admin rights), shows a volume/brightness/microphone
 OSD, has a Bluetooth popup (blueman stays installed as the pairing
 agent), and draws the wallpaper, with a blurred copy in niri's overview
-backdrop (needs a niri `layer-rule` with `place-within-backdrop` for the
-`qshell-backdrop` namespace). See [docs/SPEC.md](docs/SPEC.md).
+backdrop. See [docs/SPEC.md](docs/SPEC.md).
+
+### niri config
+
+Two layer rules make the effects look right (niri 26.04):
+
+```kdl
+// Blurred wallpaper copy in the overview backdrop (without it, the copy
+// would cover the wallpaper; or set QSHELL_WALLPAPER_BACKDROP=0).
+layer-rule {
+    match namespace="^qshell-backdrop$"
+    place-within-backdrop true
+}
+
+// Frosted surfaces blur the windows below, not only the wallpaper
+// (niri's default "xray" blur).
+layer-rule {
+    match namespace="^qshell-(notifications|notification-center|osd|polkit)$"
+    background-effect {
+        xray false
+    }
+}
+```
 
 Tested with: quickshell 0.3.2, Qt 6.12, niri 26.04, Arch Linux.
 

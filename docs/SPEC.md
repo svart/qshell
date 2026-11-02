@@ -217,7 +217,8 @@ Accepted differences from waybar (parity pass, Task 10, 2026-11-02):
 
 - qshell owns `org.freedesktop.Notifications`; mako is off.
 - Popups at top right; normal ones time out, critical ones stay.
-- macOS-style banners on a blurred background, in a light and a dark
+- macOS-style banners on a blurred background (non-xray niri blur, so the
+  windows below show through; README "niri config"), in a light and a dark
   palette; dark by default, "auto" follows the system color scheme
   (`org.gnome.desktop.interface color-scheme`); IPC switches it.
 - A timed-out notification moves to the center; it is never lost silently.
