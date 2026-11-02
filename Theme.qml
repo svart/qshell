@@ -32,6 +32,32 @@ Singleton {
     readonly property string backlightFormat: "{icon} {percent}%"
     readonly property var backlightIcons: ["\u{f1a4e}", "\u{f1a4f}", "\u{f1a50}", "\u{f1a51}", "\u{f1a52}", "\u{f1a53}", "\u{f1a54}", "\u{f1a55}", "\u{f1a56}", "\u{f06e8}"]
 
+    // Battery: waybar "battery" formats, verbatim (keys as in the config).
+    readonly property var batteryFormats: ({
+            "format": "{icon}  {capacity}% - {time}",
+            "format-charging": "{icon}  \uf0e7 {capacity}% - {time}",
+            "format-full": "{icon}  \uf0e7 full",
+            "format-time": "{H}h{M}m",
+            "icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"]
+        })
+    // style.css blink-white / blink-red keyframes, 0.5s linear, alternate.
+    readonly property color batteryWarningBackground: "#ffffff"
+    readonly property color batteryWarningText: "black"
+    readonly property color batteryCriticalBackground: "#ff0000"
+    readonly property color batteryCriticalText: "white"
+    readonly property int batteryBlinkDuration: 500
+
+    // Power profile: icons from powerprofile.sh, colors from style.css.
+    readonly property var powerProfileIcons: ({
+            "performance": "\u{f14de}",
+            "balanced": "\u{f05d1}",
+            "low-power": "\u{f032a}"
+        })
+    readonly property var powerProfileColors: ({
+            "performance": "#ff5555",
+            "low-power": "#50fa7b"
+        })
+
     // Language module: waybar style.css #language { min-width: 35px }
     readonly property int languageMinWidth: 35
 

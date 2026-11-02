@@ -49,6 +49,10 @@ PanelWindow {
         Separator {}
         Backlight {}
         Separator {}
+        PowerProfile {}
+        Separator {}
+        Battery {}
+        Separator {}
         Clock {}
     }
 

@@ -111,30 +111,50 @@ behavior checked on the laptop, docs updated when behavior changes.
   - Files: `services/Niri.qml`, `services/Xkb.qml`, `modules/Language.qml`,
     `lib/niri.js`, `lib/xkb.js`, `tests/tst_niri.qml`, `tests/tst_xkb.qml`
 
-- [ ] **Task 6: Audio and Backlight** (M)
+- [x] **Task 6: Audio and Backlight** (M) — done 2026-11-02
   - Acceptance:
-    - Audio via `Pipewire.defaultAudioSink`: icon levels, headphone and
-      Bluetooth variants, muted icon; scroll step equals waybar's; click
-      opens `pavucontrol`.
-    - Backlight reads sysfs, 10-step icon + %; scroll runs `brightnessctl`
-      with waybar's step; reflects key presses within ~1s.
-  - Verify: change volume/brightness by keys, scroll, and pavucontrol;
-    plug headphones and a BT headset if available.
-  - Files: `modules/Audio.qml`, `services/Backlight.qml`,
-    `modules/Backlight.qml`, `lib/icons.js`, `tests/tst_icons.qml`
-  - Depends on: 1
+    - [x] Audio via `Pipewire.defaultAudioSink` (tracked): waybar formats
+      verbatim in `Theme.audioFormats`; icon by port key (headphone,
+      speaker, hdmi, ... matched in waybar's order against sink name + form
+      factor; UCM makes each port its own sink) and level (waybar integer
+      `getIcon`); Bluetooth prefix for `bluez`/`a2dp` sinks; muted icon
+      (also for Bluetooth, as waybar). Tooltip = sink description.
+      Muted state matches waybar (screenshot).
+    - [x] Scroll ±1% (max 100%) (checked by user); click opens `pavucontrol`.
+    - [x] Backlight from sysfs, re-read on every udev "change" event
+      (`udevadm monitor --udev --subsystem-match=backlight`, the events
+      waybar uses via libudev). First version polled every 500 ms: user saw
+      lag and skipped steps on quick key presses. Measured after the fix:
+      5 steps 60 ms apart all shown, 2–11 ms after each write. Hidden until
+      both sysfs files are read (startup briefly showed 0%).
+      10 icons, percent rounded as waybar; tooltip repeats the label.
+    - [x] Scroll ±1% via `brightnessctl -n` (checked by user). Difference:
+      `-n` keeps brightness ≥ 1; waybar can reach 0 (panel off).
+  - Modules import services as `qs.services as Services` (a module and its
+    service share names).
+  - Files: `services/Audio.qml`, `services/Backlight.qml`,
+    `modules/Audio.qml`, `modules/Backlight.qml`, `lib/audio.js`,
+    `lib/format.js`, `tests/tst_audio.qml`, `tests/tst_format.qml`
 
-- [ ] **Task 7: Battery and Power profile** (M)
+- [x] **Task 7: Battery and Power profile** (M) — done 2026-11-02
   - Acceptance:
-    - Battery via `UPower`: 5-step icon, `N% - XhYm`, charging and full
-      variants; blink white ≤20%, red ≤10% when not charging.
-    - Power profile from sysfs every 10s; icon and colors as spec;
-      `IpcHandler` target `powerprofile` with `refresh()`.
-  - Verify: `make test` (time formatting); unplug/plug AC;
-    `power performance` + `qs -p . ipc call powerprofile refresh`.
-  - Files: `modules/Battery.qml`, `services/PowerProfile.qml`,
-    `modules/PowerProfile.qml`, `lib/format.js`, `tests/tst_format.qml`
-  - Depends on: 1
+    - [x] Battery from `UPower.displayDevice` (event-driven): waybar status
+      rules (Charging at 100% = Full; Discharging/Not charging on AC =
+      Plugged; UPower PendingCharge = "Not charging"), format lookup
+      format-<status>-<state> → format-<status> → format-<state> →
+      format, `{H}h{M}m`, empty time keeps " - " (as waybar), tooltip
+      "Empty in"/"Full in"/status. 25 tests.
+    - [x] Blink white ≤20%, red ≤10% when not charging (frames checked with
+      blinking forced on in a scratch copy).
+    - [x] Power profile from sysfs every 10 s; icons from powerprofile.sh,
+      colors from style.css; tooltip `Power profile: X`;
+      `qs ipc call powerprofile refresh` works.
+    - [x] User check: unplug/plug AC; `power performance` then refresh.
+  - Difference: time estimates are UPower's (smoothed), e.g. 0h17m where
+    waybar shows 0h16m.
+  - Files: `services/Battery.qml`, `services/PowerProfile.qml`,
+    `modules/Battery.qml`, `modules/PowerProfile.qml`, `lib/battery.js`,
+    `tests/tst_battery.qml`
 
 - [ ] **Task 8: CPU, Memory, Temperature** (M)
   - Acceptance: CPU % from `/proc/stat` deltas; memory % and GiB tooltip
