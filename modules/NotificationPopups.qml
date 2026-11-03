@@ -14,6 +14,11 @@ PanelWindow {
 
     // Each card's rounded region; drives blur and the input mask.
     property var regions: []
+    // Keyboard allowed: set a moment after the window maps, cleared on hide.
+    property bool keyboardReady: false
+
+    onVisibleChanged: if (!visible)
+        keyboardReady = false
 
     // One laptop screen today; with more outputs this should follow focus.
     screen: Quickshell.screens[0]
@@ -35,8 +40,10 @@ PanelWindow {
     exclusiveZone: 0
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "qshell-notifications"
-    // Keyboard only after a click (reply field), never stolen on arrival.
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    // niri focuses an on-demand layer surface when it maps, so the window
+    // maps with no keyboard and becomes on-demand once it is on screen; then
+    // only a click (reply field) takes focus. Never stolen on arrival.
+    WlrLayershell.keyboardFocus: keyboardReady ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
     // Room for a card swiped to the left to slide out and fade without
     // being cut at the window edge; the empty part takes no input.
@@ -47,6 +54,14 @@ PanelWindow {
     }
     BackgroundEffect.blurRegion: Region {
         regions: root.regions
+    }
+
+    // Long enough for the first frame to reach niri, so the switch to
+    // on-demand is a change on a mapped surface, not part of the map.
+    Timer {
+        interval: 300
+        running: root.visible && !root.keyboardReady
+        onTriggered: root.keyboardReady = true
     }
 
     ListView {

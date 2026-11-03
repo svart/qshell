@@ -271,7 +271,9 @@ behavior checked on the laptop, docs updated when behavior changes.
     screenshots in both modes, hover forced in a scratch copy.
   - Bugs found while testing: `expireTimeout` is in ms, not s; a JS-array
     model rebuilt every card (restarting all timers) on each change, now a
-    `ListModel`.
+    `ListModel`; niri focuses an on-demand layer surface on map, so a popup
+    took focus from the active window: the window now maps with no keyboard
+    and turns on-demand 300 ms later (checked by user).
   - Files: `services/Notifications.qml`, `components/NotificationCard.qml`,
     `modules/NotificationPopups.qml`, `lib/notify.js`, `tests/tst_notify.qml`,
     `Appearance.qml`, `lib/appearance.js`, `tests/tst_appearance.qml`,

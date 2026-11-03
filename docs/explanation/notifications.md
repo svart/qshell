@@ -39,6 +39,15 @@ changes one row at a time, so the other cards, and their timers, survive
 when one card comes or goes. An array model rebuilt every card on each
 change and restarted all timers.
 
+## Popups never take keyboard focus on arrival
+
+niri gives keyboard focus to a layer surface that maps in *on-demand*
+mode. The popup window maps each time the first popup shows, so in that
+mode every notification took focus from the window in use. The popup
+window therefore maps with no keyboard focus and switches to on-demand
+300 ms later, once per map (`modules/NotificationPopups.qml`). The
+switch does not move focus; a click in the reply field does.
+
 ## History across restarts
 
 The center's list and Do Not Disturb are saved to
