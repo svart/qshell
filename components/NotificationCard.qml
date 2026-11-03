@@ -42,9 +42,16 @@ Item {
     readonly property string image: Notify.iconUrl(view.image)
     readonly property bool hovered: hover.hovered
     readonly property bool expanded: hovered || reply.activeFocus
-    // Rounded card area: the popup window blurs behind it and takes input in it.
+    // Rounded card area, moving with a swipe: the popup window blurs behind it.
     readonly property QtObject region: Region {
         item: body
+        radius: Theme.notificationRadius
+    }
+    // The same area where the card rests: the popup window takes input in it.
+    // It stays put during a swipe, so the card does not slide out from under
+    // a still pointer, which would end a touchpad swipe halfway.
+    readonly property QtObject inputRegion: Region {
+        item: root
         radius: Theme.notificationRadius
     }
     property real now: Date.now()

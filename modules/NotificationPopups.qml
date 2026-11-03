@@ -12,8 +12,10 @@ import qs.services as Services
 PanelWindow {
     id: root
 
-    // Each card's rounded region; drives blur and the input mask.
+    // Each card's rounded regions: where it is (blur) and where it rests
+    // (input mask).
     property var regions: []
+    property var inputRegions: []
     // Keyboard allowed: set a moment after the window maps, cleared on hide.
     property bool keyboardReady: false
 
@@ -23,16 +25,18 @@ PanelWindow {
     // One laptop screen today; with more outputs this should follow focus.
     screen: Quickshell.screens[0]
     visible: Services.Notifications.popups.count > 0
+    // Full height, so the window never resizes when a card grows on hover
+    // or the OSD shows. Only the cards take input and blur.
     anchors {
         top: true
+        bottom: true
         right: true
     }
     // The linter cannot resolve Margins through Quickshell's _Window module
     // (as PopupAnchor in Tooltip.qml); top/right exist at runtime.
     // qmllint disable missing-property
     margins {
-        // Below the on-screen display while it shows (same corner).
-        top: Theme.notificationMargin + (Features.osd && Services.Osd.shown ? Theme.osdHeight + Theme.notificationSpacing : 0)
+        top: Theme.notificationMargin
         right: Theme.notificationMargin
     }
     // qmllint enable missing-property
@@ -48,9 +52,8 @@ PanelWindow {
     // Room for a card swiped to the left to slide out and fade without
     // being cut at the window edge; the empty part takes no input.
     implicitWidth: 2 * Theme.notificationWidth
-    implicitHeight: Math.max(1, list.contentHeight)
     mask: Region {
-        regions: root.regions
+        regions: root.inputRegions
     }
     BackgroundEffect.blurRegion: Region {
         regions: root.regions
@@ -68,6 +71,8 @@ PanelWindow {
         id: list
 
         anchors.top: parent.top
+        // Below the on-screen display while it shows (same corner).
+        anchors.topMargin: Features.osd && Services.Osd.shown ? Theme.osdHeight + Theme.notificationSpacing : 0
         anchors.bottom: parent.bottom
         anchors.right: parent.right
         width: Theme.notificationWidth
@@ -120,8 +125,14 @@ PanelWindow {
             onTimedOut: Services.Notifications.hidePopup(nid)
             // Swiped away: dismissed, as with ×; not kept in the center.
             onSwiped: dismiss()
-            Component.onCompleted: root.regions = root.regions.concat([region])
-            Component.onDestruction: root.regions = root.regions.filter(r => r !== region)
+            Component.onCompleted: {
+                root.regions = root.regions.concat([region]);
+                root.inputRegions = root.inputRegions.concat([inputRegion]);
+            }
+            Component.onDestruction: {
+                root.regions = root.regions.filter(r => r !== region);
+                root.inputRegions = root.inputRegions.filter(r => r !== inputRegion);
+            }
         }
     }
 }

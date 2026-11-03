@@ -273,7 +273,11 @@ behavior checked on the laptop, docs updated when behavior changes.
     model rebuilt every card (restarting all timers) on each change, now a
     `ListModel`; niri focuses an on-demand layer surface on map, so a popup
     took focus from the active window: the window now maps with no keyboard
-    and turns on-demand 300 ms later (checked by user).
+    and turns on-demand 300 ms later (checked by user); a touchpad swipe
+    often stopped short because the input region moved with the card and
+    slid out from under the still pointer: input now uses the card's rest
+    area, blur the moving one; the popup window is full height, so it no
+    longer resizes when a card grows on hover.
   - Files: `services/Notifications.qml`, `components/NotificationCard.qml`,
     `modules/NotificationPopups.qml`, `lib/notify.js`, `tests/tst_notify.qml`,
     `Appearance.qml`, `lib/appearance.js`, `tests/tst_appearance.qml`,

@@ -48,6 +48,21 @@ window therefore maps with no keyboard focus and switches to on-demand
 300 ms later, once per map (`modules/NotificationPopups.qml`). The
 switch does not move focus; a click in the reply field does.
 
+## A swiped card keeps the pointer
+
+A two-finger touchpad swipe sends scroll events to the surface under
+the pointer, and the pointer does not move. If the area that takes
+input moved with the card, the card slid out from under the pointer:
+niri sent a pointer leave and the rest of the swipe went to the window
+below, so a swipe often stopped short and the card sprang back. So each
+card has two regions: the moving one for blur, and one where the card
+rests for input (`components/NotificationCard.qml`). A mouse drag does
+not need this: the pressed button keeps the pointer.
+
+The popup window also never resizes: it is as tall as the screen, and
+only the cards take input and blur. A card with buttons or a reply
+field grows on hover; the window no longer changes with it.
+
 ## History across restarts
 
 The center's list and Do Not Disturb are saved to
