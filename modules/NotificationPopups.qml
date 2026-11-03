@@ -103,8 +103,8 @@ PanelWindow {
             notification: Services.Notifications.byId[nid]
             received: Services.Notifications.times[nid] ?? Date.now()
             onTimedOut: Services.Notifications.hidePopup(nid)
-            // Swiped away: hidden like a timeout, kept in the center.
-            onSwiped: Services.Notifications.hidePopup(nid)
+            // Swiped away: dismissed, as with ×; not kept in the center.
+            onSwiped: dismiss()
             Component.onCompleted: root.regions = root.regions.concat([region])
             Component.onDestruction: root.regions = root.regions.filter(r => r !== region)
         }

@@ -5,7 +5,8 @@
 // right click hides it (the notification stays in the center), and it
 // times out (paused while hovered or while typing a reply). In the center
 // (inCenter) there is no timer. A sideways swipe (touchpad scroll, tilt
-// wheel or mouse drag) far enough moves the card out and emits swiped().
+// wheel or mouse drag) far enough moves the card out and emits swiped();
+// the popup list and the center both dismiss on it.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts

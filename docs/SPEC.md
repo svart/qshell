@@ -93,8 +93,8 @@ with no password for local `wheel` users.
 - Popups at the top right; normal ones time out, critical ones stay.
 - A timed-out popup leaves its notification in the center: nothing is
   lost silently.
-- Swipe a card sideways: a popup hides to the center, a card in the
-  center is dismissed.
+- Swipe a card sideways, or close it with ×: the notification is
+  dismissed, popup or center card alike; it does not stay in the center.
 - Action buttons, default action on click, inline reply where the app
   supports it.
 - Center: opens from the bell, `Mod+N` and IPC; grouped by app; dismiss

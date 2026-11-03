@@ -12,9 +12,10 @@ closes it, or the app's own expiry ends it. The center lists every
 tracked notification.
 
 A popup is only a temporary view of a tracked notification. When the
-popup times out, or the user hides it with a right click or a swipe, the
-popup goes away and the notification stays in the center. Nothing is
-lost silently. The one exception: a notification the app marks
+popup times out, or the user hides it with a right click, the popup goes
+away and the notification stays in the center. Nothing is lost silently.
+Closing a popup with × or swiping it away is a deliberate dismissal: the
+notification ends and does not show in the center. The one exception: a notification the app marks
 *transient* ends when its popup goes, as the app asked.
 
 That split explains the rules:

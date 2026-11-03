@@ -96,7 +96,7 @@ Pages:
 | click | default action | default action |
 | middle click or × | dismiss | dismiss |
 | right click | hide (stays in the center) | — |
-| swipe sideways (touchpad, tilt wheel, mouse drag) | hide | dismiss |
+| swipe sideways (touchpad, tilt wheel, mouse drag) | dismiss | dismiss |
 
 ### Center [`modules/NotificationCenter.qml`]
 
