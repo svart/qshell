@@ -1,0 +1,70 @@
+# Dependencies
+
+## Tested with
+
+quickshell 0.3.2, Qt 6.12, niri 26.04, Arch Linux.
+
+qshell runs only under niri: it needs `$NIRI_SOCKET`.
+
+## Hardware assumptions
+
+| Path or device | Used for |
+|---|---|
+| `/sys/firmware/acpi/platform_profile` | power mode |
+| battery `BAT0` (UPower; TLP thresholds) | battery line, full charge |
+| `/sys/class/power_supply/AC*` | power helper's AC check |
+| `/sys/class/thermal/thermal_zone0` | temperature |
+| a device in `/sys/class/backlight` | brightness |
+| a wireless interface managed by iwd | Wi-Fi |
+
+These paths are fixed in the services. On hardware without them, the
+matching value or control does not work.
+
+## Runtime services
+
+| Service | Needed for |
+|---|---|
+| niri | workspaces, keyboard layout, window actions, blur |
+| PipeWire (with `pipewire-pulse`) | volume, output device, microphone |
+| UPower | battery |
+| iwd | Wi-Fi page (NetworkManager is not used) |
+| BlueZ + blueman | Bluetooth; blueman is the pairing agent |
+| TLP | charge thresholds (full charge); the platform profile is written directly |
+| polkit | polkit agent; power helper without password |
+
+## Commands
+
+| Command | Package (Arch) | Used by |
+|---|---|---|
+| `qs` | `quickshell` | everything |
+| `niri msg` | `niri` | `Services.Niri` actions |
+| `iw` | `iw` | `Services.Network` (SSID, signal) |
+| `ip` | `iproute2` | `Services.Network` (change events) |
+| `df` | `coreutils` | `Services.Disk` |
+| `busctl`, `udevadm`, `systemctl` | `systemd` | Wi-Fi (iwd D-Bus), backlight events, session actions |
+| `brightnessctl` | `brightnessctl` | `Services.Backlight` (set) |
+| `pactl` | `libpulse` | default output device |
+| `gsettings` | `glib2` | light/dark "auto" |
+| `pkexec` | `polkit` | power helper |
+| `tlp` | `tlp` | power helper (`fullcharge`, `setcharge`) |
+| `swaylock` | `swaylock` | Lock |
+| `pavucontrol`, `iwgtk`, `blueman-manager`, `gnome-calendar`, `alacritty` + `htop` | same names (`iwgtk` from the AUR; `blueman-manager` in `blueman`) | opened on click |
+
+Fonts and icons: Adwaita Sans (`adwaita-fonts`), the Adwaita icon theme
+(`adwaita-icon-theme`).
+
+## Qt tooling
+
+- Use the Qt 6 tools in `/usr/lib/qt6/bin`. `/usr/bin/qmllint` and
+  `/usr/bin/qmlformat` belong to Qt 5 and pass everything.
+- Qt 6 `qmllint` exits 0 on warnings unless given `--max-warnings 0`.
+- The `qs` and `qs.<dir>` modules exist only as qmldir files generated in
+  Quickshell's runtime file system. `scripts/lint.sh` lints a temporary
+  copy with the same qmldir files, and passes files by absolute path
+  (with relative paths qmllint ignores the file's own qmldir).
+- Lint disables one check, `uncreatable-type`: a false positive on
+  `PanelWindow`.
+- Quickshell writes `.qmlls.ini` (git-ignored) on run; it gives `qmlls`
+  the import paths for editor support.
+- `qmltestrunner` on Wayland sometimes waits ~20 s at start; `make test`
+  runs it offscreen.

@@ -1,0 +1,50 @@
+# Commands
+
+## make targets
+
+Run from the repo root.
+
+| Target | Does |
+|---|---|
+| `make install` | links the repo to `~/.config/quickshell/qshell`, installs `qshell.service` to `~/.local/share/systemd/user`, reloads systemd; refuses to replace anything at the link path that is not its own link |
+| `make uninstall` | removes the link and the unit (disable the unit first) |
+| `sudo make install-power-helper` | installs `/usr/local/bin/qshell-power-profile` and `/etc/polkit-1/rules.d/50-qshell-power-profile.rules` |
+| `sudo make uninstall-power-helper` | removes both |
+| `make run` | `qs -p .` with notifications, polkit, OSD and wallpaper off |
+| `make run-full` | `qs -p .` with every feature; stops `qshell.service` while it runs, starts it on exit |
+| `make test` | `qmltestrunner -input tests`, offscreen |
+| `make lint` | `scripts/lint.sh` with Qt 6 `qmllint`, `--max-warnings 0` |
+| `make check` | `test` + `lint` |
+| `make fmt` | `qmlformat -i` over every `.qml` file |
+
+Variables: `QT_BIN` (default `/usr/lib/qt6/bin`), `CONFIG_HOME`,
+`DATADIR`, `SYSTEMDUSERUNITDIR`.
+
+## IPC
+
+Call: `qs -c qshell ipc call <target> <function> [arg]`.
+List what a running shell offers: `qs -c qshell ipc show`.
+For a `make run` instance use `qs -p <repo> ipc …`.
+
+| Target | Function | Effect | Defined in |
+|---|---|---|---|
+| `notifications` | `toggle`, `open`, `close` | the notification center | `services/Notifications.qml` |
+| | `clear` | dismiss every notification | |
+| | `toggleDnd` | Do Not Disturb on/off | |
+| `osd` | `volume`, `brightness`, `mic` | show the OSD for that value | `services/Osd.qml` |
+| `appearance` | `setMode <dark\|light\|auto>` | set the mode until restart; other values are ignored | `Appearance.qml` |
+| | `toggle` | switch between dark and light | |
+| `wallpaper` | `set <path>` | check, apply and save an absolute or `~/` path; returns a status line | `services/Wallpaper.qml` |
+| | `get` | return the current path | |
+| `powerprofile` | `refresh` | re-read the platform profile now | `services/PowerProfile.qml` |
+
+Targets exist only while their feature is on (for example, no
+`notifications` with `QSHELL_NOTIFICATIONS=0`).
+
+## Service and logs
+
+```sh
+systemctl --user enable --now qshell.service
+systemctl --user restart qshell.service
+journalctl --user -u qshell -f
+```

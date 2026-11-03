@@ -1,85 +1,140 @@
 # qshell
 
-A personal desktop shell for [niri](https://github.com/YaLTeR/niri), written
-in [Quickshell](https://quickshell.org) (QML). It replaces waybar (the bar)
-and mako (notifications: macOS-style popups, a notification center with
-history, Do Not Disturb), is the session's polkit agent (password dialog
-for apps that need admin rights), shows a volume/brightness/microphone
-OSD, has a control center (Wi-Fi, Bluetooth, power mode, brightness,
-volume, media, session; blueman stays installed as the pairing agent),
-and draws the wallpaper, with a blurred copy in niri's overview backdrop. See [docs/SPEC.md](docs/SPEC.md).
+A personal desktop shell for [niri](https://github.com/YaLTeR/niri),
+written in [Quickshell](https://quickshell.org) (QML). One process gives
+the session:
 
-### niri config
+- **a bar** on every screen: workspaces as groups of app icons, date and
+  time, tray, keyboard layout, CPU/memory/temperature/disk, a status
+  button, a notification bell;
+- **dropdowns**: calendar, system activity, and a control center (Wi-Fi,
+  Bluetooth, power mode, brightness, volume and output, media, battery
+  full charge, lock/sleep/restart/shut down);
+- **notifications**: the notification daemon, popups, a center with saved
+  entries, Do Not Disturb;
+- **a polkit agent**: the password dialog for apps that need admin rights;
+- **an OSD** for volume, brightness and microphone keys;
+- **the wallpaper**, with a blurred copy in niri's overview.
 
-The volume, brightness and mic-mute binds change the value themselves and
-then ask for the OSD, e.g.
-`spawn "sh" "-c" "pactl set-sink-volume @DEFAULT_SINK@ +5% && qs -c qshell ipc call osd volume"`.
+qshell targets one setup: Arch Linux, niri, iwd, PipeWire, TLP, and a
+laptop with one battery. It is not a general product. Requirements:
+[Dependencies](docs/reference/dependencies.md).
 
-Two layer rules make the effects look right (niri 26.04):
+Tested with quickshell 0.3.2, Qt 6.12, niri 26.04.
 
-```kdl
-// Blurred wallpaper copy in the overview backdrop (without it, the copy
-// would cover the wallpaper; or set QSHELL_WALLPAPER_BACKDROP=0).
-layer-rule {
-    match namespace="^qshell-backdrop$"
-    place-within-backdrop true
-}
+## How it works
 
-// Frosted surfaces blur the windows below, not only the wallpaper
-// (niri's default "xray" blur).
-layer-rule {
-    match namespace="^qshell-(notifications|notification-center|osd|polkit)$"
-    background-effect {
-        xray false
-    }
-}
+```text
+ shell.qml ─► Bar (one per screen) + optional surfaces (notifications, OSD, polkit, wallpaper)
+                 │
+  modules/       │  visuals: what you see and click; look from Theme.qml
+                 ▼
+  services/      data singletons: one per source, no visuals
+                 │                          lib/  pure parsing and formatting, unit-tested
+                 ▼
+  niri socket · PipeWire · UPower · BlueZ · D-Bus · /proc · /sys · a few CLI tools
 ```
 
-Tested with: quickshell 0.3.2, Qt 6.12, niri 26.04, Arch Linux.
+Data flows up from the system through a service to a module; a click
+flows down as a service call. A restyle changes only `modules/` and
+`Theme.qml`. Details: [Architecture](docs/explanation/architecture.md).
 
 ## Install
 
-Needs `quickshell`, plus the tools the modules call: `iw`, `iproute2`,
-`busctl` and `udevadm` (systemd), `brightnessctl`, `pactl`, `gsettings`,
-`swaylock`, iwd, blueman (pairing agent and `blueman-manager`), and the
-apps opened on click (`pavucontrol`, `iwgtk`, `gnome-calendar`,
-`alacritty` with `htop`). The power mode switch needs the helper and
-polkit rule: `sudo make install-power-helper`.
+You need an Arch Linux system with a niri session started through
+systemd (`niri-session`, or the niri entry of a display manager).
 
-```sh
-make install                                 # links this repo as the Quickshell config "qshell",
-                                             # installs ~/.local/share/systemd/user/qshell.service
-systemctl --user enable --now qshell.service # start now and with every niri session
-```
+1. Install the packages:
 
-The installed config is a link to this repo, so saving a file reloads the
-running bar. Stop other bars first (`systemctl --user disable --now
-waybar.service`), or two bars stack. qshell is the notification daemon:
-stop and mask any other one, or D-Bus activation may start it first and
-keep `org.freedesktop.Notifications` (`systemctl --user mask --now
-mako.service`).
+   ```sh
+   sudo pacman -S niri quickshell pipewire pipewire-pulse wireplumber \
+       upower iwd bluez blueman tlp polkit iw iproute2 brightnessctl \
+       libpulse glib2 gsettings-desktop-schemas xkeyboard-config swaylock \
+       pavucontrol gnome-calendar alacritty htop adwaita-fonts adwaita-icon-theme
+   ```
 
-`make uninstall` removes the link and the unit (disable the unit first).
+   `iwgtk` (for Wi-Fi networks that need a passphrase) is in the AUR.
+   What each package is for: [Dependencies](docs/reference/dependencies.md).
+
+2. Enable the system services:
+
+   ```sh
+   sudo systemctl enable --now iwd bluetooth tlp
+   ```
+
+3. Clone the repo, link it as the Quickshell config `qshell`, and install
+   the user service:
+
+   ```sh
+   git clone <repo-url> ~/qshell && cd ~/qshell
+   make install
+   systemctl --user enable --now qshell.service
+   ```
+
+   The service starts with every niri session.
+
+4. For the power mode switch and full charge in the control center,
+   install the helper and its polkit rule:
+
+   ```sh
+   sudo make install-power-helper
+   ```
+
+5. Add the key binds and layer rules to the niri config:
+   [How to configure niri](docs/how-to/configure-niri.md).
+
+6. Pick a wallpaper (saved across restarts):
+
+   ```sh
+   qs -c qshell ipc call wallpaper set ~/Pictures/wallpaper.jpg
+   ```
+
+The installed config is a link to the repo: every saved file reloads the
+running shell. To remove: `systemctl --user disable --now qshell`, then
+`make uninstall` (and `sudo make uninstall-power-helper`).
+
+## Use
+
+- **Click** any bar element; scroll over workspaces to switch them.
+  Right click an app icon for the window menu, the bell for Do Not
+  Disturb. Every input: [User interface](docs/reference/ui.md).
+- **Keys** (from the niri config): volume, brightness and mic keys show
+  the OSD; `Mod+N` opens the notification center, `Mod+Shift+N` toggles
+  Do Not Disturb.
+- **Scripts** talk to the running shell over IPC:
+
+  ```sh
+  qs -c qshell ipc show                                   # what is available
+  qs -c qshell ipc call appearance setMode light          # dark, light, auto, or toggle
+  qs -c qshell ipc call notifications toggle
+  ```
+
+  All calls: [Commands](docs/reference/commands.md).
+- **Logs**: `journalctl --user -u qshell -f`.
+- **Turn a feature off** with an environment variable, e.g.
+  `QSHELL_WALLPAPER=0`:
+  [Configuration and files](docs/reference/configuration.md).
+
+## Documentation
+
+The docs follow [Diátaxis](https://diataxis.fr/). Start at
+**[docs/README.md](docs/README.md)**, or jump in:
+
+| You want to… | Read |
+|---|---|
+| learn the code by building a small widget | [Tutorial: your first bar widget](docs/tutorial/first-widget.md) |
+| do a task: develop, extend, restyle, fix | [How-to guides](docs/README.md#how-to-guides) |
+| look up a click, command, file or service | [Reference](docs/README.md#reference) |
+| understand the design | [Architecture](docs/explanation/architecture.md), [Design decisions](docs/explanation/decisions.md), [Notifications](docs/explanation/notifications.md) |
+| see goals, scope and requirements | [SPEC.md](docs/SPEC.md) |
+| change code as an agent | [AGENTS.md](AGENTS.md) |
 
 ## Develop
 
 ```sh
-make run      # qs -p . : a second bar from the working tree, hot reload,
-              # notifications, polkit, OSD and wallpaper off (the service keeps them)
-make run-full # every feature: stops the
-              # service meanwhile, starts it again on exit
-make check    # unit tests (lib/) and qmllint
-qs -c qshell ipc show                         # IPC targets of the running shell
-qs -c qshell ipc call powerprofile refresh    # e.g. after switching the profile
-qs -c qshell ipc call notifications toggle    # center (also open, close, clear, toggleDnd)
-qs -c qshell ipc call appearance setMode light # dark (default), auto (system color scheme), toggle
-qs -c qshell ipc call wallpaper set ~/Pictures/walls/x.jpg     # saved; also: get
-qs -c qshell ipc call osd volume              # OSD for niri key binds (also brightness, mic)
-journalctl --user -u qshell -f                # logs of the service
+make run      # second bar from the working tree; notifications, polkit, OSD, wallpaper off
+make run-full # every feature; stops the service meanwhile
+make check    # unit tests + lint; run before every commit
 ```
 
-## Documentation
-
-- [docs/SPEC.md](docs/SPEC.md): goals, behavior, decisions, accepted differences from waybar
-- [tasks/plan.md](tasks/plan.md), [tasks/todo.md](tasks/todo.md): plan and task status
-- [AGENTS.md](AGENTS.md): conventions for code changes
+More: [How to develop and test a change](docs/how-to/develop-and-test.md).

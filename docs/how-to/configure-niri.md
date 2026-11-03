@@ -1,0 +1,71 @@
+# How to configure niri for qshell
+
+This guide shows the niri config that qshell expects, in
+`~/.config/niri/config.kdl`. Check a change with `niri validate`; niri
+reloads its config by itself.
+
+## Start qshell with the session
+
+`make install` puts `qshell.service` in `~/.local/share/systemd/user`
+with `WantedBy=niri.service`. Enable it once:
+
+```sh
+systemctl --user enable --now qshell.service
+```
+
+## Bind the volume, brightness and mic keys
+
+The keys must work when the shell is down, so niri changes the value
+itself and only then asks qshell to show the OSD. One bind per kind:
+
+```kdl
+XF86AudioRaiseVolume  allow-when-locked=true { spawn "sh" "-c" "pactl set-sink-volume @DEFAULT_SINK@ +5% && qs -c qshell ipc call osd volume"; }
+XF86AudioLowerVolume  allow-when-locked=true { spawn "sh" "-c" "pactl set-sink-volume @DEFAULT_SINK@ -5% && qs -c qshell ipc call osd volume"; }
+XF86AudioMute         allow-when-locked=true { spawn "sh" "-c" "pactl set-sink-mute @DEFAULT_SINK@ toggle && qs -c qshell ipc call osd volume"; }
+XF86AudioMicMute      allow-when-locked=true { spawn "sh" "-c" "pactl set-source-mute @DEFAULT_SOURCE@ toggle && qs -c qshell ipc call osd mic"; }
+XF86MonBrightnessDown allow-when-locked=true { spawn "sh" "-c" "brightnessctl set 5%- && qs -c qshell ipc call osd brightness"; }
+XF86MonBrightnessUp   allow-when-locked=true { spawn "sh" "-c" "brightnessctl set +5% && qs -c qshell ipc call osd brightness"; }
+```
+
+The OSD functions are listed in
+[Commands](../reference/commands.md#ipc).
+
+## Bind the notification center
+
+```kdl
+Mod+N       { spawn "qs" "-c" "qshell" "ipc" "call" "notifications" "toggle"; }
+Mod+Shift+N { spawn "qs" "-c" "qshell" "ipc" "call" "notifications" "toggleDnd"; }
+```
+
+## Turn on blur and the overview backdrop
+
+qshell asks niri to blur behind its surfaces. Two layer rules make the
+result right (niri 26.04):
+
+```kdl
+// Blurred wallpaper copy in the overview backdrop. Without this rule the
+// copy covers the wallpaper; or start qshell with QSHELL_WALLPAPER_BACKDROP=0.
+layer-rule {
+    match namespace="^qshell-backdrop$"
+    place-within-backdrop true
+}
+
+// Frosted surfaces blur the windows below, not only the wallpaper
+// (niri's default blur is "xray").
+layer-rule {
+    match namespace="^qshell-(notifications|notification-center|osd|polkit)$"
+    background-effect {
+        xray false
+    }
+}
+```
+
+All layer namespaces are in
+[Configuration and files](../reference/configuration.md#layer-namespaces).
+
+## Keep the window menu shortcuts in sync
+
+The window menu (right click on an app icon) shows the user's niri
+shortcuts next to each action. They are written in
+`modules/WindowMenu.qml`. If you change those binds in niri, change the
+labels there too.

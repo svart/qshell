@@ -1,0 +1,122 @@
+# User interface
+
+What each part of the shell shows and what each input does. The source
+file of each part is in brackets. Look constants (sizes, colors,
+durations) are in `Theme.qml`.
+
+## Bar
+
+One frosted strip along the top of every screen (`Bar.qml`).
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ [▣ ▣] [▣]  workspaces      Tue 3 Nov 14:05       tray │ EN cpu mem °C disk │ ⚙ 🔔 │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+| Element | Shows | Left click | Other input |
+|---|---|---|---|
+| Workspaces [`modules/Workspaces.qml`] | one group per workspace that has windows, its app icons in niri column order, floating windows last; active group with accent outline; focused window with a dot | focus that window | right click: window menu; scroll: next / previous workspace |
+| Clock [`modules/ClockButton.qml`] | `ddd d MMM` and `HH:mm` | calendar dropdown | — |
+| Tray [`modules/Tray.qml`] | tray items except passive ones (and blueman's while Bluetooth is on) | menu for menu-only items, else activate | right click: menu; middle click: secondary action; scroll: sent to the item |
+| Layout pill [`modules/LayoutPill.qml`] | short keyboard layout name (`EN`) | next layout | — |
+| System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fuller of `/` and `/home`) | system activity dropdown | temperature red at ≥ 75 °C; disk yellow at ≥ 80 %, red at ≥ 90 % |
+| Status button [`modules/StatusButton.qml`] | Wi-Fi or Ethernet state, Bluetooth (when on), volume, battery % | control center | battery fill red at ≤ 10 % when not charging; bolt while charging |
+| Bell [`modules/BellButton.qml`] | unread count; crossed out under Do Not Disturb | notification center | right click: toggle Do Not Disturb |
+
+Only one dropdown or menu is open at a time. A click outside, a click on
+the bar, or Escape closes it.
+
+## Dropdowns and menus
+
+### Calendar [`modules/CalendarPanel.qml`]
+
+- Month grid, Monday first, ISO week numbers.
+- Previous, Today, next.
+- Local, Moscow and Shanghai times.
+- Click or drag over days: marks a range (display only). Cleared on
+  reopen, on a click on a blank cell, or on a click on the single marked
+  day.
+- "Open Calendar": starts `gnome-calendar`.
+
+### System activity [`modules/SystemPanel.qml`]
+
+- Graphs for CPU, memory and temperature over the last 2 minutes.
+- A bar per CPU thread.
+- Usage of `/` and `/home`.
+- "Open Process Monitor": `alacritty -e htop`.
+
+### Window menu [`modules/WindowMenu.qml`]
+
+Right click on an app icon. Actions on that window, each with the user's
+niri shortcut: Maximize column, Fullscreen, Float, Center column, Tabbed
+column, Move to workspace above, Move to workspace below, Close window.
+
+### Tray menus [`components/Menu.qml`]
+
+The item's own D-Bus menu, drawn as a frosted card. Submenus open on hover
+or click, to the right, or to the left when there is no room.
+
+### Control center [`modules/ControlCenter.qml`]
+
+| Section | Content | Notes |
+|---|---|---|
+| Tiles | Wi-Fi, Bluetooth, Do Not Disturb, light/dark | click the round icon to toggle; click the rest to open the page (Wi-Fi, Bluetooth) |
+| Power mode | Saver, Balanced, Performance | needs the power helper; Performance only on AC |
+| Display | brightness slider | — |
+| Sound | volume slider, output device page, microphone switch | sliders: 2 % per wheel step |
+| Now playing | track and controls of the active MPRIS player | only while a player has a track |
+| Battery | level and a status line (state, time left, charge limit); "Charge to 100%" / "Keep limit" | full charge lasts until AC is unplugged; needs the helper and AC |
+| Session | Lock, Sleep, Restart, Shut down | Restart and Shut down ask for confirmation |
+
+Pages:
+
+- **Wi-Fi**: radio switch, nearby networks. Known and open networks
+  connect on click; others open iwgtk. "Wi-Fi Settings…" opens iwgtk.
+- **Bluetooth**: adapter switch, paired devices (click connects or
+  disconnects), Scan for nearby devices (click pairs and connects).
+  "Bluetooth Settings…" opens `blueman-manager`.
+- **Output device**: pick the default sink. "Sound Settings…" opens
+  `pavucontrol`.
+
+## Notifications
+
+### Popups [`modules/NotificationPopups.qml`, `components/NotificationCard.qml`]
+
+- Top right, under the bar; they move down while the OSD shows.
+- Time out after the app's timeout, or 5 s (low) / 8 s (normal).
+  Critical ones stay. A timed-out popup stays in the center.
+- No popups while the center is open or Do Not Disturb is on; critical
+  ones still pop up under Do Not Disturb.
+- Hover pauses the timeout and shows close, action buttons and the reply
+  field.
+
+| Input on a card | Popup | Card in the center |
+|---|---|---|
+| click | default action | default action |
+| middle click or × | dismiss | dismiss |
+| right click | hide (stays in the center) | — |
+| swipe sideways (touchpad, tilt wheel, mouse drag) | hide | dismiss |
+
+### Center [`modules/NotificationCenter.qml`]
+
+- A sheet from the right edge, below the bar. Opens from the bell,
+  `Mod+N`, or IPC. Opening marks all as read.
+- Header: Do Not Disturb, Clear all.
+- Grouped by app, newest group first; × on a group clears it.
+- Entries restored after a restart are read-only: no actions, no reply.
+- Closes on Escape, the bell, or a click outside.
+
+## Other surfaces
+
+| Surface | Behavior |
+|---|---|
+| OSD [`modules/Osd.qml`] | volume, brightness or microphone mute, top right, for 1.5 s; only when called over IPC (key binds); never takes input |
+| Polkit dialog [`modules/PolkitDialog.qml`] | centered over a dimmed screen; Enter authenticates, Escape cancels; clicks outside do nothing |
+| Wallpaper [`modules/Wallpaper.qml`] | on every screen, cropped to fill; a blurred, dimmed copy in niri's overview backdrop |
+
+## Light and dark
+
+Dark by default. "auto" follows `org.gnome.desktop.interface
+color-scheme`. The light/dark tile and IPC change it until the shell
+restarts.

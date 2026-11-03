@@ -124,4 +124,4 @@ reads `/proc` and sysfs files reliably. Tasks 1–3 check exactly these.
 
 ## Open Questions
 
-Resolved; see [SPEC.md](../docs/SPEC.md#decisions-2026-11-02).
+Resolved; see [explanation/decisions.md](../docs/explanation/decisions.md).

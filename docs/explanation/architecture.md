@@ -1,0 +1,130 @@
+# Architecture
+
+This page explains how qshell is put together and why. It is inferred
+from the code and the spec; when they disagree, the code wins and this
+page needs a fix.
+
+## The big picture
+
+qshell is one Quickshell process. Quickshell loads `shell.qml` and the
+files it imports at run time. There is no build step, and a saved file
+reloads the running shell.
+
+```text
+                       shell.qml  (ShellRoot)
+          ┌───────────────┼─────────────────────────────┐
+     Variants: one   LazyLoader per optional feature (Features.qml)
+     Bar per screen   notifications · OSD · polkit · wallpaper
+          │                     │
+          ▼                     ▼
+   ┌────────────── modules/ (visuals) ──────────────┐   components/
+   │ Workspaces Clock Tray SystemValues StatusButton │◄─ (shared visuals)
+   │ ControlCenter NotificationCenter Osd PolkitDialog│
+   └───────────────────────┬─────────────────────────┘
+          reads properties │ calls functions        Theme.qml ◄─ Appearance.qml
+                           ▼                         (look)       (light/dark)
+   ┌────────────── services/ (data singletons) ─────┐
+   │ Niri Audio Battery Network Wifi Notifications … │──► lib/*.js (pure logic)
+   └───────────────────────┬─────────────────────────┘        ▲
+                           ▼                                   │
+   niri socket · PipeWire · UPower · BlueZ · D-Bus      tests/tst_*.qml
+   /proc · /sys · iw · ip · df · brightnessctl · busctl
+```
+
+## Three layers, one direction
+
+**Services** know the system. Each is a singleton that owns one data
+source, turns it into properties, and offers actions as functions. A
+service has no visuals. **Modules** know the look. They bind to service
+properties, call service functions on input, and take every constant from
+`Theme.qml`. **`lib/`** knows the formats: plain JavaScript functions that
+parse tool output and format values.
+
+Data flows one way: system → service → module. Input flows back as a
+function call: module → service → system.
+
+The split exists for three reasons:
+
+- **A restyle is cheap.** With all look in `modules/` and `Theme.qml`,
+  a new look does not touch data code. This only holds while services
+  return raw values (numbers, states), never display strings: formatting
+  for display belongs in modules or `lib/`.
+- **One source per fact.** The bar's status button and the control center
+  both show volume. They read the same `Services.Audio`, so they can
+  never disagree, and PipeWire is watched once.
+- **Testable logic.** QML that needs a compositor is hard to test. Parsers
+  and formatters in `lib/` run in `qmltestrunner` with no display. Bugs
+  in `/proc` maths, `iw` output or niri events are caught by `make test`.
+
+## Singletons and the `qs` module
+
+Quickshell turns the config folder into a QML module named `qs`, and each
+subfolder into `qs.<folder>`. A file with `pragma Singleton` becomes one
+shared instance, created the first time something refers to it.
+
+Two consequences shape the code:
+
+- Modules write `import qs.services as Services` and then
+  `Services.Audio`. Without the prefix, a module named `Osd` would hide the
+  service `Osd`.
+- Referring to a singleton creates it. That is why optional features use
+  `Loader`/`LazyLoader`: with the feature off, no code path refers to its
+  service, so the service never starts.
+
+## How services stay current
+
+Each service picks the cheapest way to learn about changes:
+
+- **Events** where the source has them: PipeWire, UPower, BlueZ, MPRIS,
+  the tray, notifications, the niri event stream. No polling at all.
+- **Monitors**: a long-running process that prints a line on each change
+  (`ip monitor`, `udevadm monitor`, `gsettings monitor`). The service
+  re-reads the real value when a line arrives, and restarts the monitor
+  if it exits.
+- **Polling** where nothing else exists: `/proc` and `/sys` files have no
+  change notification. CPU, memory and temperature are read every 2 s,
+  the power profile every 1 s, disk every 60 s.
+
+niri gets one connection for the whole shell: `Services.Niri` holds the
+event stream and folds each event into one state object with
+`lib/niri.js` (`reduce`). Workspaces, windows and the keyboard layout all
+come from that state. Actions go out as separate `niri msg action` calls.
+
+## Popups, dropdowns and the one-open rule
+
+Dropdowns and tray menus are separate Wayland popup surfaces with a
+pointer grab. The compositor closes a grabbing popup when the user clicks
+on *another* client, but a click on qshell's own bar is not another
+client. Without help, a menu would stay open and a second one would stack
+on it.
+
+`components/Menus.qml` fixes this. It tracks the one open popup across
+all bars. A transparent `MouseArea` on top of each bar reports every
+press to `Menus` first, which closes the open popup, and then lets the
+press go on to the button below. Opening a popup goes through
+`Menus.toggle`, so a click on the same button closes it instead of
+reopening it. Wayland only allows a grabbing popup in answer to real
+input, so popups open from click handlers, never from timers.
+
+## Optional features and the two instances
+
+The installed service and a development instance may run at the same
+time. Some things can only have one owner per session:
+`org.freedesktop.Notifications`, the polkit agent slot, the notification
+history file, the wallpaper layer, the OSD. `Features.qml` reads one
+`QSHELL_*` switch per feature, and `make run` turns those off, so the dev
+instance shows only a second bar.
+
+## Light and dark
+
+`Appearance.qml` holds the mode (dark, light, auto) and, for auto, follows
+the GNOME `color-scheme` setting through `gsettings monitor`. `Theme.qml`
+picks every color with `dark ? … : …`. Modules never check the mode
+themselves.
+
+## Where to go next
+
+- [Design decisions](decisions.md): why native APIs, why key binds stay
+  in niri, why iwd, how the power helper is kept safe.
+- [Notifications](notifications.md): the most stateful part.
+- [Code map](../reference/code-map.md): which file does what.

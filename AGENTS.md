@@ -2,8 +2,14 @@
 
 Guidance for agents working in this repository.
 
+- Docs map: `docs/README.md` (Diátaxis: tutorial, how-to, reference,
+  explanation). Find a file: `docs/reference/code-map.md`. Layer rules
+  and mechanisms: `docs/explanation/architecture.md`.
 - What and why: `docs/SPEC.md`. Order of work: `tasks/plan.md`,
   `tasks/todo.md` (tick tasks there when done).
+- When behavior, IPC, env vars, files or dependencies change, update the
+  page named in the "Keep the docs true" table of `docs/README.md`. Link
+  to code; do not paste it into docs.
 - `services/` = data singletons, no visuals. Modules import them as
   `import qs.services as Services` and write `Services.Audio.volume`:
   services and modules may share a name (Audio, Backlight). `modules/` = visuals.
@@ -18,6 +24,6 @@ Guidance for agents working in this repository.
 - Use Qt 6 tools from `/usr/lib/qt6/bin`; `/usr/bin/qmllint` and
   `/usr/bin/qmlformat` are Qt 5 and pass everything.
 - `FileView.reload()` is asynchronous: read `text()` in `onLoaded`.
-- Ask before changing anything in `~/work/dots`, stopping waybar or mako,
-  or making system changes.
+- Ask before changing anything in `~/work/dots`, stopping or masking user
+  services, or making system changes.
 - Conventional commits: `feat(clock): ...`, `fix(tray): ...`.

@@ -1,0 +1,86 @@
+# Code map
+
+Where things are. Each file starts with a comment that says what it does;
+this page helps you find the file. Layer rules:
+[Architecture](../explanation/architecture.md).
+
+## Directories
+
+| Path | Holds | May import |
+|---|---|---|
+| `shell.qml` | entry point: one `Bar` per screen, optional surfaces behind `Features` | modules |
+| `Bar.qml` | the bar on one screen; places the modules | modules, components |
+| `Theme.qml` | every color, font, size, duration | `Appearance` |
+| `Appearance.qml` | light/dark mode; IPC `appearance` | `lib/` |
+| `Features.qml` | on/off switches from `QSHELL_*` variables | — |
+| `services/` | data singletons: state and actions, no visuals | `lib/`, other services; `Theme` only for timings and defaults (OSD duration, popup timeouts, default wallpaper) |
+| `modules/` | visuals of the bar, dropdowns and surfaces | services, components, Theme |
+| `components/` | shared visual building blocks | Theme, `lib/`; services only in `NotificationCard` and `BluetoothDevices` |
+| `lib/` | pure JS (`.pragma library`): parsers, formatters, state reducers | nothing |
+| `tests/` | `tst_<lib>.qml` per `lib/` file | `lib/` |
+| `scripts/lint.sh` | qmllint wrapper | — |
+| `contrib/` | systemd unit, polkit rule and power helper | — |
+| `spikes/` | experiments that answered a question; not loaded | — |
+| `docs/`, `tasks/` | documentation, plan and task log | — |
+
+QML import names: the repo root is the module `qs`, each directory is
+`qs.<dir>` (`qs.services`, `qs.modules`, `qs.components`). Services are
+imported as `import qs.services as Services`.
+
+## Services
+
+| Service | Source | Updates | Actions | Logic in |
+|---|---|---|---|---|
+| `Audio` | PipeWire (native) | events | volume, mute, default sink (`pactl`), mic mute | `lib/audio.js` |
+| `Backlight` | sysfs | `udevadm monitor` events | set percent (`brightnessctl`) | — |
+| `Battery` | UPower (native) | events | full charge / restore limit (power helper) | `lib/battery.js` |
+| `Bluetooth` | BlueZ (native `Quickshell.Bluetooth`) | events | power, scan, connect, pair | `lib/bluetooth.js` |
+| `Cpu` | `/proc/stat` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
+| `Disk` | `df` for `/` and `/home` | every 60 s | — | `lib/disk.js` |
+| `Media` | MPRIS (native) | events | — (picks the player to show) | — |
+| `Memory` | `/proc/meminfo` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
+| `Network` | `/proc/net/*`, `iw dev <if> link` | `ip monitor` events | — | `lib/net.js` |
+| `Niri` | `$NIRI_SOCKET` event stream | events | `niri msg action …` | `lib/niri.js` |
+| `Notifications` | `NotificationServer` (native) | events | dismiss, clear, DND, center; IPC `notifications` | `lib/notify.js`, `lib/history.js` |
+| `Osd` | IPC calls | on call | IPC `osd` | `lib/osd.js` |
+| `Polkit` | `PolkitAgent` (native) | events | — | — |
+| `PowerProfile` | `/sys/firmware/acpi/platform_profile` | every 1 s; IPC `powerprofile` | set profile (power helper) | — |
+| `Session` | — | — | lock (`swaylock`), suspend, reboot, poweroff (`systemctl`) | — |
+| `Temperature` | `thermal_zone0` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
+| `Time` | `SystemClock` | every minute | — | `lib/tz.js` |
+| `Wallpaper` | `Theme.wallpaper`, `wallpaper.json` | on IPC | IPC `wallpaper` | `lib/wallpaper.js` |
+| `Wifi` | iwd over D-Bus (`busctl --json`) | only while the Wi-Fi page is open | power, scan, connect | `lib/iwd.js` |
+| `Xkb` | `/usr/share/X11/xkb/rules/evdev.xml` | once | — | `lib/xkb.js` |
+
+## Modules
+
+| Module | Where | Uses |
+|---|---|---|
+| `Workspaces`, `WindowMenu` | bar left, right click menu | Niri |
+| `ClockButton`, `CalendarPanel` | bar center, dropdown | Time |
+| `Tray` | bar right | SystemTray (native), `components/Menu.qml` |
+| `LayoutPill` | bar right | Niri, Xkb |
+| `SystemValues`, `SystemPanel` | bar right, dropdown | Cpu, Memory, Temperature, Disk |
+| `StatusButton`, `ControlCenter` | bar right, dropdown | Network, Wifi, Bluetooth, Audio, Backlight, Battery, PowerProfile, Media, Session, Notifications |
+| `BellButton` | bar right | Notifications |
+| `NotificationPopups`, `NotificationCenter` | own layers | Notifications, Osd |
+| `Osd` | own layer | Osd, Audio, Backlight |
+| `PolkitDialog` | own layer | Polkit |
+| `Wallpaper` | background layer, overview backdrop | Wallpaper |
+
+## Components
+
+| Group | Files |
+|---|---|
+| text and icons | `UiText`, `Icon`, `BatteryIcon`, `Tooltip`, `TooltipText` |
+| bar | `BarButton` |
+| popups | `Dropdown`, `Menu`, `Menus` (the one-open-popup tracker) |
+| control center | `Tile`, `Slider`, `Switch`, `Segmented`, `PageHeader`, `BluetoothDevices` |
+| other | `Graph`, `NotificationCard` |
+
+## lib
+
+Shared helpers not tied to one service: `format.js` (templates,
+thresholds), `scroll.js` (wheel deltas to steps), `menu.js` (tray menu
+layout), `calendar.js` (month grid, ISO weeks), `iconpaths.js` (stroke
+icons), `appearance.js` (light/dark parsing).
