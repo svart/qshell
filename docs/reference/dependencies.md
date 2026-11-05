@@ -13,7 +13,7 @@ qshell runs only under niri: it needs `$NIRI_SOCKET`.
 | `/sys/firmware/acpi/platform_profile` | power mode |
 | battery `BAT0` (UPower; TLP thresholds) | battery line, full charge |
 | `/sys/class/power_supply/AC*` | power helper's AC check |
-| `/sys/class/thermal/thermal_zone0` | temperature |
+| the `/sys/class/thermal` zone of type `x86_pkg_temp` (Intel CPU package; zone 0 if none) | temperature |
 | a device in `/sys/class/backlight` | brightness |
 | a wireless interface managed by iwd | Wi-Fi |
 
@@ -41,6 +41,7 @@ matching value or control does not work.
 | `iw` | `iw` | `Services.Network` (SSID, signal) |
 | `ip` | `iproute2` | `Services.Network` (change events) |
 | `df` | `coreutils` | `Services.Disk` |
+| `grep` | `grep` | `Services.Temperature` (finds the zone at start) |
 | `busctl`, `udevadm`, `systemctl` | `systemd` | Wi-Fi (iwd D-Bus), backlight events, session actions |
 | `brightnessctl` | `brightnessctl` | `Services.Backlight` (set) |
 | `pactl` | `libpulse` | default output device |

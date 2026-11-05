@@ -53,4 +53,15 @@ TestCase {
         compare(Proc.temperature("43500\n"), 44, "rounded");
         compare(Proc.temperature("43499"), 43);
     }
+
+    function test_thermalZonePath() {
+        const out = "/sys/class/thermal/thermal_zone0/type:acpitz\n"
+            + "/sys/class/thermal/thermal_zone6/type:TCPU\n"
+            + "/sys/class/thermal/thermal_zone9/type:x86_pkg_temp\n";
+        compare(Proc.thermalZonePath(out, "x86_pkg_temp"), "/sys/class/thermal/thermal_zone9/temp");
+        compare(Proc.thermalZonePath(out, "acpitz"), "/sys/class/thermal/thermal_zone0/temp");
+        compare(Proc.thermalZonePath(out, "TCPU_PCI"), "", "whole type, not a prefix");
+        compare(Proc.thermalZonePath(out, "coretemp"), "", "missing type");
+        compare(Proc.thermalZonePath("", "x86_pkg_temp"), "", "grep found nothing");
+    }
 }

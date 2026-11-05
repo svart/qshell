@@ -47,7 +47,7 @@ imported as `import qs.services as Services`.
 | `Polkit` | `PolkitAgent` (native) | events | — | — |
 | `PowerProfile` | `/sys/firmware/acpi/platform_profile` | every 1 s; IPC `powerprofile` | set profile (power helper) | — |
 | `Session` | — | — | lock (`swaylock`), suspend, reboot, poweroff (`systemctl`) | — |
-| `Temperature` | `thermal_zone0` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
+| `Temperature` | thermal zone `x86_pkg_temp`, found with `grep` at start | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
 | `Time` | `SystemClock` | every minute | — | `lib/tz.js` |
 | `Wallpaper` | `Theme.wallpaper`, `wallpaper.json` | on IPC | IPC `wallpaper` | `lib/wallpaper.js` |
 | `Wifi` | iwd over D-Bus (`busctl --json`) | only while the Wi-Fi page is open | power, scan, connect | `lib/iwd.js` |

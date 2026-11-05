@@ -41,4 +41,4 @@ right answer. One place per kind:
 | Shell crash removes bar, notifications, polkit agent | Medium | systemd `Restart=on-failure`; key binds and swaylock stay in niri |
 | Notification history leaks private text | Medium | folder mode 700 under `$XDG_STATE_HOME`; 200 entries; outside the repo |
 | Every saved file goes live (the service loads from the repo) | Medium | risky changes in a scratch copy (`AGENTS.md`) |
-| sysfs `thermal_zone*` and `hwmon*` numbers change between kernels | Low | pick sensors by `type`/`name`, not by number (Task 28) |
+| sysfs `thermal_zone*` and `hwmon*` numbers change between kernels | Low | pick sensors by `type`/`name`, not by number (`services/Temperature.qml`) |

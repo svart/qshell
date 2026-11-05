@@ -18,20 +18,6 @@ it is done; the commit is the record.
 
 ## Fit this laptop
 
-- [ ] **Task 28: CPU temperature from the package sensor** (S)
-  - Now: `thermal_zone0`, which is `acpitz` on this ThinkPad: smoothed by
-    the firmware, slow; zone numbers can change between kernels.
-  - Acceptance:
-    - [ ] `services/Temperature.qml` reads the zone whose `type` is
-      `x86_pkg_temp`; zone 0 if none has it. Choice logic in `lib/`,
-      tested.
-    - [ ] Critical threshold raised with the sensor change (75 °C fires
-      in every build on the package sensor). Proposed: 90 °C. User
-      decision.
-    - [ ] Graph and bar value match `sensors` (coretemp "Package id 0").
-  - Files: `services/Temperature.qml`, `lib/proc.js`, `tests/tst_proc.qml`,
-    docs/reference/ui.md
-
 - [ ] **Task 29: Low-battery warning** (S)
   - Now: `Battery.level` (warning 20 %, critical 10 %) is computed, but
     no module reads it: nothing warns at 10 %. `good: 95` cannot be

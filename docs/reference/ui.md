@@ -20,7 +20,7 @@ One frosted strip along the top of every screen (`Bar.qml`).
 | Clock [`modules/ClockButton.qml`] | `ddd d MMM` and `HH:mm` | calendar dropdown | — |
 | Tray [`modules/Tray.qml`] | tray items except passive ones (and blueman's while Bluetooth is on) | menu for menu-only items, else activate | right click: menu; middle click: secondary action; scroll: sent to the item |
 | Layout pill [`modules/LayoutPill.qml`] | short keyboard layout name (`EN`) | next layout | — |
-| System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fuller of `/` and `/home`) | system activity dropdown | temperature red at ≥ 75 °C; disk yellow at ≥ 80 %, red at ≥ 90 % |
+| System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fuller of `/` and `/home`) | system activity dropdown | temperature (CPU package) red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % |
 | Status button [`modules/StatusButton.qml`] | Wi-Fi or Ethernet state, Bluetooth (when on), volume, battery % | control center | battery fill red at ≤ 10 % when not charging; bolt while charging |
 | Bell [`modules/BellButton.qml`] | unread count; crossed out under Do Not Disturb | notification center | right click: toggle Do Not Disturb |
 
