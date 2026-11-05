@@ -10,6 +10,7 @@ Item {
     property int level: 0
     property bool charging: false
     property color color: Theme.text
+    property color fillColor: !charging && level <= 10 ? Theme.critical : color
 
     implicitWidth: body.width + 1 + nub.width
     implicitHeight: size + 2
@@ -31,7 +32,7 @@ Item {
             height: parent.height - 2 * inset
             width: Math.max(1.5, (parent.width - 2 * inset) * Math.min(100, root.level) / 100)
             radius: root.size / 8
-            color: !root.charging && root.level <= 10 ? Theme.critical : root.color
+            color: root.fillColor
         }
     }
 

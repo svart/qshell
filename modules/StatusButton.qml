@@ -38,20 +38,60 @@ BarButton {
         name: IconPaths.volumeIcon(Services.Audio.volume, Services.Audio.muted)
     }
 
-    RowLayout {
-        visible: Services.Battery.ready
-        spacing: 5
+    // Low battery on battery power: the icon and percent blink on a white
+    // (warning) or red (critical) background. Services.Battery.alert is ""
+    // on AC.
+    Item {
+        id: battery
 
-        BatteryIcon {
-            size: Theme.barIconSize - 2
-            level: Services.Battery.capacity
-            charging: Services.Battery.status === "Charging"
+        readonly property string alert: Services.Battery.alert
+        property bool blinkOn: false
+        readonly property bool highlighted: alert !== "" && blinkOn
+        readonly property color foreground: !highlighted ? Theme.text : alert === "critical" ? Theme.batteryCriticalText : Theme.batteryWarningText
+
+        visible: Services.Battery.ready
+        implicitWidth: batteryRow.implicitWidth
+        implicitHeight: batteryRow.implicitHeight
+        onAlertChanged: blinkOn = alert !== ""
+
+        Timer {
+            interval: Theme.batteryBlinkInterval
+            running: battery.alert !== ""
+            repeat: true
+            onTriggered: battery.blinkOn = !battery.blinkOn
         }
 
-        UiText {
-            text: Services.Battery.capacity + "%"
-            font.weight: Font.DemiBold
-            tabular: true
+        // Negative margins: the layout does not move when it shows.
+        Rectangle {
+            anchors.fill: parent
+            anchors.leftMargin: -6
+            anchors.rightMargin: -6
+            anchors.topMargin: -3
+            anchors.bottomMargin: -3
+            radius: Theme.barButtonRadius - 2
+            visible: battery.highlighted
+            color: battery.alert === "critical" ? Theme.batteryCriticalBackground : Theme.batteryWarningBackground
+        }
+
+        RowLayout {
+            id: batteryRow
+            anchors.fill: parent
+            spacing: 5
+
+            BatteryIcon {
+                size: Theme.barIconSize - 2
+                level: Services.Battery.capacity
+                charging: Services.Battery.status === "Charging"
+                color: battery.foreground
+                fillColor: battery.foreground
+            }
+
+            UiText {
+                text: Services.Battery.capacity + "%"
+                font.weight: Font.DemiBold
+                tabular: true
+                color: battery.foreground
+            }
         }
     }
 }

@@ -64,6 +64,13 @@ Singleton {
     readonly property int barValueIconSize: 19
     readonly property int barAppIconSize: 24
     readonly property int barAppSpacing: 11
+    // Low battery on battery power: the bar's battery icon and percent
+    // blink on a white (20-11 %) or red (10 % and below) background.
+    readonly property color batteryWarningBackground: "#ffffff"
+    readonly property color batteryWarningText: "#1d1d1f"
+    readonly property color batteryCriticalBackground: critical
+    readonly property color batteryCriticalText: "#ffffff"
+    readonly property int batteryBlinkInterval: 500
 
     // Dropdowns from the bar: frosted cards under their button.
     readonly property int panelRadius: 16

@@ -78,5 +78,5 @@ switch on `Appearance.dark`. See
 Fixed in code, not in `Theme.qml`: the extra time zones
 (`services/Time.qml`, `lib/tz.js`), the temperature threshold
 (`services/Temperature.qml`), the disk thresholds
-(`services/Disk.qml`), the window-menu shortcut labels
+(`services/Disk.qml`), the battery thresholds (`services/Battery.qml`), the window-menu shortcut labels
 (`modules/WindowMenu.qml`).

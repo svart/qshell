@@ -18,19 +18,6 @@ it is done; the commit is the record.
 
 ## Fit this laptop
 
-- [ ] **Task 29: Low-battery warning** (S)
-  - Now: `Battery.level` (warning 20 %, critical 10 %) is computed, but
-    no module reads it: nothing warns at 10 %. `good: 95` cannot be
-    reached with TLP's stop threshold at 80 %.
-  - Acceptance:
-    - [ ] On battery, a notification once when the level enters warning
-      and once at critical (critical urgency, stays). Not repeated until
-      AC is plugged in or the level goes back up. With
-      `QSHELL_NOTIFICATIONS=0` only the bar color warns.
-    - [ ] The battery icon or value shows the warning/critical color.
-    - [ ] `good` removed (or set to 80) after checking it has no reader.
-  - Files: `services/Battery.qml`, `lib/battery.js`, a module, tests
-
 - [ ] **Task 30: Keep-awake tile** (S)
   - Needs: Task 31's decision (an idle daemon); without one, keep-awake
     has nothing to block.

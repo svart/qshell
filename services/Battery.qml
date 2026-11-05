@@ -12,9 +12,8 @@ import "../lib/battery.js" as BatteryLib
 Singleton {
     id: root
 
-    // waybar "states" from the battery config.
+    // Capacity at or below which the level is "warning" or "critical".
     readonly property var states: ({
-            good: 95,
             warning: 20,
             critical: 10
         })
@@ -30,6 +29,8 @@ Singleton {
     // Seconds until full or empty; 0 when unknown or not applicable.
     readonly property int seconds: status === "Charging" ? device.timeToFull : status === "Discharging" ? device.timeToEmpty : 0
     readonly property string level: BatteryLib.levelState(capacity, states)
+    // The level while on battery power ("warning", "critical"), else "".
+    readonly property string alert: ready && UP.UPower.onBattery ? level : ""
     // TLP's charge stop threshold (100 = none, or a full charge until AC is
     // unplugged).
     property int chargeLimit: 100
