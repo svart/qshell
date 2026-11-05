@@ -69,6 +69,7 @@ imported as `import qs.services as Services`.
 | `Osd` | own layer | Osd, Audio, Backlight |
 | `PolkitDialog` | own layer | Polkit |
 | `Wallpaper` | background layer, overview backdrop | Wallpaper |
+| `SettingsWindow` (singleton) | own window; gear in `ControlCenter`, IPC `settings` | Config |
 
 ## Components
 

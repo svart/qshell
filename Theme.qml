@@ -138,4 +138,16 @@ Singleton {
             low: 5000,
             normal: 8000
         })
+
+    // Settings window: a normal (opaque) window; niri floats it by title.
+    readonly property string settingsTitle: "qshell settings"
+    readonly property int settingsWidth: 760
+    readonly property int settingsHeight: 600
+    readonly property int settingsSidebarWidth: 200
+    readonly property int settingsPadding: 24
+    readonly property color settingsBackground: dark ? "#1e1e22" : "#f5f5f7"
+    readonly property color settingsSidebar: dark ? "#26262b" : "#ebebef"
+    // Minute presets for idle times; a hand-set value is shown too.
+    readonly property var settingsLockPresets: [0, 5, 10, 15, 30, 60]
+    readonly property var settingsSuspendPresets: [0, 20, 30, 40, 60, 120]
 }

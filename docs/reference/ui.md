@@ -69,7 +69,7 @@ or click, to the right, or to the left when there is no room.
 | Sound | volume slider, output device page, microphone switch | sliders: 2 % per wheel step |
 | Now playing | track and controls of the active MPRIS player | only while a player has a track |
 | Battery | level and a status line (state, time left, charge limit); "Charge to 100%" / "Keep limit" | full charge lasts until AC is unplugged; needs the helper and AC |
-| Session | Lock, Sleep, Restart, Shut down | Restart and Shut down ask for confirmation |
+| Session | gear (settings window), Lock, Sleep, Restart, Shut down | Restart and Shut down ask for confirmation |
 
 Pages:
 
@@ -116,6 +116,16 @@ Pages:
 | OSD [`modules/Osd.qml`] | volume, brightness or microphone mute, top right, for 1.5 s; only when called over IPC (key binds); never takes input |
 | Polkit dialog [`modules/PolkitDialog.qml`] | centered over a dimmed screen; Enter authenticates, Escape cancels; clicks outside do nothing |
 | Wallpaper [`modules/Wallpaper.qml`] | on every screen, cropped to fill; a blurred, dimmed copy in niri's overview backdrop |
+| Settings window [`modules/SettingsWindow.qml`] | a normal window (niri floats it by title); pages on the left; every change is saved to `config.json` at once; Escape closes |
+
+### Settings pages
+
+- **Lock and idle**: on battery and on AC, lock the screen, turn it off,
+  and suspend after a number of minutes since the last input (Never,
+  presets, or a value set by hand in `config.json`); the suspend row
+  shows its time after the lock. Lock before sleep. Lock screen:
+  wallpaper or a solid color, keyboard layout, failed attempts, Caps
+  Lock, ignore an empty password.
 
 ## Light and dark
 

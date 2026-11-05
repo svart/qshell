@@ -61,6 +61,13 @@ TestCase {
         compare(Config.merge({ future: { x: 1 }, idle: { extra: true } }).problems.length, 0);
     }
 
+    function test_get() {
+        const values = Config.merge({}).values;
+        compare(Config.get(values, "idle.battery.suspendMinutes"), 40);
+        compare(Config.get(values, "lock.background"), "wallpaper");
+        compare(Config.get(values, "idle.nope.x"), undefined);
+    }
+
     function test_parse() {
         compare(Config.parse('{"version":1}').version, 1);
         compare(Config.parse(""), null, "empty file");

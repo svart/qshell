@@ -23,7 +23,7 @@ bar, notifications, polkit agent, OSD and wallpaper from one process.
 In scope: the bar and its dropdowns, the control center, the notification
 daemon with popups and a center, the polkit agent, the volume, brightness
 and microphone OSD, the wallpaper with an overview backdrop, light and
-dark mode.
+dark mode, a settings window for the user config file.
 
 Out of scope: an application launcher; a lock screen (swaylock is used:
 a lock inside the shell would leave no unlock UI after a crash); a Wi-Fi
@@ -116,6 +116,9 @@ with no password for local `wheel` users.
   `org.gnome.desktop.interface color-scheme`; the control center tile and
   IPC switch it; the mode survives restart
   (`$XDG_STATE_HOME/qshell/appearance.json`).
+- **Settings window:** a normal window, opened from the control center or
+  IPC; every change is saved at once to
+  `$XDG_CONFIG_HOME/qshell/config.json`, which can also be edited by hand.
 
 ### Optional features
 

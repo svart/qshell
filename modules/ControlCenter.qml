@@ -155,6 +155,7 @@ Dropdown {
             }
 
             UiText {
+                visible: action.label !== ""
                 Layout.alignment: Qt.AlignHCenter
                 text: action.label
                 color: action.danger ? "#ffffff" : Theme.text
@@ -523,6 +524,16 @@ Dropdown {
         visible: root.page === "main" && root.confirm === ""
         Layout.fillWidth: true
         spacing: 8
+
+        ActionButton {
+            Layout.fillWidth: false
+            implicitWidth: implicitHeight
+            icon: "settings"
+            onClicked: {
+                root.dismiss();
+                SettingsWindow.open = true;
+            }
+        }
 
         ActionButton {
             icon: "lock"

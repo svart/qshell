@@ -37,6 +37,20 @@ Mod+N       { spawn "qs" "-c" "qshell" "ipc" "call" "notifications" "toggle"; }
 Mod+Shift+N { spawn "qs" "-c" "qshell" "ipc" "call" "notifications" "toggleDnd"; }
 ```
 
+## Float the settings window
+
+The settings window is a normal window; without a rule niri tiles it.
+
+```kdl
+window-rule {
+    match app-id=r#"^org\.quickshell$"# title="^qshell settings$"
+    open-floating true
+}
+```
+
+The title is `Theme.settingsTitle`. To open it from a key, bind
+`qs -c qshell ipc call settings toggle`.
+
 ## Turn on blur and the overview backdrop
 
 qshell asks niri to blur behind its surfaces. Two layer rules make the

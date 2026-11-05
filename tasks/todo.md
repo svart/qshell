@@ -18,19 +18,7 @@ it is done; the commit is the record.
 
 ## Settings, idle and lock (design: [plan.md](plan.md#now-settings-window-then-idle-and-lock))
 
-- [ ] **Task 34: Settings window, gear button, IPC** (M)
-  - Acceptance:
-    - [ ] `modules/Settings.qml`: `FloatingWindow` in a `LazyLoader`,
-      page list on the left, Escape closes.
-    - [ ] Gear icon (`lib/iconpaths.js`) as a button in the control
-      center; it closes the control center and opens the window.
-    - [ ] IPC `settings open|close|toggle`.
-    - [ ] Row components (title, description, control) for the pages.
-    - [ ] niri window rule `open-floating` for the title (dots: ask).
-    - [ ] docs: ui.md, commands.md, configure-niri.md, code-map.md.
-
 - [ ] **Task 35: Lock options page and `swaylock/config`** (M)
-  - Needs: Task 34.
   - Acceptance:
     - [ ] `lib/lock.js`: config to `~/.config/swaylock/config` text
       (wallpaper image with `scaling=fill`, or a color; `-k`, `-F`,

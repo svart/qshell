@@ -8,6 +8,10 @@ import Quickshell
 import qs.modules
 
 ShellRoot {
+    // Singletons are created on first use; the settings window's IPC
+    // handler must exist from the start.
+    readonly property bool settingsOpen: SettingsWindow.open
+
     // Notifications (Features.qml: off with QSHELL_NOTIFICATIONS=0).
     LazyLoader {
         active: Features.notifications
