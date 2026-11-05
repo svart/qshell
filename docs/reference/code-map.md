@@ -49,6 +49,7 @@ imported as `import qs.services as Services`.
 | `Polkit` | `PolkitAgent` (native) | events | — | — |
 | `PowerProfile` | `/sys/firmware/acpi/platform_profile` | every 1 s; IPC `powerprofile` | set profile (power helper) | — |
 | `Session` | — | — | lock (the lock command), suspend, reboot, poweroff (`systemctl`) | `lib/idle.js` |
+| `KeepAwake` | — | — | on/off; IPC `keepawake`; every bar holds an `IdleInhibitor` while on | — |
 | `Idle` | `Config`; `systemctl --user show` | on change; unit state at start, after a restart, when the settings window opens | writes `swayidle.conf`, restarts `qshell-idle.service`; created from `shell.qml` when `Features.idle` | `lib/idle.js` |
 | `Auth` (lock screen) | PAM (`PamContext`, service `login`) | on Enter | check the password | — |
 | `Faillock` (lock screen) | `/etc/security/faillock.conf`, `faillock --user` | at start, after a wrong password, each second during a lock-out | — | `lib/faillock.js` |

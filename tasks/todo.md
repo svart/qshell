@@ -9,27 +9,7 @@ checked on the laptop, docs updated (the "Keep the docs true" table in
 [docs/README.md](../docs/README.md)). Remove a task from this file when
 it is done; the commit is the record.
 
-## Waiting for a user check
-
-- [ ] Task 26: network speed in system activity matches `nload` or a
-  download.
-- [ ] Task 27: toggle the light/dark tile, `systemctl --user restart
-  qshell`, the mode stays.
-- [ ] Task 34: the gear in the control center opens the settings window;
-  clicks on choices and switches change `~/.config/qshell/config.json`;
-  Escape closes the window.
-- [ ] Task 36: with short times in the settings window (lock 1 min,
-  screen off 2 min) the screen locks and turns off; on battery, suspend
-  follows; closing the lid locks before sleep.
-
 ## Settings, idle and lock (design: [plan.md](plan.md#now-settings-window-then-idle-and-lock))
-
-- [ ] **Task 30: Keep-awake tile** (S)
-  - Acceptance:
-    - [ ] `IdleInhibitor` (`Quickshell.Wayland`, present in 0.3.2) on a
-      small window while on.
-    - [ ] Control center tile; not saved: off after restart.
-    - [ ] With it on, the 1-minute lock from Task 36 does not fire.
 
 - [ ] **Task 37: More settings pages** (S each)
   - Extra time zones (`services/Time.qml`; zones without DST only).

@@ -253,6 +253,17 @@ Dropdown {
             onToggled: Appearance.toggle()
             onClicked: Appearance.toggle()
         }
+
+        Tile {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            icon: "coffee"
+            title: "Keep Awake"
+            subtitle: Services.KeepAwake.on ? "No lock or sleep" : "Off"
+            on: Services.KeepAwake.on
+            onToggled: Services.KeepAwake.on = !Services.KeepAwake.on
+            onClicked: Services.KeepAwake.on = !Services.KeepAwake.on
+        }
     }
 
     Section {

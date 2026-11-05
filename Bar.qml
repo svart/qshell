@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.components
 import qs.modules
+import qs.services as Services
 
 PanelWindow {
     id: bar
@@ -21,6 +22,13 @@ PanelWindow {
     WlrLayershell.namespace: "qshell-bar"
     BackgroundEffect.blurRegion: Region {
         item: background
+    }
+
+    // Keep awake (control center tile): the bar is always visible, so its
+    // surface can hold the idle inhibitor.
+    IdleInhibitor {
+        window: bar
+        enabled: Services.KeepAwake.on
     }
 
     Rectangle {

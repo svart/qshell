@@ -36,6 +36,7 @@ For a `make run` instance use `qs -p <repo> ipc …`.
 | | `toggle` | switch between dark and light, and save | |
 | `wallpaper` | `set <path>` | check, apply and save an absolute or `~/` path; returns a status line | `services/Wallpaper.qml` |
 | | `get` | return the current path | |
+| `keepawake` | `toggle`, `get` | Keep Awake on/off (returns the new state) | `services/KeepAwake.qml` |
 | `settings` | `open`, `close`, `toggle` | the settings window | `modules/SettingsWindow.qml` |
 | `powerprofile` | `refresh` | re-read the platform profile now | `services/PowerProfile.qml` |
 

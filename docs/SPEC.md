@@ -78,7 +78,8 @@ NetworkManager); per-monitor layouts beyond one bar per screen.
 
 ### Control center
 
-Tiles for Wi-Fi, Bluetooth, Do Not Disturb and light/dark; power mode
+Tiles for Wi-Fi, Bluetooth, Do Not Disturb, light/dark and Keep Awake
+(an idle inhibitor while on; not saved); power mode
 (Saver, Balanced, Performance on AC only); brightness and volume sliders;
 output device; microphone switch; now playing (MPRIS); battery status
 with a one-shot full charge to 100 % (TLP restores the limit when AC is
