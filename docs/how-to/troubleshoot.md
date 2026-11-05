@@ -66,6 +66,11 @@ and the shell reloads. If it crashed, `systemctl --user restart qshell`.
 Next time use a [scratch copy](develop-and-test.md#test-a-risky-change-in-a-scratch-copy).
 Volume, brightness and lock keys keep working without the shell.
 
+A hot reload cannot add a type: a new file in `components/` or `modules/`,
+or a new inline `component`, gives "X is not a type" in
+`journalctl --user -u qshell` while a fresh `qs -p` loads fine. The shell
+keeps the old version; `systemctl --user restart qshell` loads the new one.
+
 ## The lock screen does not unlock, or shows nothing
 
 If the lock process dies, swaylock (black) takes over: unlock there. If
