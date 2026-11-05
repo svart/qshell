@@ -1,7 +1,26 @@
 # Configuration and files
 
-qshell has no config file. Behavior is set by environment variables,
-`Theme.qml`, and IPC.
+Behavior is set by the config file, environment variables, `Theme.qml`,
+and IPC. Which kind of setting goes where: [tasks/plan.md](../../tasks/plan.md#rules-for-settings).
+
+## Config file
+
+`$XDG_CONFIG_HOME/qshell/config.json` (default `~/.config/qshell/config.json`),
+or the path in `QSHELL_CONFIG`. Read by `Config.qml`; defaults and checks
+in `lib/config.js`.
+
+- No file: every setting has its default. The file is created at the
+  first change and then holds only the keys that were set.
+- Hand edits apply at once. A file created by hand while the shell runs
+  without one applies after a restart (the watch needs an existing file).
+- A value that fails its check is logged (`journalctl --user -u qshell`)
+  and replaced by its default. A file that is not a JSON object is
+  logged; the settings in use stay. Unknown keys stay in the file.
+- A `version` other than 1 is ignored as a whole.
+- `make run` uses `$XDG_RUNTIME_DIR/qshell-dev/config.json`, so the dev
+  instance never changes the real settings.
+
+Every key, its default and its check: `SCHEMA` in `lib/config.js`.
 
 ## Environment variables
 
@@ -17,7 +36,7 @@ variable is `0`.
 | `QSHELL_WALLPAPER_BACKDROP` | the blurred overview backdrop only | needs the niri layer rule when on |
 | `QSHELL_BLUETOOTH` | Bluetooth in the status button and control center; blueman's tray icon shows again | — |
 
-Also read: `NIRI_SOCKET` (set by niri; required), `XDG_STATE_HOME`
+Also read: `QSHELL_CONFIG` and `XDG_CONFIG_HOME` (config file, see above), `NIRI_SOCKET` (set by niri; required), `XDG_STATE_HOME`
 (default `~/.local/state`), `HOME`.
 
 ## State files

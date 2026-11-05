@@ -18,19 +18,7 @@ it is done; the commit is the record.
 
 ## Settings, idle and lock (design: [plan.md](plan.md#now-settings-window-then-idle-and-lock))
 
-- [ ] **Task 33: Config file and `Config` singleton** (M)
-  - Acceptance:
-    - [ ] `lib/config.js`: defaults, merge of the file over them (bad
-      values logged and replaced, unknown keys kept), serialize. Tested.
-    - [ ] `Config.qml`: `$XDG_CONFIG_HOME/qshell/config.json` or
-      `QSHELL_CONFIG`; `watchChanges`; `set(section, key, value)` writes
-      atomically, debounced. `make run` sets `QSHELL_CONFIG` to a file
-      outside the real config.
-    - [ ] docs/reference/configuration.md: the file, every key, default.
-  - Files: `Config.qml`, `lib/config.js`, `tests/tst_config.qml`, `Makefile`
-
 - [ ] **Task 34: Settings window, gear button, IPC** (M)
-  - Needs: Task 33.
   - Acceptance:
     - [ ] `modules/Settings.qml`: `FloatingWindow` in a `LazyLoader`,
       page list on the left, Escape closes.

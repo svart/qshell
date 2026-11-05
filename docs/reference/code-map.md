@@ -13,6 +13,7 @@ this page helps you find the file. Layer rules:
 | `Theme.qml` | every color, font, size, duration | `Appearance` |
 | `Appearance.qml` | light/dark mode, saved in the state folder; IPC `appearance` | `lib/` |
 | `Features.qml` | on/off switches from `QSHELL_*` variables | — |
+| `Config.qml` | user settings from `config.json`: merged values, `set()` | `lib/` |
 | `services/` | data singletons: state and actions, no visuals | `lib/`, other services; `Theme` only for timings and defaults (OSD duration, popup timeouts, default wallpaper) |
 | `modules/` | visuals of the bar, dropdowns and surfaces | services, components, Theme |
 | `components/` | shared visual building blocks | Theme, `lib/`; services only in `NotificationCard` and `BluetoothDevices` |
