@@ -85,7 +85,8 @@ Pages:
 
 ### Popups [`modules/NotificationPopups.qml`, `components/NotificationCard.qml`]
 
-- Top right, under the bar; they move down while the OSD shows.
+- Top right of the focused screen, under the bar; they move down while
+  the OSD shows. They stay on that screen until the last one goes.
 - Time out after the app's timeout, or 5 s (low) / 8 s (normal).
   Critical ones stay. A timed-out popup stays in the center.
 - No popups while the center is open or Do Not Disturb is on; critical
@@ -113,7 +114,7 @@ Pages:
 
 | Surface | Behavior |
 |---|---|
-| OSD [`modules/Osd.qml`] | volume, brightness or microphone mute, top right, for 1.5 s; only when called over IPC (key binds); never takes input |
+| OSD [`modules/Osd.qml`] | volume, brightness or microphone mute, top right of the focused screen, for 1.5 s; only when called over IPC (key binds); never takes input |
 | Polkit dialog [`modules/PolkitDialog.qml`] | centered over a dimmed screen; Enter authenticates, Escape cancels; clicks outside do nothing |
 | Wallpaper [`modules/Wallpaper.qml`] | on every screen, cropped to fill; a blurred, dimmed copy in niri's overview backdrop |
 | Settings window [`modules/SettingsWindow.qml`] | a normal window (niri floats it by title); pages on the left; every change is saved to `config.json` at once; Escape closes |

@@ -46,11 +46,10 @@ Scope {
         }
     }
 
-    PanelWindow {
+    FocusedPanelWindow {
         id: panel
 
-        // One laptop screen today; with more outputs this should follow focus.
-        screen: Quickshell.screens[0]
+        // The focused screen when it opens (FocusedPanelWindow).
         // Stays mapped while the sheet slides out.
         visible: root.open || sheet.x < Theme.notificationCenterWidth
         anchors {

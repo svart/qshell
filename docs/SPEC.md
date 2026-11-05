@@ -90,7 +90,8 @@ with no password for local `wheel` users.
 ### Notifications
 
 - qshell owns `org.freedesktop.Notifications`.
-- Popups at the top right; normal ones time out, critical ones stay.
+- Popups at the top right of the focused screen; normal ones time out,
+  critical ones stay.
 - A timed-out popup leaves its notification in the center: nothing is
   lost silently.
 - Swipe a card sideways, or close it with ×: the notification is

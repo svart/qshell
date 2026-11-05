@@ -106,6 +106,12 @@ press go on to the button below. Opening a popup goes through
 reopening it. Wayland only allows a grabbing popup in answer to real
 input, so popups open from click handlers, never from timers.
 
+Surfaces that are not tied to a bar (notification popups, the
+notification center, the OSD, the polkit dialog) are
+`components/FocusedPanelWindow.qml`: each appears on the screen niri has
+focused (`Niri.focusedScreen`, from the focused workspace's output) and
+stays there until it hides, so a dialog never jumps while you type.
+
 ## Optional features and the two instances
 
 The installed service and a development instance may run at the same

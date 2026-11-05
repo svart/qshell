@@ -9,23 +9,17 @@ checked on the laptop, docs updated (the "Keep the docs true" table in
 [docs/README.md](../docs/README.md)). Remove a task from this file when
 it is done; the commit is the record.
 
+## Waiting for a user check
+
+- [ ] Task 32: with an external monitor plugged in, notification popups,
+  the OSD, the notification center and a polkit dialog appear on the
+  screen with the focused window.
+
 ## Settings, idle and lock (design: [plan.md](plan.md#now-settings-window-then-idle-and-lock))
 
 - [ ] **Task 37: More settings pages** (S each)
   - Extra time zones (`services/Time.qml`; zones without DST only).
   - Thresholds for temperature, disk and battery.
-
-## Fit this laptop
-
-- [ ] **Task 32: Popups, OSD and polkit on the focused output** (S)
-  - Now: `NotificationPopups`, `Osd`, `PolkitDialog` and the center sheet
-    use `Quickshell.screens[0]`; with an external monitor the order is
-    not fixed.
-  - Acceptance:
-    - [ ] They follow niri's focused output (from the `Niri` service);
-      `screens[0]` if it is unknown.
-    - [ ] Checked with an external monitor plugged in.
-  - Files: `services/Niri.qml`, the four modules
 
 ## Small, no task needed
 

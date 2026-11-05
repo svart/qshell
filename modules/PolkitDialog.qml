@@ -10,9 +10,10 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs
+import qs.components
 import qs.services as Services
 
-PanelWindow {
+FocusedPanelWindow {
     id: root
 
     readonly property var flow: Services.Polkit.flow
@@ -35,8 +36,7 @@ PanelWindow {
             flow.cancelAuthenticationRequest();
     }
 
-    // One laptop screen today; with more outputs this should follow focus.
-    screen: Quickshell.screens[0]
+    // The focused screen when it appears (FocusedPanelWindow).
     visible: flow !== null && !flow.isCompleted
     anchors {
         top: true

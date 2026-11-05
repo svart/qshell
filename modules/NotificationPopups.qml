@@ -9,7 +9,7 @@ import qs
 import qs.components
 import qs.services as Services
 
-PanelWindow {
+FocusedPanelWindow {
     id: root
 
     // Each card's rounded regions: where it is (blur) and where it rests
@@ -22,8 +22,7 @@ PanelWindow {
     onVisibleChanged: if (!visible)
         keyboardReady = false
 
-    // One laptop screen today; with more outputs this should follow focus.
-    screen: Quickshell.screens[0]
+    // The focused screen when it appears (FocusedPanelWindow).
     visible: Services.Notifications.popups.count > 0
     // Full height, so the window never resizes when a card grows on hover
     // or the OSD shows. Only the cards take input and blur.

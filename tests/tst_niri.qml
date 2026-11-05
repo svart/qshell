@@ -79,6 +79,15 @@ TestCase {
         verify(g[1].active && g[1].focused);
     }
 
+    function test_focusedOutput() {
+        compare(Niri.focusedOutput(Niri.initialState()), "", "no workspaces yet");
+        compare(Niri.focusedOutput(sample()), "eDP-1");
+        let s = Niri.reduce(sample(), { WorkspacesChanged: { workspaces: [ws(1, 1, { is_active: true }), ws(9, 1, { output: "HDMI-A-1", is_active: true, is_focused: true })] } });
+        compare(Niri.focusedOutput(s), "HDMI-A-1");
+        s = Niri.reduce(s, { WorkspaceActivated: { id: 1, focused: true } });
+        compare(Niri.focusedOutput(s), "eDP-1", "focus moved back to the laptop");
+    }
+
     function test_layoutsChangedReorders() {
         const s = Niri.reduce(sample(), { WindowLayoutsChanged: { changes: [[54, { pos_in_scrolling_layout: [4, 1] }]] } });
         compare(Niri.groups(s, "")[0].windows.map(w => w.appId), ["Alacritty", "firefox", "emacs"]);

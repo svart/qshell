@@ -12,6 +12,17 @@ Singleton {
     property var state: NiriLib.initialState()
     // Full name of the active layout as niri reports it, e.g. "English (US)".
     readonly property string keyboardLayout: NiriLib.currentLayout(state)
+    // Output of the focused workspace ("eDP-1"), and its screen; the first
+    // screen when unknown.
+    readonly property string focusedOutput: NiriLib.focusedOutput(state)
+    readonly property ShellScreen focusedScreen: {
+        const screens = Quickshell.screens;
+        for (let i = 0; i < screens.length; i++) {
+            if (screens[i].name === focusedOutput)
+                return screens[i];
+        }
+        return screens.length > 0 ? screens[0] : null;
+    }
 
     // Runs `niri msg action <args>` (actions go through a separate request,
     // not the event-stream socket).

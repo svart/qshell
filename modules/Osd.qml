@@ -9,10 +9,11 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs
+import qs.components
 import qs.services as Services
 import "../lib/osd.js" as Osd
 
-PanelWindow {
+FocusedPanelWindow {
     id: root
 
     readonly property string kind: Services.Osd.kind
@@ -20,8 +21,7 @@ PanelWindow {
     readonly property bool muted: kind === "volume" && Services.Audio.muted
     readonly property string icon: kind === "brightness" ? "display-brightness" : kind === "mic" ? Osd.micIcon(Services.Audio.sourceMuted) : Osd.volumeIcon(percent, Services.Audio.muted)
 
-    // One laptop screen today; with more outputs this should follow focus.
-    screen: Quickshell.screens[0]
+    // The focused screen when it appears (FocusedPanelWindow).
     visible: card.opacity > 0
     anchors {
         top: true

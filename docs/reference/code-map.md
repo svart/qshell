@@ -17,7 +17,7 @@ this page helps you find the file. Layer rules:
 | `lock.qml` | second entry point: the lock screen (`qshell-lock.service`) | modules, services |
 | `services/` | data singletons: state and actions, no visuals | `lib/`, other services; `Theme` only for timings and defaults (OSD duration, popup timeouts, default wallpaper) |
 | `modules/` | visuals of the bar, dropdowns and surfaces | services, components, Theme |
-| `components/` | shared visual building blocks | Theme, `lib/`; services only in `NotificationCard` and `BluetoothDevices` |
+| `components/` | shared visual building blocks | Theme, `lib/`; services only in `NotificationCard`, `BluetoothDevices` and `FocusedPanelWindow` (Niri) |
 | `lib/` | pure JS (`.pragma library`): parsers, formatters, state reducers | nothing |
 | `tests/` | `tst_<lib>.qml` per `lib/` file | `lib/` |
 | `scripts/lint.sh` | qmllint wrapper | — |
