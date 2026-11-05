@@ -125,7 +125,9 @@ Pages:
   presets, or a value set by hand in `config.json`); the suspend row
   shows its time after the lock. Lock before sleep. Lock screen:
   wallpaper or a solid color, keyboard layout, failed attempts, Caps
-  Lock, ignore an empty password.
+  Lock, ignore an empty password. A warning shows when
+  `qshell-idle.service` is not running or `~/.config/swaylock/config` was
+  not written by qshell.
 
 ## Light and dark
 

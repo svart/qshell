@@ -28,6 +28,12 @@ Singleton {
         }
     ]
 
+    // The idle unit may have stopped since the last look.
+    onOpenChanged: {
+        if (open && Features.idle)
+            Services.Idle.checkService();
+    }
+
     IpcHandler {
         target: "settings"
 
@@ -294,7 +300,15 @@ Singleton {
                         }
 
                         Note {
-                            text: "Times count from the last key press or pointer move. The lock and the screen-off times start together; suspend comes after both."
+                            text: "Times count from the last key press or pointer move. swayidle (qshell-idle.service) runs them, also while the shell is down."
+                        }
+
+                        Note {
+                            readonly property string unitState: Features.idle ? Services.Idle.serviceState : "active"
+
+                            visible: unitState !== "" && unitState !== "active" && unitState !== "activating"
+                            color: Theme.warning
+                            text: unitState === "not-installed" ? "qshell-idle.service is not installed, so these times do nothing. Run make install in the qshell repo." : "qshell-idle.service is " + unitState + ", so these times do nothing. See journalctl --user -u qshell-idle."
                         }
 
                         SectionTitle {

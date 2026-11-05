@@ -6,8 +6,8 @@ Run from the repo root.
 
 | Target | Does |
 |---|---|
-| `make install` | links the repo to `~/.config/quickshell/qshell`, installs `qshell.service` to `~/.local/share/systemd/user`, reloads systemd; refuses to replace anything at the link path that is not its own link |
-| `make uninstall` | removes the link and the unit (disable the unit first) |
+| `make install` | links the repo to `~/.config/quickshell/qshell`, installs `qshell.service` and `qshell-idle.service` to `~/.local/share/systemd/user`, reloads systemd, enables `qshell-idle.service`; refuses to replace anything at the link path that is not its own link |
+| `make uninstall` | disables and stops `qshell-idle.service`, removes the link and both units (disable `qshell.service` first) |
 | `sudo make install-power-helper` | installs `/usr/local/bin/qshell-power-profile` and `/etc/polkit-1/rules.d/50-qshell-power-profile.rules` |
 | `sudo make uninstall-power-helper` | removes both |
 | `make run` | `qs -p .` with notifications, polkit, OSD and wallpaper off |

@@ -119,6 +119,11 @@ with no password for local `wheel` users.
 - **Settings window:** a normal window, opened from the control center or
   IPC; every change is saved at once to
   `$XDG_CONFIG_HOME/qshell/config.json`, which can also be edited by hand.
+- **Lock and idle:** lock, screen off and suspend after idle times, one
+  set on battery and one on AC; lock before sleep; lock screen options.
+  qshell writes swaylock's config and a swayidle config; swayidle runs in
+  its own unit (`qshell-idle.service`), so both keep working while the
+  shell is down.
 
 ### Optional features
 
@@ -196,6 +201,7 @@ A small service to copy from: `services/Memory.qml`.
   shell.
 - **Ask first:** changes outside the repo (niri config, systemd units,
   system services, packages); adding a dependency.
-- **Never:** route niri key bind actions (volume, brightness, lock)
-  through the shell, because they must keep working when the shell
-  crashes; commit secrets or notification contents.
+- **Never:** route niri key bind actions (volume, brightness, lock) or
+  idle timers through the shell, because they must keep working when the
+  shell crashes; put setting text into a generated command line (the
+  swayidle commands are fixed strings); commit secrets or notification contents.

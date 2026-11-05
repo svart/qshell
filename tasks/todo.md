@@ -20,25 +20,13 @@ it is done; the commit is the record.
   Escape closes the window.
 - [ ] Task 35: `Super+Alt+L` and the Lock button show the wallpaper, the
   layout while typing, failed attempts; unlock works.
+- [ ] Task 36: with short times in the settings window (lock 1 min,
+  screen off 2 min) the screen locks and turns off; on battery, suspend
+  follows; closing the lid locks before sleep.
 
 ## Settings, idle and lock (design: [plan.md](plan.md#now-settings-window-then-idle-and-lock))
 
-- [ ] **Task 36: Idle page and `qshell-idle.service`** (M)
-  - Acceptance:
-    - [ ] `lib/idle.js`: config to `swayidle.conf` text (lock, screen
-      off with resume, suspend; battery/AC checks only where the two
-      differ; `before-sleep`, `lock`). Tested, including all-off.
-    - [ ] `contrib/systemd/qshell-idle.service`; `make install` installs
-      and enables it (ask before enabling).
-    - [ ] After a change: file written, unit restarted, a failed unit
-      shown on the page.
-    - [ ] Checked by hand with short times (1 min lock, 2 min screen
-      off), suspend on battery only, lid close locks before sleep.
-    - [ ] SPEC (scope, boundaries), decisions.md (idle outside the
-      shell), configuration.md, dependencies.md (swayidle).
-
 - [ ] **Task 30: Keep-awake tile** (S)
-  - Needs: Task 36.
   - Acceptance:
     - [ ] `IdleInhibitor` (`Quickshell.Wayland`, present in 0.3.2) on a
       small window while on.

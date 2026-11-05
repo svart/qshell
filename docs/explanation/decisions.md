@@ -35,13 +35,20 @@ the shell would leave no way to unlock if the shell crashed while locked.
 The settings window edits the lock options and the idle times, but qshell
 only writes files from them: `~/.config/swaylock/config`, which every
 `swaylock` call reads (the niri bind, swayidle, the Lock button), and
-later the swayidle config. With the shell down, the lock looks the same
+`swayidle.conf` for `qshell-idle.service`, its own systemd unit. With the
+shell down, the lock looks the same
 and the idle timers keep running. One file for the lock options also means
 one place: every caller runs plain `swaylock -f`, since options on the
 command line override the file.
 
 qshell writes the swaylock file only when it has qshell's first line, so a
 hand-written one is never lost.
+
+swayidle has no idea of battery or AC. Instead of rewriting the file and
+restarting swayidle on every plug or unplug (which would also reset the
+idle clock, and needs the shell), each timeout that differs between the
+two checks `AC/online` when it fires. A check costs one `grep` per
+timeout.
 
 ## iwd, not NetworkManager
 

@@ -49,7 +49,7 @@ systemd (`niri-session`, or the niri entry of a display manager).
    ```sh
    sudo pacman -S niri quickshell pipewire pipewire-pulse wireplumber \
        upower iwd bluez blueman tlp polkit iw iproute2 brightnessctl \
-       libpulse glib2 gsettings-desktop-schemas xkeyboard-config swaylock \
+       libpulse glib2 gsettings-desktop-schemas xkeyboard-config swaylock swayidle \
        pavucontrol gnome-calendar alacritty htop adwaita-fonts adwaita-icon-theme
    ```
 
@@ -71,7 +71,9 @@ systemd (`niri-session`, or the niri entry of a display manager).
    systemctl --user enable --now qshell.service
    ```
 
-   The service starts with every niri session.
+   The service starts with every niri session. `make install` also
+   installs and enables `qshell-idle.service` (swayidle: idle lock, screen
+   off, suspend; times in the settings window).
 
 4. For the power mode switch and full charge in the control center,
    install the helper and its polkit rule:

@@ -45,11 +45,14 @@ install:
 	install -dm755 "$(CONFIG_HOME)/quickshell" "$(SYSTEMDUSERUNITDIR)"
 	ln -sfn "$(CURDIR)" "$(QS_CONFIG)"
 	install -m644 contrib/systemd/qshell.service "$(SYSTEMDUSERUNITDIR)/qshell.service"
+	install -m644 contrib/systemd/qshell-idle.service "$(SYSTEMDUSERUNITDIR)/qshell-idle.service"
 	systemctl --user daemon-reload
+	systemctl --user enable qshell-idle.service
 
 uninstall:
 	@if [ -L "$(QS_CONFIG)" ]; then rm "$(QS_CONFIG)"; fi
-	rm -f "$(SYSTEMDUSERUNITDIR)/qshell.service"
+	-systemctl --user disable --now qshell-idle.service
+	rm -f "$(SYSTEMDUSERUNITDIR)/qshell.service" "$(SYSTEMDUSERUNITDIR)/qshell-idle.service"
 	systemctl --user daemon-reload
 
 # Power mode and full charge in the control center (needs root: sudo make ...).

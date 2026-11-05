@@ -48,7 +48,7 @@ imported as `import qs.services as Services`.
 | `Polkit` | `PolkitAgent` (native) | events | — | — |
 | `PowerProfile` | `/sys/firmware/acpi/platform_profile` | every 1 s; IPC `powerprofile` | set profile (power helper) | — |
 | `Session` | — | — | lock (`swaylock -f`), suspend, reboot, poweroff (`systemctl`) | — |
-| `Idle` | `Config`, `Wallpaper.path` | on change | writes `~/.config/swaylock/config`; created from `shell.qml` when `Features.idle` | `lib/lock.js` |
+| `Idle` | `Config`, `Wallpaper.path`; `systemctl --user show` | on change; unit state at start, after a restart, when the settings window opens | writes `~/.config/swaylock/config` and `swayidle.conf`, restarts `qshell-idle.service`; created from `shell.qml` when `Features.idle` | `lib/lock.js`, `lib/idle.js` |
 | `Temperature` | thermal zone `x86_pkg_temp`, found with `grep` at start | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
 | `Time` | `SystemClock` | every minute | — | `lib/tz.js` |
 | `Wallpaper` | `Theme.wallpaper`, `wallpaper.json` | on IPC | IPC `wallpaper` | `lib/wallpaper.js` |
