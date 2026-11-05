@@ -16,14 +16,44 @@ Guidance for agents working in this repository.
   `Theme.qml` = every color, font, size. `lib/*.js` = pure logic with
   tests in `tests/`.
 - Before a commit: `make check` (test + lint). Check behavior on the
-  running laptop with `make run` (notifications and polkit off) or
-  `make run-full` (stops the installed service meanwhile).
+  running laptop with `make run` (notifications, polkit, idle files and
+  real settings off) or `make run-full` (stops the installed service
+  meanwhile). One commit per task, after the user agrees.
 - The installed service loads from this repo: every saved file goes live.
-  Test risky changes in a copy outside the repo
-  (`QSHELL_NOTIFICATIONS=1 XDG_STATE_HOME=<tmp> qs -p <copy>`).
+  After each save check `journalctl --user -u qshell --since -2min`. A
+  hot reload cannot add a type (new file, new inline `component`): "X is
+  not a type" means `systemctl --user restart qshell`. Delete a file only
+  after nothing imports it.
+- Test risky changes in a scratch copy with every variable that isolates
+  it (`XDG_STATE_HOME`, `QSHELL_CONFIG`, `QSHELL_IDLE=0`, feature
+  switches): `docs/how-to/develop-and-test.md#test-a-risky-change-in-a-scratch-copy`.
+  Start background processes with `& echo $! > pid`, stop with
+  `kill $(cat pid)`; never `pkill -f` a pattern that is in your own
+  command line (it kills your shell).
+- No keyboard or mouse input here. Check through IPC, `niri msg -j
+  layers|windows`, and previews that save themselves with
+  `grabToImage` (niri may tile a new window off screen). Force states in
+  the copy only. Put what needs hands (typing, clicks, lid, second
+  monitor) under "Waiting for a user check" in `tasks/todo.md`.
+- Lock screen: never start the real `qshell-lock.service` in a test (it
+  locks the session). Use a nested niri, a test PAM service and test
+  units; reset `faillock --user "$USER" --reset` after a wrong-password
+  test. Steps: `docs/how-to/develop-and-test.md#test-the-lock-screen-in-a-nested-niri`.
+- Generated swaylock/swayidle files and units: check them without running
+  them (`WAYLAND_DISPLAY=no-such-display … -C <file>`,
+  `systemd-analyze --user verify`). swayidle commands run in `sh -c`:
+  parenthesize after a `&&` guard.
 - Use Qt 6 tools from `/usr/lib/qt6/bin`; `/usr/bin/qmllint` and
   `/usr/bin/qmlformat` are Qt 5 and pass everything.
 - `FileView.reload()` is asynchronous: read `text()` in `onLoaded`.
+  `watchChanges` only watches a file that exists (re-arm after the first
+  save). Singletons are created on first use: an `IpcHandler` inside one
+  needs a reference from `shell.qml`. More:
+  `docs/how-to/develop-and-test.md#facts-that-cost-time-once`.
+- qmllint: inline components cannot use the file's ids (pass properties);
+  do not name a property like an `Item` member (`left`).
 - Ask before changing anything in `~/work/dots`, stopping or masking user
-  services, or making system changes.
+  services, or making system changes (root: give the user the command to
+  run with `! sudo …`). Restarting `qshell.service` to load a change is
+  fine; say so.
 - Conventional commits: `feat(clock): ...`, `fix(tray): ...`.
