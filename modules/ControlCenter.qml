@@ -191,7 +191,7 @@ Dropdown {
 
     // ---- main page ----
 
-    // Two tiles, then three compact ones.
+    // Two tiles, then three compact ones of the same height.
     ColumnLayout {
         visible: root.page === "main"
         Layout.fillWidth: true
@@ -257,7 +257,7 @@ Dropdown {
                 Layout.preferredWidth: 1
                 compact: true
                 icon: "coffee"
-                title: "Keep Awake"
+                title: "Awake"
                 subtitle: Services.KeepAwake.on ? "On" : "Off"
                 on: Services.KeepAwake.on
                 onToggled: Services.KeepAwake.on = !Services.KeepAwake.on

@@ -1,7 +1,7 @@
 // A control-center tile: a round icon (accent when on) with a title and a
-// subtitle, side by side or (compact) stacked. Clicking the icon emits
-// toggled(); clicking the rest emits clicked() (open details, or toggle
-// for tiles without details).
+// subtitle beside it (compact: tighter margins, for three in a row).
+// Clicking the icon emits toggled(); clicking the rest emits clicked()
+// (open details, or toggle for tiles without details).
 import QtQuick
 import QtQuick.Layouts
 import qs
@@ -14,12 +14,11 @@ MouseArea {
     property string subtitle: ""
     property bool on: false
     property bool chevron: false
-    // Narrow form for three tiles in a row: the icon on top, the title and
-    // subtitle centered under it.
+    // Narrow form for three tiles in a row: tighter margins, short titles.
     property bool compact: false
     signal toggled
 
-    implicitHeight: compact ? 88 : 62
+    implicitHeight: 62
     hoverEnabled: true
 
     // The round icon; a click on it toggles.
@@ -54,11 +53,10 @@ MouseArea {
     }
 
     RowLayout {
-        visible: !root.compact
         anchors.fill: parent
-        anchors.leftMargin: 12
-        anchors.rightMargin: 10
-        spacing: 10
+        anchors.leftMargin: root.compact ? 10 : 12
+        anchors.rightMargin: root.compact ? 6 : 10
+        spacing: root.compact ? 8 : 10
 
         IconButton {
             iconName: root.icon
@@ -92,39 +90,6 @@ MouseArea {
             name: "chevron-right"
             size: 16
             color: Theme.textSecondary
-        }
-    }
-
-    ColumnLayout {
-        visible: root.compact
-        anchors.centerIn: parent
-        width: parent.width - 16
-        spacing: 3
-
-        IconButton {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.bottomMargin: 2
-            iconName: root.icon
-            isOn: root.on
-            onClicked: root.toggled()
-        }
-
-        UiText {
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            text: root.title
-            font.pixelSize: Theme.panelTextSize
-            font.weight: Font.DemiBold
-            elide: Text.ElideRight
-        }
-
-        UiText {
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            text: root.subtitle
-            color: Theme.textSecondary
-            font.pixelSize: Theme.panelSmallSize
-            elide: Text.ElideRight
         }
     }
 }
