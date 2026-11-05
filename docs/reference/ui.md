@@ -120,5 +120,5 @@ Pages:
 ## Light and dark
 
 Dark by default. "auto" follows `org.gnome.desktop.interface
-color-scheme`. The light/dark tile and IPC change it until the shell
-restarts.
+color-scheme`. The light/dark tile and IPC change it; the choice
+survives restart.

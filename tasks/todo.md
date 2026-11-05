@@ -659,3 +659,17 @@ Gate: `QSHELL_NEWBAR=1` (Features.newBar) until the cutover (Task 24, done
   - Files: `services/NetSpeed.qml`, `modules/SystemPanel.qml`,
     `Theme.qml` (graphSecondary), `lib/{net,graph,format}.js`,
     `tests/tst_{net,graph,format}.qml`
+
+- [ ] **Task 27: Light/dark mode survives restart** (S)
+  - Acceptance:
+    - [x] `Appearance.qml`: `setMode()`/`toggle()` set and save the mode in
+      `$XDG_STATE_HOME/qshell/appearance.json` (folder mode 700, atomic);
+      loaded at start; a missing or unknown file keeps dark. The tile and
+      IPC go through them.
+    - [x] `lib/appearance.js` isMode/serializeState/parseState, tested.
+    - [x] `make check` passes; a scratch copy with its own state folder
+      saved "light", ignored "bogus", and loaded "light" after restart.
+    - [ ] User check: toggle the tile, `systemctl --user restart qshell`,
+      the mode stays.
+  - Files: `Appearance.qml`, `modules/ControlCenter.qml`,
+    `lib/appearance.js`, `tests/tst_appearance.qml`, docs

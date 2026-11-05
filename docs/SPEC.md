@@ -113,7 +113,9 @@ with no password for local `wheel` users.
 - **Wallpaper:** on every screen, cropped to fill; set and saved over IPC;
   a blurred, dimmed copy in niri's overview backdrop.
 - **Light and dark:** dark by default; "auto" follows
-  `org.gnome.desktop.interface color-scheme`; IPC switches it.
+  `org.gnome.desktop.interface color-scheme`; the control center tile and
+  IPC switch it; the mode survives restart
+  (`$XDG_STATE_HOME/qshell/appearance.json`).
 
 ### Optional features
 

@@ -249,8 +249,8 @@ Dropdown {
             title: "Appearance"
             subtitle: Theme.dark ? "Dark" : "Light"
             on: Theme.dark
-            onToggled: Appearance.mode = Theme.dark ? "light" : "dark"
-            onClicked: Appearance.mode = Theme.dark ? "light" : "dark"
+            onToggled: Appearance.toggle()
+            onClicked: Appearance.toggle()
         }
     }
 

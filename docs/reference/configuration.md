@@ -28,8 +28,11 @@ In `$XDG_STATE_HOME/qshell/`, folder mode 700. Outside the repo.
 |---|---|---|
 | `notifications.json` | the newest 200 notifications, unread flags, Do Not Disturb | `services/Notifications.qml`, 500 ms after a change, atomic |
 | `wallpaper.json` | the path set over IPC | `services/Wallpaper.qml`, atomic |
+| `appearance.json` | dark, light or auto, set from the tile or IPC | `Appearance.qml`, atomic |
 
-Delete `wallpaper.json` to go back to `Theme.wallpaper`.
+Delete `wallpaper.json` to go back to `Theme.wallpaper`, and
+`appearance.json` to go back to dark. `make run` uses the same folder, so
+a mode set in the dev instance is saved too.
 
 ## Installed files
 

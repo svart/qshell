@@ -118,7 +118,8 @@ instance shows only a second bar.
 ## Light and dark
 
 `Appearance.qml` holds the mode (dark, light, auto) and, for auto, follows
-the GNOME `color-scheme` setting through `gsettings monitor`. `Theme.qml`
+the GNOME `color-scheme` setting through `gsettings monitor`. The mode
+is saved in the state folder, like the wallpaper path. `Theme.qml`
 picks every color with `dark ? … : …`. Modules never check the mode
 themselves.
 
