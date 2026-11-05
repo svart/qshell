@@ -53,12 +53,11 @@ TestCase {
         compare(Battery.formatTime(59, "{H}h{M}m"), "", "under a minute: 0h0m is empty in waybar");
     }
 
-    function test_statusLine() {
-        compare(Battery.statusLine({ status: "Charging", seconds: 1064 }, 80), "Charging \u00b7 full in 0h 17m");
-        compare(Battery.statusLine({ status: "Charging", seconds: 0 }, 80), "Charging");
-        compare(Battery.statusLine({ status: "Discharging", seconds: 13380 }, 80), "On battery \u00b7 3h 43m left");
-        compare(Battery.statusLine({ status: "Plugged", seconds: 0 }, 80), "Plugged in \u00b7 charge limit 80%");
-        compare(Battery.statusLine({ status: "Plugged", seconds: 0 }, 100), "Plugged in");
-        compare(Battery.statusLine({ status: "Full", seconds: 0 }, 80), "Fully charged");
+    function test_timeLine() {
+        compare(Battery.timeLine({ status: "Charging", seconds: 1064 }), "0h 17m to full");
+        compare(Battery.timeLine({ status: "Charging", seconds: 0 }), "", "unknown time: empty");
+        compare(Battery.timeLine({ status: "Discharging", seconds: 13380 }), "3h 43m left");
+        compare(Battery.timeLine({ status: "Plugged", seconds: 13380 }), "", "on AC at the limit: no time");
+        compare(Battery.timeLine({ status: "Full", seconds: 0 }), "");
     }
 }

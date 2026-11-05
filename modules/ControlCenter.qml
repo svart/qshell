@@ -275,8 +275,8 @@ Dropdown {
 
         UiText {
             Layout.fillWidth: true
-            visible: !Services.PowerProfile.helperInstalled || UPower.onBattery
-            text: !Services.PowerProfile.helperInstalled ? "Switching needs the power helper (sudo make install-power-helper)." : "Performance is available on AC power."
+            visible: !Services.PowerProfile.helperInstalled
+            text: "Switching needs the power helper (sudo make install-power-helper)."
             color: Theme.textSecondary
             font.pixelSize: Theme.panelSmallSize
             wrapMode: Text.Wrap
@@ -488,21 +488,17 @@ Dropdown {
                 charging: Services.Battery.status === "Charging"
             }
 
-            ColumnLayout {
+            Title {
                 Layout.fillWidth: true
-                spacing: 0
+                text: Services.Battery.capacity + "%"
+            }
 
-                Title {
-                    text: Services.Battery.capacity + "%"
-                }
-
-                UiText {
-                    Layout.fillWidth: true
-                    text: BatteryLib.statusLine({ status: Services.Battery.status, seconds: Services.Battery.seconds }, Services.Battery.chargeLimit)
-                    color: Theme.textSecondary
-                    font.pixelSize: Theme.panelSmallSize
-                    elide: Text.ElideRight
-                }
+            // Rightmost on battery; before the full-charge button on AC.
+            UiText {
+                visible: text !== ""
+                text: BatteryLib.timeLine({ status: Services.Battery.status, seconds: Services.Battery.seconds })
+                color: Theme.textSecondary
+                font.pixelSize: Theme.panelSmallSize
             }
 
             // One-shot full charge on AC; the limit returns on unplug.
