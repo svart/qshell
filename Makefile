@@ -46,13 +46,16 @@ install:
 	ln -sfn "$(CURDIR)" "$(QS_CONFIG)"
 	install -m644 contrib/systemd/qshell.service "$(SYSTEMDUSERUNITDIR)/qshell.service"
 	install -m644 contrib/systemd/qshell-idle.service "$(SYSTEMDUSERUNITDIR)/qshell-idle.service"
+	install -m644 contrib/systemd/qshell-lock.service "$(SYSTEMDUSERUNITDIR)/qshell-lock.service"
+	install -m644 contrib/systemd/qshell-lock-fallback.service "$(SYSTEMDUSERUNITDIR)/qshell-lock-fallback.service"
 	systemctl --user daemon-reload
 	systemctl --user enable qshell-idle.service
 
 uninstall:
 	@if [ -L "$(QS_CONFIG)" ]; then rm "$(QS_CONFIG)"; fi
 	-systemctl --user disable --now qshell-idle.service
-	rm -f "$(SYSTEMDUSERUNITDIR)/qshell.service" "$(SYSTEMDUSERUNITDIR)/qshell-idle.service"
+	rm -f "$(SYSTEMDUSERUNITDIR)/qshell.service" "$(SYSTEMDUSERUNITDIR)/qshell-idle.service" \
+		"$(SYSTEMDUSERUNITDIR)/qshell-lock.service" "$(SYSTEMDUSERUNITDIR)/qshell-lock-fallback.service"
 	systemctl --user daemon-reload
 
 # Power mode and full charge in the control center (needs root: sudo make ...).

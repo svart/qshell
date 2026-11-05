@@ -23,10 +23,9 @@ bar, notifications, polkit agent, OSD and wallpaper from one process.
 In scope: the bar and its dropdowns, the control center, the notification
 daemon with popups and a center, the polkit agent, the volume, brightness
 and microphone OSD, the wallpaper with an overview backdrop, light and
-dark mode, a settings window for the user config file.
+dark mode, a settings window for the user config file, a lock screen.
 
-Out of scope: an application launcher; a lock screen (swaylock is used:
-a lock inside the shell would leave no unlock UI after a crash); a Wi-Fi
+Out of scope: an application launcher; a Wi-Fi
 picker for networks that need a passphrase (iwgtk; would need
 NetworkManager); per-monitor layouts beyond one bar per screen.
 
@@ -120,10 +119,16 @@ with no password for local `wheel` users.
   IPC; every change is saved at once to
   `$XDG_CONFIG_HOME/qshell/config.json`, which can also be edited by hand.
 - **Lock and idle:** lock, screen off and suspend after idle times, one
-  set on battery and one on AC; lock before sleep; lock screen options.
-  qshell writes swaylock's config and a swayidle config; swayidle runs in
-  its own unit (`qshell-idle.service`), so both keep working while the
-  shell is down.
+  set on battery and one on AC; lock before sleep. qshell writes a
+  swayidle config; swayidle runs in its own unit (`qshell-idle.service`),
+  so the timers keep running while the shell is down.
+- **Lock screen:** its own Quickshell process (`lock.qml`,
+  `qshell-lock.service`), not the bar's. The blurred wallpaper and a
+  password field: `*` per character, a warning triangle while Caps Lock is
+  on, the keyboard layout. After a wrong password the attempts left before
+  pam_faillock locks the account; during that lock-out the wait, and no
+  input. If the lock process dies, swaylock takes over (`OnFailure=`);
+  niri keeps the session locked meanwhile.
 
 ### Optional features
 

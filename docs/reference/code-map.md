@@ -14,6 +14,7 @@ this page helps you find the file. Layer rules:
 | `Appearance.qml` | light/dark mode, saved in the state folder; IPC `appearance` | `lib/` |
 | `Features.qml` | on/off switches from `QSHELL_*` variables | — |
 | `Config.qml` | user settings from `config.json`: merged values, `set()` | `lib/` |
+| `lock.qml` | second entry point: the lock screen (`qshell-lock.service`) | modules, services |
 | `services/` | data singletons: state and actions, no visuals | `lib/`, other services; `Theme` only for timings and defaults (OSD duration, popup timeouts, default wallpaper) |
 | `modules/` | visuals of the bar, dropdowns and surfaces | services, components, Theme |
 | `components/` | shared visual building blocks | Theme, `lib/`; services only in `NotificationCard` and `BluetoothDevices` |
@@ -47,8 +48,11 @@ imported as `import qs.services as Services`.
 | `Osd` | IPC calls | on call | IPC `osd` | `lib/osd.js` |
 | `Polkit` | `PolkitAgent` (native) | events | — | — |
 | `PowerProfile` | `/sys/firmware/acpi/platform_profile` | every 1 s; IPC `powerprofile` | set profile (power helper) | — |
-| `Session` | — | — | lock (`swaylock -f`), suspend, reboot, poweroff (`systemctl`) | — |
-| `Idle` | `Config`, `Wallpaper.path`; `systemctl --user show` | on change; unit state at start, after a restart, when the settings window opens | writes `~/.config/swaylock/config` and `swayidle.conf`, restarts `qshell-idle.service`; created from `shell.qml` when `Features.idle` | `lib/lock.js`, `lib/idle.js` |
+| `Session` | — | — | lock (the lock command), suspend, reboot, poweroff (`systemctl`) | `lib/idle.js` |
+| `Idle` | `Config`; `systemctl --user show` | on change; unit state at start, after a restart, when the settings window opens | writes `swayidle.conf`, restarts `qshell-idle.service`; created from `shell.qml` when `Features.idle` | `lib/idle.js` |
+| `Auth` (lock screen) | PAM (`PamContext`, service `login`) | on Enter | check the password | — |
+| `Faillock` (lock screen) | `/etc/security/faillock.conf`, `faillock --user` | at start, after a wrong password, each second during a lock-out | — | `lib/faillock.js` |
+| `CapsLock` (lock screen) | `/sys/class/leds/*::capslock/brightness` | every 200 ms | — | — |
 | `Temperature` | thermal zone `x86_pkg_temp`, found with `grep` at start | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
 | `Time` | `SystemClock` | every minute | — | `lib/tz.js` |
 | `Wallpaper` | `Theme.wallpaper`, `wallpaper.json` | on IPC | IPC `wallpaper` | `lib/wallpaper.js` |
@@ -70,6 +74,7 @@ imported as `import qs.services as Services`.
 | `Osd` | own layer | Osd, Audio, Backlight |
 | `PolkitDialog` | own layer | Polkit |
 | `Wallpaper` | background layer, overview backdrop | Wallpaper |
+| `LockView` | each screen of the lock screen (in `lock.qml`) | Auth, Faillock, CapsLock, Niri, Xkb, Wallpaper |
 | `SettingsWindow` (singleton) | own window; gear in `ControlCenter`, IPC `settings` | Config |
 
 ## Components

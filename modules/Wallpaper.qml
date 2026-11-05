@@ -3,10 +3,10 @@
 // also a blurred, dimmed copy that niri places in the overview backdrop.
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import qs
+import qs.components
 import qs.services as Services
 
 Variants {
@@ -59,33 +59,9 @@ Variants {
                 WlrLayershell.namespace: "qshell-backdrop"
                 color: "black"
 
-                // A quarter of the screen size: blurred anyway.
-                Image {
-                    id: small
+                BlurredWallpaper {
                     anchors.fill: parent
-                    visible: false
                     source: screenScope.source
-                    fillMode: Image.PreserveAspectCrop
-                    sourceSize.width: screenScope.modelData.width / 4
-                    sourceSize.height: screenScope.modelData.height / 4
-                    asynchronous: true
-                    retainWhileLoading: true
-                    cache: false
-                }
-
-                MultiEffect {
-                    anchors.fill: parent
-                    source: small
-                    blurEnabled: true
-                    blur: Theme.wallpaperBackdropBlur
-                    blurMax: 64
-                    autoPaddingEnabled: false
-                }
-
-                Rectangle {
-                    anchors.fill: parent
-                    color: "black"
-                    opacity: Theme.wallpaperBackdropDim
                 }
             }
         }

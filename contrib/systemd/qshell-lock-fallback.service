@@ -1,0 +1,6 @@
+[Unit]
+Description=qshell: swaylock after the qshell lock screen failed
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/swaylock -c 000000

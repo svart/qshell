@@ -18,8 +18,11 @@ it is done; the commit is the record.
 - [ ] Task 34: the gear in the control center opens the settings window;
   clicks on choices and switches change `~/.config/qshell/config.json`;
   Escape closes the window.
-- [ ] Task 35: `Super+Alt+L` and the Lock button show the wallpaper, the
-  layout while typing, failed attempts; unlock works.
+- [ ] Task 38 (lock screen): `Super+Alt+L` shows the blurred wallpaper and
+  the field; `*` per character; ⚠ with Caps Lock; the layout changes
+  with the layout key; a wrong password shows the attempts left; the
+  right one unlocks. On a second screen too, if one is plugged in.
+- [ ] Task 38: `/etc/security/faillock.conf` has `deny = 5` (user, sudo).
 - [ ] Task 36: with short times in the settings window (lock 1 min,
   screen off 2 min) the screen locks and turns off; on battery, suspend
   follows; closing the lid locks before sleep.

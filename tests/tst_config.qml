@@ -14,17 +14,14 @@ TestCase {
         compare(r.values.idle.ac.lockMinutes, 10);
         compare(r.values.idle.ac.suspendMinutes, 0);
         compare(r.values.idle.lockBeforeSleep, true);
-        compare(r.values.lock.background, "wallpaper");
-        compare(r.values.lock.showKeyboardLayout, true);
     }
 
     function test_fileValuesWin() {
-        const r = Config.merge({ version: 1, idle: { ac: { lockMinutes: 5 } }, lock: { background: "color", color: "1e1e22" } });
+        const r = Config.merge({ version: 1, idle: { ac: { lockMinutes: 5 }, lockBeforeSleep: false } });
         compare(r.problems.length, 0);
         compare(r.values.idle.ac.lockMinutes, 5);
         compare(r.values.idle.ac.screenOffMinutes, 10, "missing key keeps its default");
-        compare(r.values.lock.background, "color");
-        compare(r.values.lock.color, "1e1e22");
+        compare(r.values.idle.lockBeforeSleep, false);
     }
 
     function test_badValuesFallBack_data() {
@@ -43,12 +40,10 @@ TestCase {
         verify(r.problems.length > 0, "the problem is reported");
     }
 
-    function test_badStrings() {
-        const r = Config.merge({ lock: { background: "image", color: "#000", showCapsLock: "yes" } });
-        compare(r.values.lock.background, "wallpaper");
-        compare(r.values.lock.color, "000000");
-        compare(r.values.lock.showCapsLock, true);
-        compare(r.problems.length, 3);
+    function test_badBool() {
+        const r = Config.merge({ idle: { lockBeforeSleep: "yes" } });
+        compare(r.values.idle.lockBeforeSleep, true);
+        compare(r.problems.length, 1);
     }
 
     function test_unknownVersion() {
@@ -64,7 +59,7 @@ TestCase {
     function test_get() {
         const values = Config.merge({}).values;
         compare(Config.get(values, "idle.battery.suspendMinutes"), 40);
-        compare(Config.get(values, "lock.background"), "wallpaper");
+        compare(Config.get(values, "idle.lockBeforeSleep"), true);
         compare(Config.get(values, "idle.nope.x"), undefined);
     }
 
@@ -91,9 +86,9 @@ TestCase {
     }
 
     function test_serializeRoundTrip() {
-        const raw = Config.set({}, "lock.color", "112233");
+        const raw = Config.set({}, "idle.battery.suspendMinutes", 60);
         const text = Config.serialize(raw);
         verify(text.endsWith("\n"));
-        compare(Config.merge(Config.parse(text)).values.lock.color, "112233");
+        compare(Config.merge(Config.parse(text)).values.idle.battery.suspendMinutes, 60);
     }
 }

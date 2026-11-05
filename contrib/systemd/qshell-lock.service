@@ -1,0 +1,16 @@
+[Unit]
+Description=qshell: lock screen
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+# A crash or a lock that never came up: swaylock locks instead (niri lets a
+# new locker replace a dead one).
+OnFailure=qshell-lock-fallback.service
+
+[Service]
+ExecStartPre=/usr/bin/rm -f %t/qshell-lock.secure
+ExecStart=/usr/bin/qs -p %h/.config/quickshell/qshell/lock.qml
+# `systemctl start` returns once the lock is in place (lock.qml writes the
+# file), so swayidle's before-sleep waits for it. 5 s at most.
+ExecStartPost=/bin/sh -c 'for i in $$(seq 50); do [ -e %t/qshell-lock.secure ] && exit 0; sleep 0.1; done; exit 1'
+ExecStopPost=/usr/bin/rm -f %t/qshell-lock.secure

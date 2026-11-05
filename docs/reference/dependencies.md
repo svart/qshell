@@ -48,7 +48,8 @@ matching value or control does not work.
 | `gsettings` | `glib2` | light/dark "auto" |
 | `pkexec` | `polkit` | power helper |
 | `tlp` | `tlp` | power helper (`fullcharge`, `setcharge`) |
-| `swaylock` | `swaylock` | Lock; options from `~/.config/swaylock/config` (`Services.Idle`) |
+| `swaylock` | `swaylock` | fallback when the qshell lock screen cannot start or dies |
+| `faillock` | `pam` | lock screen: attempts left, lock-out wait |
 | `swayidle` | `swayidle` | `qshell-idle.service`: idle lock, screen off, suspend |
 | `pavucontrol`, `iwgtk`, `blueman-manager`, `gnome-calendar`, `alacritty` + `htop` | same names (`iwgtk` from the AUR; `blueman-manager` in `blueman`) | opened on click |
 

@@ -338,57 +338,6 @@ Singleton {
                                 description: "Closing the lid, the Sleep button and idle suspend lock the screen first."
                             }
                         }
-
-                        SectionTitle {
-                            text: "LOCK SCREEN"
-                        }
-
-                        Group {
-                            Note {
-                                visible: Features.idle && Services.Idle.lockManagedElsewhere
-                                text: "~/.config/swaylock/config was not written by qshell, so these options are not applied. Delete it to let qshell manage it."
-                                color: Theme.warning
-                            }
-
-                            ChoiceRow {
-                                title: "Background"
-                                description: Config.values.lock.background === "color" ? "Color #" + Config.values.lock.color + " (lock.color in config.json)." : "The current wallpaper."
-                                options: [
-                                    {
-                                        key: "wallpaper",
-                                        label: "Wallpaper"
-                                    },
-                                    {
-                                        key: "color",
-                                        label: "Solid color"
-                                    }
-                                ]
-                                current: Config.values.lock.background
-                                onSelected: key => Config.set("lock.background", key)
-                            }
-
-                            SwitchRow {
-                                key: "lock.showKeyboardLayout"
-                                title: "Show the keyboard layout"
-                                description: "While you type the password, so a wrong layout is easy to see."
-                            }
-
-                            SwitchRow {
-                                key: "lock.showFailedAttempts"
-                                title: "Show failed attempts"
-                            }
-
-                            SwitchRow {
-                                key: "lock.showCapsLock"
-                                title: "Show Caps Lock"
-                            }
-
-                            SwitchRow {
-                                key: "lock.ignoreEmptyPassword"
-                                title: "Ignore an empty password"
-                                description: "Enter with no password does not count as a failed attempt."
-                            }
-                        }
                     }
                 }
             }

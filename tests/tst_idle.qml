@@ -37,26 +37,26 @@ TestCase {
 
     function test_swayidleDefaults() {
         compare(lines(Idle.swayidleConfig(defaults)), [
-            "timeout 600 'swaylock -f'",
+            "timeout 600 'systemctl --user start qshell-lock.service || swaylock -f -c 000000'",
             "timeout 600 'niri msg action power-off-monitors' resume 'niri msg action power-on-monitors'",
-            "timeout 2400 'grep -qx 0 /sys/class/power_supply/AC/online && systemctl suspend-then-hibernate'",
-            "before-sleep 'swaylock -f'",
-            "lock 'swaylock -f'"
+            "timeout 2400 'grep -qx 0 /sys/class/power_supply/AC/online && (systemctl suspend-then-hibernate)'",
+            "before-sleep 'systemctl --user start qshell-lock.service || swaylock -f -c 000000'",
+            "lock 'systemctl --user start qshell-lock.service || swaylock -f -c 000000'"
         ]);
     }
 
     function test_swayidleDiffering() {
         const idle = withIdle({ ac: { lockMinutes: 15, screenOffMinutes: 0, suspendMinutes: 0 } });
         compare(lines(Idle.swayidleConfig(idle)).slice(0, 3), [
-            "timeout 600 'grep -qx 0 /sys/class/power_supply/AC/online && swaylock -f'",
-            "timeout 900 'grep -qx 1 /sys/class/power_supply/AC/online && swaylock -f'",
-            "timeout 600 'grep -qx 0 /sys/class/power_supply/AC/online && niri msg action power-off-monitors' resume 'niri msg action power-on-monitors'"
+            "timeout 600 'grep -qx 0 /sys/class/power_supply/AC/online && (systemctl --user start qshell-lock.service || swaylock -f -c 000000)'",
+            "timeout 900 'grep -qx 1 /sys/class/power_supply/AC/online && (systemctl --user start qshell-lock.service || swaylock -f -c 000000)'",
+            "timeout 600 'grep -qx 0 /sys/class/power_supply/AC/online && (niri msg action power-off-monitors)' resume 'niri msg action power-on-monitors'"
         ]);
     }
 
     function test_swayidleAllOff() {
         const off = { lockMinutes: 0, screenOffMinutes: 0, suspendMinutes: 0 };
-        compare(lines(Idle.swayidleConfig({ battery: off, ac: off, lockBeforeSleep: false })), ["lock 'swaylock -f'"], "loginctl lock-session still locks");
+        compare(lines(Idle.swayidleConfig({ battery: off, ac: off, lockBeforeSleep: false })), ["lock 'systemctl --user start qshell-lock.service || swaylock -f -c 000000'"], "loginctl lock-session still locks");
     }
 
     function test_swayidleMark() {

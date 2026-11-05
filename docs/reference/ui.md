@@ -123,11 +123,22 @@ Pages:
 - **Lock and idle**: on battery and on AC, lock the screen, turn it off,
   and suspend after a number of minutes since the last input (Never,
   presets, or a value set by hand in `config.json`); the suspend row
-  shows its time after the lock. Lock before sleep. Lock screen:
-  wallpaper or a solid color, keyboard layout, failed attempts, Caps
-  Lock, ignore an empty password. A warning shows when
-  `qshell-idle.service` is not running or `~/.config/swaylock/config` was
-  not written by qshell.
+  shows its time after the lock. Lock before sleep. A warning shows when
+  `qshell-idle.service` is not running.
+
+## Lock screen [`lock.qml`, `modules/LockView.qml`]
+
+On every screen: the wallpaper, blurred and dimmed; a lock icon; the
+password field.
+
+| Element | Behavior |
+|---|---|
+| Password field | `*` per typed character; Enter checks it (an empty field does nothing); Escape clears it; read-only while checking and during a lock-out |
+| ⚠ in the field | Caps Lock is on (keyboard LED) |
+| Layout in the field | the current keyboard layout (`EN`, `RU`), as the bar's pill |
+| Line under the field | "Checking…"; "Wrong password. N attempts left"; "N attempts left" when earlier failures still count; "Too many attempts. Try again in m:ss" during a lock-out |
+
+A correct password unlocks and ends the lock process.
 
 ## Light and dark
 

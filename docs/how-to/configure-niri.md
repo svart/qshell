@@ -32,12 +32,11 @@ The OSD functions are listed in
 
 ## Bind the lock key
 
-Plain `swaylock -f`: the options come from `~/.config/swaylock/config`,
-which qshell writes from its settings, and options on the command line
-would override it.
+The same command as swayidle and the Lock button: qshell's lock screen,
+swaylock if it cannot start.
 
 ```kdl
-Super+Alt+L { spawn "swaylock" "-f"; }
+Super+Alt+L { spawn "sh" "-c" "systemctl --user start qshell-lock.service || swaylock -f -c 000000"; }
 ```
 
 ## Bind the notification center

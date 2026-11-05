@@ -150,4 +150,13 @@ Singleton {
     // Minute presets for idle times; a hand-set value is shown too.
     readonly property var settingsLockPresets: [0, 5, 10, 15, 30, 60]
     readonly property var settingsSuspendPresets: [0, 20, 30, 40, 60, 120]
+
+    // Lock screen (lock.qml): blurred, dimmed wallpaper; a password field
+    // with "*" per character, Caps Lock and layout at its right.
+    readonly property real lockBlur: 1.0
+    readonly property real lockDim: 0.35
+    readonly property int lockFieldWidth: 380
+    readonly property int lockFieldHeight: 52
+    readonly property int lockFontSize: 22
+    readonly property color lockField: dark ? Qt.rgba(30 / 255, 30 / 255, 34 / 255, 0.72) : Qt.rgba(248 / 255, 248 / 255, 250 / 255, 0.82)
 }

@@ -27,22 +27,36 @@ niri, and only then call qshell to show the OSD. If the shell crashes,
 the keys still work. The cost: changes from the control center or apps
 show no OSD, because qshell cannot tell a key from any other change.
 
-The same thinking keeps swaylock as the lock screen. A lock screen inside
-the shell would leave no way to unlock if the shell crashed while locked.
+## The lock screen is a separate process
 
-## Lock and idle settings live in the shell, the work does not
+The lock screen is written in QML (`lock.qml`) for one look with the bar:
+blurred wallpaper, `*` per character, Caps Lock and layout, attempts left.
+No existing locker shows all of that (swaylock has a ring; hyprlock shows
+Caps Lock only as a color and brings the Hyprland libraries).
 
-The settings window edits the lock options and the idle times, but qshell
-only writes files from them: `~/.config/swaylock/config`, which every
-`swaylock` call reads (the niri bind, swayidle, the Lock button), and
+It does not run in the bar's process. `qshell-lock.service` starts its own
+Quickshell instance, with file watching off, so an edit or a bar crash
+never touches a locked screen. If the lock process dies while locked, niri
+keeps the session locked (ext-session-lock) and the unit's `OnFailure=`
+starts swaylock, which niri accepts as the new locker ("replacing existing
+dead lock"). If the unit cannot start at all, every caller falls back to
+swaylock: they all run the same command, `systemctl --user start
+qshell-lock.service || swaylock -f -c 000000`.
+
+`systemctl start` returns only after the lock is in place
+(`ExecStartPost` waits for a file that `lock.qml` writes when the
+compositor confirms the lock), so swayidle's `before-sleep` really locks
+before the laptop sleeps. Starting it while locked does nothing.
+
+Attempts left and the wait come from pam_faillock's own data
+(`faillock --user`, `/etc/security/faillock.conf`): the user owns the
+tally file, so no root and no counting of our own.
+
+## Idle settings live in the shell, the timers do not
+
+The settings window edits the idle times, but qshell only writes
 `swayidle.conf` for `qshell-idle.service`, its own systemd unit. With the
-shell down, the lock looks the same
-and the idle timers keep running. One file for the lock options also means
-one place: every caller runs plain `swaylock -f`, since options on the
-command line override the file.
-
-qshell writes the swaylock file only when it has qshell's first line, so a
-hand-written one is never lost.
+shell down the timers keep running.
 
 swayidle has no idea of battery or AC. Instead of rewriting the file and
 restarting swayidle on every plug or unplug (which would also reset the

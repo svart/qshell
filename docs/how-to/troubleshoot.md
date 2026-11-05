@@ -65,3 +65,28 @@ The service loads from the repo. Revert the file (`git checkout -- <file>`)
 and the shell reloads. If it crashed, `systemctl --user restart qshell`.
 Next time use a [scratch copy](develop-and-test.md#test-a-risky-change-in-a-scratch-copy).
 Volume, brightness and lock keys keep working without the shell.
+
+## The lock screen does not unlock, or shows nothing
+
+If the lock process dies, swaylock (black) takes over: unlock there. If
+the screen stays empty, switch to a text console (Ctrl+Alt+F2), log in,
+and start the fallback:
+
+```sh
+systemctl --user start qshell-lock-fallback.service
+```
+
+Switch back (Ctrl+Alt+F1 or the console niri runs on) and unlock in
+swaylock. The lock process log: `journalctl --user -u qshell-lock`.
+
+## "Too many attempts" on the lock screen
+
+pam_faillock locked the account after `deny` wrong passwords
+(`/etc/security/faillock.conf`); the lock screen shows the wait. The
+tally file belongs to you, so from another console:
+
+```sh
+faillock --user "$USER"          # the failures that count
+faillock --user "$USER" --reset  # clear them
+```
+

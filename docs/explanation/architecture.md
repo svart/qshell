@@ -115,6 +115,13 @@ history file, the wallpaper layer, the OSD. `Features.qml` reads one
 `QSHELL_*` switch per feature, and `make run` turns those off, so the dev
 instance shows only a second bar.
 
+The lock screen is a third entry point, `lock.qml`, run as its own
+Quickshell process by `qshell-lock.service` only while locked. It uses the
+same `Theme`, components and services as the bar (only the ones it
+needs: Auth, Faillock, CapsLock, Niri, Xkb, Wallpaper), but shares no
+state with the running bar. Why apart:
+[decisions](decisions.md#the-lock-screen-is-a-separate-process).
+
 ## Light and dark
 
 `Appearance.qml` holds the mode (dark, light, auto) and, for auto, follows
