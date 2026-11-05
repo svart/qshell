@@ -191,78 +191,90 @@ Dropdown {
 
     // ---- main page ----
 
-    GridLayout {
+    // Two tiles, then three compact ones.
+    ColumnLayout {
         visible: root.page === "main"
         Layout.fillWidth: true
-        columns: 2
-        columnSpacing: 10
-        rowSpacing: 10
+        spacing: 10
 
-        Tile {
+        RowLayout {
             Layout.fillWidth: true
-            Layout.preferredWidth: 1
-            icon: Services.Network.state === "wifi" ? IconPaths.wifiIcon(Services.Network.signalStrength) : Services.Network.state === "ethernet" ? "ethernet" : "wifi-off"
-            title: "Wi-Fi"
-            subtitle: Services.Network.state === "wifi" ? Services.Network.essid : Services.Network.state === "ethernet" ? "Wired" : Services.Wifi.powered ? "Not connected" : "Off"
-            on: Services.Wifi.powered || Services.Network.state === "wifi"
-            chevron: true
-            onToggled: Services.Wifi.setPowered(!Services.Wifi.powered)
-            onClicked: root.page = "wifi"
-        }
+            spacing: 10
 
-        // Loaders: with a feature off (Features.qml), its service is never
-        // created (bindings in a hidden item would still create it).
-        Loader {
-            Layout.fillWidth: true
-            Layout.preferredWidth: 1
-            active: Features.bluetooth
-            visible: active && Services.Bluetooth.available
-            sourceComponent: Tile {
-                icon: "bluetooth"
-                title: "Bluetooth"
-                subtitle: !Services.Bluetooth.enabled ? "Off" : Services.Bluetooth.connected.length > 0 ? Services.Bluetooth.connected.map(d => d.name).join(", ") : "On"
-                on: Services.Bluetooth.enabled
+            Tile {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                icon: Services.Network.state === "wifi" ? IconPaths.wifiIcon(Services.Network.signalStrength) : Services.Network.state === "ethernet" ? "ethernet" : "wifi-off"
+                title: "Wi-Fi"
+                subtitle: Services.Network.state === "wifi" ? Services.Network.essid : Services.Network.state === "ethernet" ? "Wired" : Services.Wifi.powered ? "Not connected" : "Off"
+                on: Services.Wifi.powered || Services.Network.state === "wifi"
                 chevron: true
-                onToggled: Services.Bluetooth.setEnabled(!Services.Bluetooth.enabled)
-                onClicked: root.page = "bluetooth"
+                onToggled: Services.Wifi.setPowered(!Services.Wifi.powered)
+                onClicked: root.page = "wifi"
+            }
+
+            // Loaders: with a feature off (Features.qml), its service is never
+            // created (bindings in a hidden item would still create it).
+            Loader {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                active: Features.bluetooth
+                visible: active && Services.Bluetooth.available
+                sourceComponent: Tile {
+                    icon: "bluetooth"
+                    title: "Bluetooth"
+                    subtitle: !Services.Bluetooth.enabled ? "Off" : Services.Bluetooth.connected.length > 0 ? Services.Bluetooth.connected.map(d => d.name).join(", ") : "On"
+                    on: Services.Bluetooth.enabled
+                    chevron: true
+                    onToggled: Services.Bluetooth.setEnabled(!Services.Bluetooth.enabled)
+                    onClicked: root.page = "bluetooth"
+                }
             }
         }
 
-        Loader {
+        RowLayout {
             Layout.fillWidth: true
-            Layout.preferredWidth: 1
-            active: Features.notifications
-            visible: active
-            sourceComponent: Tile {
-                icon: "moon"
-                title: "Do Not Disturb"
-                subtitle: Services.Notifications.dnd ? "On" : "Off"
-                on: Services.Notifications.dnd
-                onToggled: Services.Notifications.dnd = !Services.Notifications.dnd
-                onClicked: Services.Notifications.dnd = !Services.Notifications.dnd
+            spacing: 10
+
+            Loader {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                active: Features.notifications
+                visible: active
+                sourceComponent: Tile {
+                    compact: true
+                    icon: "moon"
+                    title: "DND"
+                    subtitle: Services.Notifications.dnd ? "On" : "Off"
+                    on: Services.Notifications.dnd
+                    onToggled: Services.Notifications.dnd = !Services.Notifications.dnd
+                    onClicked: Services.Notifications.dnd = !Services.Notifications.dnd
+                }
             }
-        }
 
-        Tile {
-            Layout.fillWidth: true
-            Layout.preferredWidth: 1
-            icon: "contrast"
-            title: "Appearance"
-            subtitle: Theme.dark ? "Dark" : "Light"
-            on: Theme.dark
-            onToggled: Appearance.toggle()
-            onClicked: Appearance.toggle()
-        }
+            Tile {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                compact: true
+                icon: "coffee"
+                title: "Keep Awake"
+                subtitle: Services.KeepAwake.on ? "On" : "Off"
+                on: Services.KeepAwake.on
+                onToggled: Services.KeepAwake.on = !Services.KeepAwake.on
+                onClicked: Services.KeepAwake.on = !Services.KeepAwake.on
+            }
 
-        Tile {
-            Layout.fillWidth: true
-            Layout.preferredWidth: 1
-            icon: "coffee"
-            title: "Keep Awake"
-            subtitle: Services.KeepAwake.on ? "No lock or sleep" : "Off"
-            on: Services.KeepAwake.on
-            onToggled: Services.KeepAwake.on = !Services.KeepAwake.on
-            onClicked: Services.KeepAwake.on = !Services.KeepAwake.on
+            Tile {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                compact: true
+                icon: "contrast"
+                title: "Theme"
+                subtitle: Theme.dark ? "Dark" : "Light"
+                on: Theme.dark
+                onToggled: Appearance.toggle()
+                onClicked: Appearance.toggle()
+            }
         }
     }
 
