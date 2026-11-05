@@ -48,7 +48,7 @@ matching value or control does not work.
 | `gsettings` | `glib2` | light/dark "auto" |
 | `pkexec` | `polkit` | power helper |
 | `tlp` | `tlp` | power helper (`fullcharge`, `setcharge`) |
-| `swaylock` | `swaylock` | Lock |
+| `swaylock` | `swaylock` | Lock; options from `~/.config/swaylock/config` (`Services.Idle`) |
 | `pavucontrol`, `iwgtk`, `blueman-manager`, `gnome-calendar`, `alacritty` + `htop` | same names (`iwgtk` from the AUR; `blueman-manager` in `blueman`) | opened on click |
 
 Fonts and icons: Adwaita Sans (`adwaita-fonts`), the Adwaita icon theme

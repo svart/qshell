@@ -30,6 +30,19 @@ show no OSD, because qshell cannot tell a key from any other change.
 The same thinking keeps swaylock as the lock screen. A lock screen inside
 the shell would leave no way to unlock if the shell crashed while locked.
 
+## Lock and idle settings live in the shell, the work does not
+
+The settings window edits the lock options and the idle times, but qshell
+only writes files from them: `~/.config/swaylock/config`, which every
+`swaylock` call reads (the niri bind, swayidle, the Lock button), and
+later the swayidle config. With the shell down, the lock looks the same
+and the idle timers keep running. One file for the lock options also means
+one place: every caller runs plain `swaylock -f`, since options on the
+command line override the file.
+
+qshell writes the swaylock file only when it has qshell's first line, so a
+hand-written one is never lost.
+
 ## iwd, not NetworkManager
 
 Quickshell's networking module needs NetworkManager. qshell targets a

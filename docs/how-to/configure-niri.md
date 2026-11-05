@@ -30,6 +30,16 @@ XF86MonBrightnessUp   allow-when-locked=true { spawn "sh" "-c" "brightnessctl se
 The OSD functions are listed in
 [Commands](../reference/commands.md#ipc).
 
+## Bind the lock key
+
+Plain `swaylock -f`: the options come from `~/.config/swaylock/config`,
+which qshell writes from its settings, and options on the command line
+would override it.
+
+```kdl
+Super+Alt+L { spawn "swaylock" "-f"; }
+```
+
 ## Bind the notification center
 
 ```kdl

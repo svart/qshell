@@ -11,6 +11,7 @@ import Quickshell
 import Quickshell.Io
 import qs
 import qs.components
+import qs.services as Services
 import "../lib/config.js" as ConfigLib
 import "../lib/idle.js" as Idle
 
@@ -329,6 +330,12 @@ Singleton {
                         }
 
                         Group {
+                            Note {
+                                visible: Features.idle && Services.Idle.lockManagedElsewhere
+                                text: "~/.config/swaylock/config was not written by qshell, so these options are not applied. Delete it to let qshell manage it."
+                                color: Theme.warning
+                            }
+
                             ChoiceRow {
                                 title: "Background"
                                 description: Config.values.lock.background === "color" ? "Color #" + Config.values.lock.color + " (lock.color in config.json)." : "The current wallpaper."

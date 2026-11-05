@@ -19,6 +19,9 @@ Singleton {
     // layer-rule (place-within-backdrop) for "qshell-backdrop", in the dots
     // niri config; without it the blurred copy would cover the wallpaper.
     readonly property bool wallpaperBackdrop: wallpaper && Quickshell.env("QSHELL_WALLPAPER_BACKDROP") !== "0"
+    // Lock and idle setup files (swaylock config; swayidle config and
+    // restart). Off in the dev instance: it must not change the real setup.
+    readonly property bool idle: Quickshell.env("QSHELL_IDLE") !== "0"
     // Volume/brightness/microphone on-screen display.
     readonly property bool osd: Quickshell.env("QSHELL_OSD") !== "0"
 }

@@ -6,11 +6,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.modules
+import qs.services as Services
 
 ShellRoot {
     // Singletons are created on first use; the settings window's IPC
     // handler must exist from the start.
     readonly property bool settingsOpen: SettingsWindow.open
+    // Lock and idle setup files (Features.qml: off with QSHELL_IDLE=0).
+    readonly property bool idleSetup: Features.idle && Services.Idle.swaylockChecked
 
     // Notifications (Features.qml: off with QSHELL_NOTIFICATIONS=0).
     LazyLoader {

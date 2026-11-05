@@ -17,7 +17,7 @@ QML_FILES = $(shell find . -name "*.qml" -not -path "./.git/*")
 # Without notifications, polkit agent, OSD and wallpaper: the installed
 # service owns them. Settings go to a scratch file, not the real config.
 run:
-	QSHELL_NOTIFICATIONS=0 QSHELL_POLKIT=0 QSHELL_OSD=0 QSHELL_WALLPAPER=0 QSHELL_CONFIG=$${XDG_RUNTIME_DIR:-/tmp}/qshell-dev/config.json qs -p .
+	QSHELL_NOTIFICATIONS=0 QSHELL_POLKIT=0 QSHELL_OSD=0 QSHELL_WALLPAPER=0 QSHELL_IDLE=0 QSHELL_CONFIG=$${XDG_RUNTIME_DIR:-/tmp}/qshell-dev/config.json qs -p .
 
 # With every feature: stops the installed service while it runs and starts
 # it again on exit (also after Ctrl-C).

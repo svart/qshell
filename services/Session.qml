@@ -1,12 +1,14 @@
-// Session actions for the control center. Lock uses the same command as
-// the niri bind (Super+Alt+L); the rest go through systemd-logind.
+// Session actions for the control center. Lock is plain `swaylock -f`, as
+// in the niri bind (Super+Alt+L) and swayidle: the options come from
+// ~/.config/swaylock/config (services/Idle.qml). The rest go through
+// systemd-logind.
 pragma Singleton
 import QtQuick
 import Quickshell
 
 Singleton {
     function lock() {
-        Quickshell.execDetached(["swaylock", "-f", "-c", "000000"]);
+        Quickshell.execDetached(["swaylock", "-f"]);
     }
 
     function suspend() {
