@@ -51,6 +51,8 @@ Singleton {
     readonly property color groupBorder: dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.12)
     readonly property color warning: dark ? "#ffd60a" : "#a15c00"
     readonly property color critical: dark ? "#ff453a" : "#d70015"
+    // Second line of a two-series graph (network upload; the first is accent).
+    readonly property color graphSecondary: dark ? "#30d158" : "#248a3d"
 
     // Bar: full width, flush with the top edge, frosted; 18 px text.
     readonly property int barHeight: 36

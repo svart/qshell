@@ -40,6 +40,7 @@ imported as `import qs.services as Services`.
 | `Media` | MPRIS (native) | events | — (picks the player to show) | — |
 | `Memory` | `/proc/meminfo` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
 | `Network` | `/proc/net/*`, `iw dev <if> link` | `ip monitor` events | — | `lib/net.js` |
+| `NetSpeed` | `/proc/net/dev` for `Network.iface` | every 2 s, 2-min history | — | `lib/net.js`, `lib/graph.js` |
 | `Niri` | `$NIRI_SOCKET` event stream | events | `niri msg action …` | `lib/niri.js` |
 | `Notifications` | `NotificationServer` (native) | events | dismiss, clear, DND, center; IPC `notifications` | `lib/notify.js`, `lib/history.js` |
 | `Osd` | IPC calls | on call | IPC `osd` | `lib/osd.js` |
@@ -60,7 +61,7 @@ imported as `import qs.services as Services`.
 | `ClockButton`, `CalendarPanel` | bar center, dropdown | Time |
 | `Tray` | bar right | SystemTray (native), `components/Menu.qml` |
 | `LayoutPill` | bar right | Niri, Xkb |
-| `SystemValues`, `SystemPanel` | bar right, dropdown | Cpu, Memory, Temperature, Disk |
+| `SystemValues`, `SystemPanel` | bar right, dropdown | Cpu, Memory, Temperature, Disk; panel also Network, NetSpeed |
 | `StatusButton`, `ControlCenter` | bar right, dropdown | Network, Wifi, Bluetooth, Audio, Backlight, Battery, PowerProfile, Media, Session, Notifications |
 | `BellButton` | bar right | Notifications |
 | `NotificationPopups`, `NotificationCenter` | own layers | Notifications, Osd |

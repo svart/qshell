@@ -25,4 +25,10 @@ TestCase {
     function test_points_empty() {
         compare(Graph.points([], 0, 100, 100, 40, 5), []);
     }
+
+    function test_scaleMax() {
+        compare(Graph.scaleMax([[1, 5], [3]], 2), 5, "largest value of any series");
+        compare(Graph.scaleMax([[1], [0]], 10), 10, "floor");
+        compare(Graph.scaleMax([[], []], 10), 10, "empty");
+    }
 }

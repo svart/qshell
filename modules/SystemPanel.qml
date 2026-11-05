@@ -1,6 +1,6 @@
 // System activity from the bar's values: CPU (graph and a bar per thread),
-// memory and temperature graphs over the last 2 minutes, usage of / and
-// /home, and a process monitor.
+// memory, temperature and network graphs over the last 2 minutes, usage
+// of / and /home, and a process monitor.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -133,6 +133,94 @@ Dropdown {
             minValue: 20
             maxValue: 100
             color: Services.Temperature.critical ? Theme.critical : Theme.accent
+        }
+    }
+
+    // Download (accent) and upload (graphSecondary) on one shared scale.
+    Card {
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+
+            UiText {
+                Layout.fillWidth: true
+                text: "Network"
+                font.pixelSize: Theme.panelTextSize
+                font.weight: Font.DemiBold
+            }
+
+            UiText {
+                text: Services.Network.iface || "Disconnected"
+                color: Theme.textSecondary
+                font.pixelSize: Theme.panelSmallSize
+            }
+
+            Repeater {
+                model: [
+                    {
+                        arrow: "↓",
+                        color: Theme.accent,
+                        rate: Services.NetSpeed.down
+                    },
+                    {
+                        arrow: "↑",
+                        color: Theme.graphSecondary,
+                        rate: Services.NetSpeed.up
+                    }
+                ]
+
+                RowLayout {
+                    id: rate
+
+                    required property var modelData
+
+                    spacing: 2
+
+                    UiText {
+                        text: rate.modelData.arrow
+                        color: rate.modelData.color
+                        font.pixelSize: Theme.panelTextSize
+                        font.weight: Font.DemiBold
+                    }
+
+                    // Fixed width so a changing value does not move the row.
+                    UiText {
+                        id: rateText
+
+                        Layout.preferredWidth: widest.advanceWidth
+                        horizontalAlignment: Text.AlignRight
+                        text: Format.rate(rate.modelData.rate)
+                        font.pixelSize: Theme.panelTextSize
+                        font.weight: Font.DemiBold
+                        tabular: true
+
+                        TextMetrics {
+                            id: widest
+                            font: rateText.font
+                            text: "000.0 MB/s"
+                        }
+                    }
+                }
+            }
+        }
+
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: down.implicitHeight
+
+            Graph {
+                id: down
+                anchors.fill: parent
+                values: Services.NetSpeed.downHistory
+                maxValue: Services.NetSpeed.graphMax
+            }
+
+            Graph {
+                anchors.fill: parent
+                values: Services.NetSpeed.upHistory
+                maxValue: Services.NetSpeed.graphMax
+                color: Theme.graphSecondary
+            }
         }
     }
 

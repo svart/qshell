@@ -21,4 +21,14 @@ TestCase {
         compare(Format.stateAtLeast(90, states), "critical");
         compare(Format.stateAtLeast(100, states), "critical");
     }
+
+    // Decimal prefixes, as network tools and browsers show transfer rates.
+    function test_rate() {
+        compare(Format.rate(0), "0 B/s");
+        compare(Format.rate(999.4), "999 B/s");
+        compare(Format.rate(1000), "1.0 kB/s");
+        compare(Format.rate(1234), "1.2 kB/s");
+        compare(Format.rate(56789000), "56.8 MB/s");
+        compare(Format.rate(2.5e9), "2.5 GB/s");
+    }
 }

@@ -45,4 +45,23 @@ TestCase {
         compare(Net.state("wlan0", true, ""), "ethernet", "no SSID yet: waybar calls it ethernet");
         compare(Net.state("enp0s1", false, ""), "ethernet");
     }
+
+    // /proc/net/dev on this laptop (2026-11-05), trimmed.
+    readonly property string dev: "Inter-|   Receive                                                |  Transmit\n" + " face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n" + "    lo: 16595273322 2605649    0    0    0     0          0         0 16595273322 2605649    0    0    0     0       0          0\n" + " wlan0: 6392875386 6056550    0    0    0     0          0         0 1429008494 2960311    0  374    0     0       0          0\n"
+
+    function test_netDevBytes() {
+        compare(Net.netDevBytes(dev, "wlan0"), { rx: 6392875386, tx: 1429008494 });
+        compare(Net.netDevBytes(dev, "enp0s1"), null, "no such interface");
+        compare(Net.netDevBytes(dev, ""), null, "no default route");
+    }
+
+    function test_rate() {
+        const a = { iface: "wlan0", time: 1000, rx: 1000, tx: 500 };
+        compare(Net.rate(a, { iface: "wlan0", time: 3000, rx: 5000, tx: 700 }), { rx: 2000, tx: 100 }, "bytes per second");
+        compare(Net.rate(null, a), { rx: 0, tx: 0 }, "first sample");
+        compare(Net.rate(a, null), { rx: 0, tx: 0 }, "interface gone");
+        compare(Net.rate(a, { iface: "enp0s1", time: 3000, rx: 9000, tx: 9000 }), { rx: 0, tx: 0 }, "interface changed");
+        compare(Net.rate(a, { iface: "wlan0", time: 3000, rx: 10, tx: 10 }), { rx: 0, tx: 0 }, "counters reset");
+        compare(Net.rate(a, { iface: "wlan0", time: 1000, rx: 5000, tx: 700 }), { rx: 0, tx: 0 }, "no time passed");
+    }
 }

@@ -642,3 +642,20 @@ Gate: `QSHELL_NEWBAR=1` (Features.newBar) until the cutover (Task 24, done
       "Done when", the waybar parity table, plan notes) record history
       and stay.
 
+
+- [ ] **Task 26: Network speed in system activity** (S)
+  - Acceptance:
+    - [x] `services/NetSpeed.qml`: download and upload of `Network.iface`
+      from `/proc/net/dev` deltas every 2 s, 2-minute history; zero on
+      the first sample, an interface change or a counter reset
+      (`lib/net.js` netDevBytes/rate, tested).
+    - [x] System panel card: interface name, ↓/↑ rates (`lib/format.js`
+      rate, decimal prefixes, tested), both lines on one graph scaled to
+      the larger history, at least 100 kB/s (`lib/graph.js` scaleMax,
+      tested). Two `Graph` items stacked; `Graph` itself unchanged.
+    - [x] `make check` passes; the installed service reloaded with no
+      warnings.
+    - [ ] Visual check (user): rates match e.g. `nload`/a download.
+  - Files: `services/NetSpeed.qml`, `modules/SystemPanel.qml`,
+    `Theme.qml` (graphSecondary), `lib/{net,graph,format}.js`,
+    `tests/tst_{net,graph,format}.qml`

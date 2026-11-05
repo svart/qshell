@@ -71,7 +71,7 @@ NetworkManager); per-monitor layouts beyond one bar per screen.
   Monday first, extra time zones, day-range marking for planning).
 - **Right:** tray; keyboard layout (click = next layout); CPU, memory,
   temperature and disk values with warning colors, opening system
-  activity (2-minute graphs, per-thread CPU, disk usage); a status button
+  activity (2-minute graphs, per-thread CPU, network speed, disk usage); a status button
   for network, Bluetooth, volume and battery, opening the control center;
   a notification bell with the unread count.
 - One dropdown or menu open at a time; a click outside, a click on the
