@@ -21,7 +21,7 @@ this page helps you find the file. Layer rules:
 | `scripts/lint.sh` | qmllint wrapper | — |
 | `contrib/` | systemd unit, polkit rule and power helper | — |
 | `spikes/` | experiments that answered a question; not loaded | — |
-| `docs/`, `tasks/` | documentation, plan and task log | — |
+| `docs/`, `tasks/` | documentation, plan and open tasks | — |
 
 QML import names: the repo root is the module `qs`, each directory is
 `qs.<dir>` (`qs.services`, `qs.modules`, `qs.components`). Services are

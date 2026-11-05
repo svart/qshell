@@ -6,7 +6,7 @@ Guidance for agents working in this repository.
   explanation). Find a file: `docs/reference/code-map.md`. Layer rules
   and mechanisms: `docs/explanation/architecture.md`.
 - What and why: `docs/SPEC.md`. Order of work: `tasks/plan.md`,
-  `tasks/todo.md` (tick tasks there when done).
+  `tasks/todo.md` (remove a task there when done; the commit is the record).
 - When behavior, IPC, env vars, files or dependencies change, update the
   page named in the "Keep the docs true" table of `docs/README.md`. Link
   to code; do not paste it into docs.
