@@ -1,8 +1,9 @@
 // Tracks the one open menu across all bars and screens.
 //
 // A grabbing popup is only closed by the compositor when the user clicks on
-// another client. Clicks on our own bars reach the bars, so Bar.qml reports
-// every press here, and opening a menu closes the previous one first.
+// another client. Clicks on our own bars and wallpaper reach them, so
+// Bar.qml reports every press here, Wallpaper.qml calls close(), and opening
+// a menu closes the previous one first.
 pragma Singleton
 import QtQuick
 import Quickshell

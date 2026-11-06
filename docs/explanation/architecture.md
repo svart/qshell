@@ -94,8 +94,8 @@ come from that state. Actions go out as separate `niri msg action` calls.
 
 Dropdowns and tray menus are separate Wayland popup surfaces with a
 pointer grab. The compositor closes a grabbing popup when the user clicks
-on *another* client, but a click on qshell's own bar is not another
-client. Without help, a menu would stay open and a second one would stack
+on *another* client, but a click on qshell's own bar or wallpaper (an
+empty workspace) is not another client. Without help, a menu would stay open and a second one would stack
 on it.
 
 `components/Menus.qml` fixes this. It tracks the one open popup across
@@ -103,7 +103,8 @@ all bars. A transparent `MouseArea` on top of each bar reports every
 press to `Menus` first, which closes the open popup, and then lets the
 press go on to the button below. Opening a popup goes through
 `Menus.toggle`, so a click on the same button closes it instead of
-reopening it. Wayland only allows a grabbing popup in answer to real
+reopening it. A `MouseArea` on the wallpaper and the overview backdrop
+calls `Menus.close()`. Wayland only allows a grabbing popup in answer to real
 input, so popups open from click handlers, never from timers.
 
 Surfaces that are not tied to a bar (notification popups, the

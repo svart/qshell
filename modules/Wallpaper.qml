@@ -1,6 +1,8 @@
 // Wallpaper on every screen (background layer, cropped to fill, like
 // swaybg -m fill), loaded at screen size. With Features.wallpaperBackdrop
 // also a blurred, dimmed copy that niri places in the overview backdrop.
+// A press on either closes an open menu or dropdown: both are our own
+// surfaces, so the compositor does not (see Menus.qml).
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
@@ -30,6 +32,12 @@ Variants {
             WlrLayershell.layer: WlrLayer.Background
             WlrLayershell.namespace: "qshell-wallpaper"
             color: "black"
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                onPressed: Menus.close()
+            }
 
             Image {
                 anchors.fill: parent
@@ -62,6 +70,12 @@ Variants {
                 BlurredWallpaper {
                     anchors.fill: parent
                     source: screenScope.source
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.AllButtons
+                    onPressed: Menus.close()
                 }
             }
         }
