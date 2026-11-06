@@ -17,11 +17,11 @@ One frosted strip along the top of every screen (`Bar.qml`).
 | Element | Shows | Left click | Other input |
 |---|---|---|---|
 | Workspaces [`modules/Workspaces.qml`] | one group per workspace that has windows, its app icons in niri column order, floating windows last; active group with accent outline; focused window with a dot | focus that window | right click: window menu; scroll: next / previous workspace |
-| Clock [`modules/ClockButton.qml`] | `ddd d MMM` and `HH:mm` | calendar dropdown | — |
+| Clock [`modules/ClockButton.qml`] | `ddd d MMM` and `HH:mm` of the bar zone (settings, Clock page; local by default); the city after the time when it is not local | calendar dropdown | — |
 | Tray [`modules/Tray.qml`] | tray items except passive ones (and blueman's while Bluetooth is on) | menu for menu-only items, else activate | right click: menu; middle click: secondary action; scroll: sent to the item |
 | Layout pill [`modules/LayoutPill.qml`] | short keyboard layout name (`EN`) | next layout | — |
-| System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fuller of `/` and `/home`) | system activity dropdown | temperature (CPU package) red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % |
-| Status button [`modules/StatusButton.qml`] | Wi-Fi or Ethernet state, Bluetooth (when on), volume, battery % | control center | on battery power, the battery icon and % blink on a white background at 20–11 % and on red at ≤ 10 %; bolt while charging |
+| System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fuller of `/` and `/home`) | system activity dropdown | temperature (CPU package) red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % (defaults; settings, Thresholds page) |
+| Status button [`modules/StatusButton.qml`] | Wi-Fi or Ethernet state, Bluetooth (when on), volume, battery % | control center | on battery power, the battery icon and % blink on a white background at 20–11 % and on red at ≤ 10 % (defaults; settings, Thresholds page); bolt while charging |
 | Bell [`modules/BellButton.qml`] | unread count; crossed out under Do Not Disturb | notification center | right click: toggle Do Not Disturb |
 
 Only one dropdown or menu is open at a time. A click outside, a click on
@@ -33,7 +33,9 @@ the bar, or Escape closes it.
 
 - Month grid, Monday first, ISO week numbers.
 - Previous, Today, next.
-- Local, Moscow and Shanghai times.
+- The times of the zones not in the bar: local, and the zones added in
+  the settings (Moscow and Shanghai by default), with their offset from
+  local time.
 - Click or drag over days: marks a range (display only). Cleared on
   reopen, on a click on a blank cell, or on a click on the single marked
   day.
@@ -126,6 +128,20 @@ Pages:
   presets, or a value set by hand in `config.json`); the suspend row
   shows its time after the lock. Lock before sleep. A warning shows when
   `qshell-idle.service` is not running.
+- **Clock**: Local, then the added zones in the order added, then "Add a
+  time zone". A round button picks the zone whose date and time the bar
+  shows (the system time does not change); the trash button removes a
+  zone (removing the bar zone puts Local back in the bar). A zone that is
+  not in the system's tzdata shows a yellow note and cannot go in the bar.
+  "Add a time zone" opens a dialog over the window: a search field (city,
+  country, zone name or `UTC+3`; Up and Down move the pick) over a list
+  of every tzdata city with its country and current offset. Click a city
+  and Add, double-click it, or press Enter (the pick, else the first
+  match). Cancel, Escape or a click outside closes it.
+- **Thresholds**: temperature red at; disk yellow and red at; battery
+  blink on white and on red at (on battery power). Presets, or a value set
+  by hand in `config.json`; a preset that would put the warning past the
+  critical value is disabled.
 
 ## Lock screen [`lock.qml`, `modules/LockView.qml`]
 

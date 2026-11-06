@@ -150,6 +150,16 @@ Singleton {
     // Minute presets for idle times; a hand-set value is shown too.
     readonly property var settingsLockPresets: [0, 5, 10, 15, 30, 60]
     readonly property var settingsSuspendPresets: [0, 20, 30, 40, 60, 120]
+    // The Add a time zone dialog over the settings window.
+    readonly property int settingsDialogWidth: 440
+    readonly property int settingsDialogHeight: 520
+    readonly property color settingsScrim: Qt.rgba(0, 0, 0, 0.45)
+    // Threshold presets (°C, %); a hand-set value is shown too.
+    readonly property var settingsTemperaturePresets: [70, 75, 80, 85, 90, 95]
+    readonly property var settingsDiskWarningPresets: [60, 70, 75, 80, 85]
+    readonly property var settingsDiskCriticalPresets: [85, 90, 95, 98]
+    readonly property var settingsBatteryWarningPresets: [15, 20, 25, 30, 40]
+    readonly property var settingsBatteryCriticalPresets: [5, 10, 15, 20]
 
     // Lock screen (lock.qml): blurred, dimmed wallpaper; a password field
     // with "*" per character, Caps Lock and layout at its right.

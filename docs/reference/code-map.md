@@ -35,10 +35,10 @@ imported as `import qs.services as Services`.
 |---|---|---|---|---|
 | `Audio` | PipeWire (native) | events | volume, mute, default sink (`pactl`), mic mute | `lib/audio.js` |
 | `Backlight` | sysfs | `udevadm monitor` events | set percent (`brightnessctl`) | — |
-| `Battery` | UPower (native) | events | full charge / restore limit (power helper) | `lib/battery.js` |
+| `Battery` | UPower (native); thresholds from `Config` | events | full charge / restore limit (power helper) | `lib/battery.js` |
 | `Bluetooth` | BlueZ (native `Quickshell.Bluetooth`) | events | power, scan, connect, pair | `lib/bluetooth.js` |
 | `Cpu` | `/proc/stat` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
-| `Disk` | `df` for `/` and `/home` | every 60 s | — | `lib/disk.js` |
+| `Disk` | `df` for `/` and `/home`; thresholds from `Config` | every 60 s | — | `lib/disk.js` |
 | `Media` | MPRIS (native) | events | — (picks the player to show) | — |
 | `Memory` | `/proc/meminfo` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
 | `Network` | `/proc/net/*`, `iw dev <if> link` | `ip monitor` events | — | `lib/net.js` |
@@ -54,8 +54,8 @@ imported as `import qs.services as Services`.
 | `Auth` (lock screen) | PAM (`PamContext`, service `login`) | on Enter | check the password | — |
 | `Faillock` (lock screen) | `/etc/security/faillock.conf`, `faillock --user` | at start, after a wrong password, each second during a lock-out | — | `lib/faillock.js` |
 | `CapsLock` (lock screen) | `/sys/class/leds/*::capslock/brightness` | every 200 ms | — | — |
-| `Temperature` | thermal zone `x86_pkg_temp`, found with `grep` at start | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
-| `Time` | `SystemClock` | every minute | — | `lib/tz.js` |
+| `Temperature` | thermal zone `x86_pkg_temp`, found with `grep` at start; threshold from `Config` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
+| `Time` | `SystemClock`; tzdata `zone.tab`, `iso3166.tab`; `date +%z` per zone; zones from `Config` | every minute (offsets of the added zones too); all offsets on `loadCatalogOffsets()` | — (bar zone and calendar zones) | `lib/tz.js` |
 | `Wallpaper` | `Theme.wallpaper`, `wallpaper.json` | on IPC | IPC `wallpaper` | `lib/wallpaper.js` |
 | `Wifi` | iwd over D-Bus (`busctl --json`) | only while the Wi-Fi page is open | power, scan, connect | `lib/iwd.js` |
 | `Xkb` | `/usr/share/X11/xkb/rules/evdev.xml` | once | — | `lib/xkb.js` |
@@ -76,7 +76,7 @@ imported as `import qs.services as Services`.
 | `PolkitDialog` | own layer | Polkit |
 | `Wallpaper` | background layer, overview backdrop | Wallpaper |
 | `LockView` | each screen of the lock screen (in `lock.qml`) | Auth, Faillock, CapsLock, Niri, Xkb, Wallpaper |
-| `SettingsWindow` (singleton) | own window; gear in `ControlCenter`, IPC `settings` | Config |
+| `SettingsWindow` (singleton) | own window; gear in `ControlCenter`, IPC `settings` | Config, Idle, Time |
 
 ## Components
 

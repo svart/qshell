@@ -31,4 +31,19 @@ TestCase {
         compare(Format.rate(56789000), "56.8 MB/s");
         compare(Format.rate(2.5e9), "2.5 GB/s");
     }
+
+    function test_thresholdOptions() {
+        compare(Format.thresholdOptions([70, 80, 90], 80, "%", 0, 100), [
+            { key: "70", label: "70 %", enabled: true },
+            { key: "80", label: "80 %", enabled: true },
+            { key: "90", label: "90 %", enabled: true }
+        ]);
+    }
+
+    function test_thresholdOptions_handValueAndBounds() {
+        const o = Format.thresholdOptions([70, 80, 90], 83, "°C", 75, 85);
+        compare(o.map(s => s.key), ["70", "80", "83", "90"], "a hand-set value shows in order");
+        compare(o.map(s => s.enabled), [false, true, true, false]);
+        compare(o[2].label, "83 °C");
+    }
 }

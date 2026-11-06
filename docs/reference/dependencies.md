@@ -41,6 +41,7 @@ matching value or control does not work.
 | `iw` | `iw` | `Services.Network` (SSID, signal) |
 | `ip` | `iproute2` | `Services.Network` (change events) |
 | `df` | `coreutils` | `Services.Disk` |
+| `date`, `sh` | `coreutils`, `bash` | `Services.Time` (zone offsets; reads `tzdata`'s `/usr/share/zoneinfo`) |
 | `grep` | `grep` | `Services.Temperature` (finds the zone at start) |
 | `busctl`, `udevadm`, `systemctl` | `systemd` | Wi-Fi (iwd D-Bus), backlight events, session actions |
 | `brightnessctl` | `brightnessctl` | `Services.Backlight` (set) |

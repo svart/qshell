@@ -4,6 +4,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 // Qualified: the module has its own PowerProfile type, which would hide
 // this directory's PowerProfile singleton.
 import Quickshell.Services.UPower as UP
@@ -12,11 +13,9 @@ import "../lib/battery.js" as BatteryLib
 Singleton {
     id: root
 
-    // Capacity at or below which the level is "warning" or "critical".
-    readonly property var states: ({
-            warning: 20,
-            critical: 10
-        })
+    // Capacity at or below which the level is "warning" or "critical"
+    // (settings window, Thresholds page).
+    readonly property var states: Config.values.thresholds.battery
 
     // The laptop battery itself: UPower's aggregate displayDevice reports
     // "Unknown" while TLP holds the battery at its charge limit (the battery

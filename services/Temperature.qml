@@ -6,6 +6,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 import "../lib/proc.js" as Proc
 import "../lib/graph.js" as Graph
 
@@ -14,7 +15,8 @@ Singleton {
 
     readonly property string zoneType: "x86_pkg_temp"
     readonly property string fallbackPath: "/sys/class/thermal/thermal_zone0/temp"
-    readonly property int criticalThreshold: 80
+    // Settings window, Thresholds page.
+    readonly property int criticalThreshold: Config.values.thresholds.temperature.critical
     // "" until the zone is found.
     property string zonePath: ""
     property int celsius: 0

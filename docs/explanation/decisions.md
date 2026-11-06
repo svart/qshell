@@ -82,9 +82,16 @@ qshell hides its tray icon while qshell's own Bluetooth controls are on.
 ## Time zones as fixed offsets
 
 QML's JavaScript engine has no `Intl`, and `toLocaleString` ignores
-`timeZone`. Moscow (+3) and Shanghai (+8) have no daylight saving time,
-so fixed offsets in `services/Time.qml` are exact. A zone with DST would
-need a different approach.
+`timeZone`. So the shell asks the system: the city list is tzdata's
+`zone.tab`, and each zone's current offset is `TZ=<zone> date +%z`.
+`services/Time.qml` reads the added zones' offsets every minute (one
+`sh` running a few `date`s, about 5 ms), so zones with daylight saving
+time work; a change shows within a minute. Within the minute a zone's
+time is local time plus a fixed offset (`lib/tz.js`).
+
+Changed 2026-11-06: first the zones were a fixed list of cities without
+DST; a list from the system needs no upkeep when tzdata changes and
+allows every zone.
 
 ## The power helper
 

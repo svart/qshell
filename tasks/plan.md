@@ -91,8 +91,9 @@ swaylock only as the fallback). Why:
 - `FloatingWindow` (a normal xdg window: focus, Escape, Alt-Tab), title
   "qshell settings", about 720 × 520, `Theme` panel colors. Created only
   while open (`LazyLoader`). A niri window rule makes it float.
-- Left: a list of pages. First page "Lock and idle"; later pages (Clock
-  time zones, System thresholds) come from Task 33.
+- Left: a list of pages: "Lock and idle", "Clock" (added zones with a
+  radio for the bar's zone and a delete button; "Add a time zone" opens a
+  search dialog over tzdata's cities), "Thresholds".
 - Rows: title, one-line description, control on the right (`Switch`,
   `Segmented` with minute presets Never/5/10/15/30/60). A value not in
   the presets (hand edit) shows as an extra segment.

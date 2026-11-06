@@ -4,16 +4,15 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 import "../lib/disk.js" as DiskLib
 
 Singleton {
     id: root
 
-    // waybar "states" from the disk config.
-    readonly property var states: ({
-            warning: 80,
-            critical: 90
-        })
+    // Percent used at or above which a mount is "warning" or "critical"
+    // (settings window, Thresholds page).
+    readonly property var states: Config.values.thresholds.disk
     // [{ mount, size, used, percent }] for / and /home.
     property var mounts: []
     readonly property var fullest: DiskLib.fullest(mounts)

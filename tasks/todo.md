@@ -14,12 +14,13 @@ it is done; the commit is the record.
 - [ ] Task 32: with an external monitor plugged in, notification popups,
   the OSD, the notification center and a polkit dialog appear on the
   screen with the focused window.
-
-## Settings, idle and lock (design: [plan.md](plan.md#now-settings-window-then-idle-and-lock))
-
-- [ ] **Task 37: More settings pages** (S each)
-  - Extra time zones (`services/Time.qml`; zones without DST only).
-  - Thresholds for temperature, disk and battery.
+- [ ] Task 37: in the settings window, Clock page: a click on a zone's
+  round button (or its name) moves that zone into the bar and Local into
+  the calendar; the trash button removes a zone (the bar zone: Local goes
+  back to the bar). "Add a time zone": the search field takes typing,
+  Up/Down move the pick, Enter, Add and a double-click add the city,
+  Escape and a click outside close only the dialog. Thresholds page: a
+  click on a preset changes the bar colors; disabled presets do not react.
 
 ## Small, no task needed
 

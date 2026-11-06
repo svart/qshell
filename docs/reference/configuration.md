@@ -14,7 +14,8 @@ in `lib/config.js`.
 - Hand edits apply at once. A file created by hand while the shell runs
   without one applies after a restart (the watch needs an existing file).
 - A value that fails its check is logged (`journalctl --user -u qshell`)
-  and replaced by its default. A file that is not a JSON object is
+  and replaced by its default. A warning threshold past its critical one
+  (disk, battery) puts both back to their defaults. A file that is not a JSON object is
   logged; the settings in use stay. Unknown keys stay in the file.
 - A `version` other than 1 is ignored as a whole.
 - `make run` uses `$XDG_RUNTIME_DIR/qshell-dev/config.json`, so the dev
@@ -126,8 +127,15 @@ wallpaper (default image, backdrop blur and dim), popup timeouts. Colors
 switch on `Appearance.dark`. See
 [How to change the look](../how-to/change-the-look.md).
 
-Fixed in code, not in `Theme.qml`: the extra time zones
-(`services/Time.qml`, `lib/tz.js`), the temperature threshold
-(`services/Temperature.qml`), the disk thresholds
-(`services/Disk.qml`), the battery thresholds (`services/Battery.qml`), the window-menu shortcut labels
-(`modules/WindowMenu.qml`).
+Fixed in code, not in `Theme.qml`: the window-menu shortcut labels
+(`modules/WindowMenu.qml`). The extra time zones and the thresholds are
+settings (`config.json`).
+
+## Time zone data
+
+`services/Time.qml` reads `/usr/share/zoneinfo/zone.tab` (cities) and
+`iso3166.tab` (country names) at start. A zone's current UTC offset is
+`TZ=<zone> date +%z`, run for the added zones at start, on a change and
+every minute, and for every zone when the Add dialog opens. A zone with
+no file under `/usr/share/zoneinfo` is logged (`time: no such zone`) and
+left out of the bar and the calendar.

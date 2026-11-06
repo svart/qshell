@@ -158,7 +158,7 @@ can run next to the installed one
 | Disk | `df` via `Process`, every 60 s | QML has no `statvfs` |
 | Network | route, signal, counters: `FileView` on `/proc/net/*`; SSID: `iw dev <if> link`; changes: `ip monitor route link` | `Quickshell.Networking` needs NetworkManager |
 | Wi-Fi control | iwd over D-Bus (`busctl --json`); iwgtk for networks that need a passphrase | same |
-| Clock and time zones | `SystemClock`; fixed UTC offsets (MSK +3, CST +8, no DST in either) | QML's JS engine has no `Intl` and ignores `timeZone` |
+| Clock and time zones | `SystemClock`; cities from tzdata's `zone.tab`; each added zone's offset from `date +%z` every minute | QML's JS engine has no `Intl` and ignores `timeZone` |
 | Light/dark "auto" | `gsettings monitor` | no native settings API |
 
 Reasons in prose: [explanation/decisions.md](explanation/decisions.md).
@@ -174,7 +174,7 @@ Reasons in prose: [explanation/decisions.md](explanation/decisions.md).
 | Tray order | may change when items re-register | Quickshell's watcher order |
 | Unknown keyboard layout | full layout name instead of a short code | no short name in the XKB registry |
 | OSD | only for key binds, not for changes from the control center or apps | the keys run their tools in niri |
-| Time zones | only zones without DST | fixed offsets |
+| Time zones | a DST change in an added zone shows within a minute | offsets are read once a minute |
 
 ## Code Style
 

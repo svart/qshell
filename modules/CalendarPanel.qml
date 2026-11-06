@@ -1,5 +1,6 @@
 // Calendar dropdown from the clock: month grid (Monday first, ISO weeks),
-// previous / Today / next, then local, Moscow and Shanghai times.
+// previous / Today / next, then the times of the zones not in the bar
+// (local and the zones shown on the settings window's Clock page).
 // Click or drag over days to mark a range for planning (cleared on reopen,
 // by a click on a blank cell, or a click on the single marked day).
 pragma ComponentBehavior: Bound
@@ -255,21 +256,16 @@ Dropdown {
         color: Theme.glassBorder
     }
 
-    // Local time and the other zones (fixed UTC offsets, see lib/tz.js).
+    // Every zone but the bar's; offsets relative to local time (fixed UTC
+    // offsets, see lib/tz.js).
     Repeater {
-        model: [
-            {
-                city: "Local",
-                offsetMinutes: -root.now.getTimezoneOffset(),
-                local: true
-            }
-        ].concat(Services.Time.zones)
+        model: Services.Time.clockZones.others
 
         RowLayout {
             id: zone
 
             required property var modelData
-            readonly property var info: Tz.relative(root.now, modelData.offsetMinutes, -root.now.getTimezoneOffset())
+            readonly property var info: Tz.relative(root.now, Tz.offsetOf(modelData, root.now), -root.now.getTimezoneOffset())
 
             Layout.preferredWidth: root.panelWidth - 2 * Theme.panelPadding
 

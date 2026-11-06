@@ -1,4 +1,5 @@
-// Date and time in the bar center. Click opens the calendar.
+// Date and time in the bar center, in the zone chosen in the settings
+// (Clock page; the city shows when it is not local). Click opens the calendar.
 import QtQuick
 import qs
 import qs.components
@@ -18,14 +19,21 @@ BarButton {
     }
 
     UiText {
-        text: Qt.formatDateTime(Services.Time.now, "ddd d MMM")
+        text: Qt.formatDateTime(Services.Time.barNow, "ddd d MMM")
         color: Theme.textSecondary
         font.weight: Font.Medium
     }
 
     UiText {
-        text: Qt.formatDateTime(Services.Time.now, "HH:mm")
+        text: Qt.formatDateTime(Services.Time.barNow, "HH:mm")
         font.weight: Font.DemiBold
         tabular: true
+    }
+
+    UiText {
+        visible: !Services.Time.barZone.local
+        text: Services.Time.barZone.city
+        color: Theme.textSecondary
+        font.weight: Font.Medium
     }
 }

@@ -14,6 +14,13 @@ TestCase {
         compare(r.values.idle.ac.lockMinutes, 10);
         compare(r.values.idle.ac.suspendMinutes, 0);
         compare(r.values.idle.lockBeforeSleep, true);
+        compare(r.values.clock.zones, ["Europe/Moscow", "Asia/Shanghai"]);
+        compare(r.values.clock.barZone, "local");
+        compare(r.values.thresholds.temperature.critical, 80);
+        compare(r.values.thresholds.disk.warning, 80);
+        compare(r.values.thresholds.disk.critical, 90);
+        compare(r.values.thresholds.battery.warning, 20);
+        compare(r.values.thresholds.battery.critical, 10);
     }
 
     function test_fileValuesWin() {
@@ -90,5 +97,79 @@ TestCase {
         const text = Config.serialize(raw);
         verify(text.endsWith("\n"));
         compare(Config.merge(Config.parse(text)).values.idle.battery.suspendMinutes, 60);
+    }
+
+    function test_clock() {
+        const r = Config.merge({ clock: { zones: ["Asia/Tokyo", "Etc/UTC"], barZone: "Asia/Tokyo" } });
+        compare(r.problems.length, 0);
+        compare(r.values.clock.zones, ["Asia/Tokyo", "Etc/UTC"]);
+        compare(r.values.clock.barZone, "Asia/Tokyo");
+        compare(Config.merge({ clock: { zones: [] } }).values.clock.zones, [], "no extra zones");
+        compare(Config.merge({ clock: { zones: ["America/Argentina/Buenos_Aires", "Etc/GMT+5", "America/Port-au-Prince"] } }).problems.length, 0, "deep, signed and dashed names");
+    }
+
+    function test_badClock_data() {
+        return [
+            { tag: "not a zone name", raw: { clock: { zones: ["Europe/Moscow", "moscow"] } }, key: "zones" },
+            { tag: "path", raw: { clock: { zones: ["../../etc/passwd"] } }, key: "zones" },
+            { tag: "absolute path", raw: { clock: { zones: ["/etc/localtime"] } }, key: "zones" },
+            { tag: "zone twice", raw: { clock: { zones: ["Europe/Moscow", "Europe/Moscow"] } }, key: "zones" },
+            { tag: "not a list", raw: { clock: { zones: "Europe/Moscow" } }, key: "zones" },
+            { tag: "unknown bar zone", raw: { clock: { barZone: "mars" } }, key: "barZone" }
+        ];
+    }
+
+    function test_badClock(data) {
+        const r = Config.merge(data.raw);
+        compare(r.values.clock[data.key], Config.merge({}).values.clock[data.key]);
+        compare(r.problems.length, 1);
+    }
+
+    function test_thresholds() {
+        const r = Config.merge({ thresholds: { temperature: { critical: 90 }, disk: { warning: 70, critical: 95 }, battery: { warning: 30, critical: 15 } } });
+        compare(r.problems.length, 0);
+        compare(r.values.thresholds.temperature.critical, 90);
+        compare(r.values.thresholds.disk.warning, 70);
+        compare(r.values.thresholds.disk.critical, 95);
+        compare(r.values.thresholds.battery.warning, 30);
+        compare(r.values.thresholds.battery.critical, 15);
+    }
+
+    function test_badThreshold_data() {
+        return [
+            { tag: "percent 0", raw: { thresholds: { disk: { warning: 0 } } } },
+            { tag: "percent over 100", raw: { thresholds: { disk: { warning: 101 } } } },
+            { tag: "temperature too low", raw: { thresholds: { temperature: { critical: 20 } } } },
+            { tag: "fraction", raw: { thresholds: { battery: { critical: 9.5 } } } }
+        ];
+    }
+
+    function test_badThreshold(data) {
+        const r = Config.merge(data.raw);
+        compare(JSON.stringify(r.values.thresholds), JSON.stringify(Config.merge({}).values.thresholds));
+        compare(r.problems.length, 1);
+    }
+
+    // Disk warning must be below critical; battery critical below warning.
+    function test_brokenOrderGetsDefaults_data() {
+        return [
+            { tag: "disk equal", raw: { thresholds: { disk: { warning: 90, critical: 90 } } }, section: "disk" },
+            { tag: "disk swapped", raw: { thresholds: { disk: { warning: 95 } } }, section: "disk" },
+            { tag: "battery swapped", raw: { thresholds: { battery: { critical: 30 } } }, section: "battery" }
+        ];
+    }
+
+    function test_brokenOrderGetsDefaults(data) {
+        const r = Config.merge(data.raw);
+        const defaults = Config.merge({}).values.thresholds[data.section];
+        compare(r.values.thresholds[data.section].warning, defaults.warning);
+        compare(r.values.thresholds[data.section].critical, defaults.critical);
+        compare(r.problems.length, 1);
+    }
+
+    function test_defaultsAreNotShared() {
+        const a = Config.merge({ thresholds: { disk: { warning: 95 } } });
+        compare(Config.merge({}).values.thresholds.disk.warning, 80, "fixing one merge leaves the defaults alone");
+        verify(a.values.thresholds.disk !== Config.merge({}).values.thresholds.disk);
     }
 }

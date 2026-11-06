@@ -13,25 +13,61 @@ import qs
 import qs.components
 import qs.services as Services
 import "../lib/config.js" as ConfigLib
+import "../lib/format.js" as Format
 import "../lib/idle.js" as Idle
+import "../lib/tz.js" as Tz
 
 Singleton {
     id: root
 
     property bool open: false
+    // The Add a time zone dialog is open; the zone picked in it.
+    property bool adding: false
+    property string pick: ""
     property string page: "idle"
     readonly property var pages: [
         {
             key: "idle",
             icon: "lock",
             label: "Lock and idle"
+        },
+        {
+            key: "clock",
+            icon: "clock",
+            label: "Clock"
+        },
+        {
+            key: "thresholds",
+            icon: "alert-triangle",
+            label: "Thresholds"
         }
     ]
+
+    // The bar shows this zone ("local" or an added zone). Only the bar's
+    // display changes, not the system time.
+    function setBarZone(id) {
+        Config.set("clock.barZone", id);
+    }
+
+    function addZone(id) {
+        Config.set("clock.zones", Tz.addZone(Config.values.clock.zones, id));
+        adding = false;
+    }
+
+    // A removed bar zone leaves the bar too, so adding it again later does
+    // not move it back there.
+    function removeZone(id) {
+        Config.set("clock.zones", Tz.removeZone(Config.values.clock.zones, id));
+        if (Config.values.clock.barZone === id)
+            Config.set("clock.barZone", "local");
+    }
 
     // The idle unit may have stopped since the last look.
     onOpenChanged: {
         if (open && Features.idle)
             Services.Idle.checkService();
+        if (!open)
+            adding = false;
     }
 
     IpcHandler {
@@ -165,6 +201,161 @@ Singleton {
         onSelected: k => Config.set(key, parseInt(k))
     }
 
+    // A threshold for one config key: presets and the value in use; values
+    // that would break the warning/critical order are disabled.
+    component ThresholdRow: ChoiceRow {
+        id: thresholdRow
+
+        property string key: ""
+        property var presets: []
+        property string unit: "%"
+        property int min: 0
+        property int max: 1000
+        readonly property int value: ConfigLib.get(Config.values, key)
+
+        options: Format.thresholdOptions(presets, value, unit, min, max)
+        current: String(value)
+        onSelected: k => Config.set(key, parseInt(k))
+    }
+
+    // A round button, filled with the accent when checked.
+    component Radio: Rectangle {
+        id: radio
+
+        property bool checked: false
+
+        implicitWidth: 20
+        implicitHeight: 20
+        radius: 10
+        color: "transparent"
+        border.width: 2
+        border.color: checked ? Theme.accent : Theme.textSecondary
+
+        Rectangle {
+            visible: radio.checked
+            anchors.centerIn: parent
+            width: 10
+            height: 10
+            radius: 5
+            color: Theme.accent
+        }
+    }
+
+    // A small round button with an icon.
+    component IconButton: MouseArea {
+        id: iconButton
+
+        property string icon: ""
+
+        implicitWidth: 32
+        implicitHeight: 32
+        hoverEnabled: true
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 16
+            color: iconButton.pressed ? Theme.pressed : iconButton.containsMouse ? Theme.hover : "transparent"
+        }
+
+        Icon {
+            anchors.centerIn: parent
+            name: iconButton.icon
+            size: 16
+            color: Theme.textSecondary
+        }
+    }
+
+    // A text button for the dialog; `primary` is filled with the accent.
+    component DialogButton: MouseArea {
+        id: dialogButton
+
+        property string label: ""
+        property bool primary: false
+        property bool usable: true
+
+        implicitWidth: Math.max(84, buttonLabel.implicitWidth + 28)
+        implicitHeight: 34
+        enabled: usable
+        hoverEnabled: true
+        opacity: usable ? 1 : 0.45
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 10
+            color: dialogButton.primary ? Theme.accent : dialogButton.pressed ? Theme.pressed : dialogButton.containsMouse ? Theme.hover : Theme.tile
+        }
+
+        UiText {
+            id: buttonLabel
+            anchors.centerIn: parent
+            text: dialogButton.label
+            font.pixelSize: Theme.panelSmallSize + 1
+            font.weight: Font.DemiBold
+            color: dialogButton.primary ? Theme.accentText : Theme.text
+        }
+    }
+
+    // One zone: the radio puts its time in the bar (a click on the name
+    // works too); the delete button (not for local time) removes it.
+    component ZoneRow: RowLayout {
+        id: zoneRow
+
+        // Tz.localZone() or one of Services.Time.addedZones.
+        property var zone: ({})
+        readonly property bool local: zone.local === true
+        readonly property bool known: local || zone.offsetMinutes !== undefined
+        readonly property bool missing: Services.Time.missing.indexOf(zone.id) >= 0
+        readonly property date now: Services.Time.now
+        readonly property int offset: known ? Tz.offsetOf(zone, now) : 0
+        readonly property string relative: Tz.relative(now, offset, -now.getTimezoneOffset()).offset
+        readonly property string fromLocal: relative === "same time" ? "same time as local" : relative + " from local"
+        readonly property string detail: local ? "System time zone, " + Tz.utcLabel(offset) + " now" : missing ? "Not in the system's time zone database (" + zone.id + ")" : !known ? zone.country : (zone.country !== "" ? zone.country + ", " : "") + Tz.utcLabel(offset) + ", " + fromLocal
+
+        Layout.fillWidth: true
+        spacing: 16
+
+        MouseArea {
+            Layout.fillWidth: true
+            implicitHeight: zoneText.implicitHeight
+            enabled: zoneRow.known
+            onClicked: root.setBarZone(zoneRow.zone.id)
+
+            RowLayout {
+                anchors.fill: parent
+                spacing: 14
+
+                Radio {
+                    checked: Services.Time.barZone.id === zoneRow.zone.id
+                    opacity: zoneRow.known ? 1 : 0.4
+                }
+
+                ColumnLayout {
+                    id: zoneText
+
+                    Layout.fillWidth: true
+                    spacing: 2
+
+                    UiText {
+                        Layout.fillWidth: true
+                        text: zoneRow.zone.city
+                        font.pixelSize: Theme.panelTextSize
+                    }
+
+                    Note {
+                        text: zoneRow.detail
+                        color: zoneRow.missing ? Theme.warning : Theme.textSecondary
+                    }
+                }
+            }
+        }
+
+        IconButton {
+            visible: !zoneRow.local
+            icon: "trash"
+            onClicked: root.removeZone(zoneRow.zone.id)
+        }
+    }
+
     // Lock, screen off and suspend for "battery" or "ac".
     component PowerGroup: Group {
         id: powerGroup
@@ -247,7 +438,12 @@ Singleton {
 
             Shortcut {
                 sequence: "Escape"
-                onActivated: root.open = false
+                onActivated: {
+                    if (root.adding)
+                        root.adding = false;
+                    else
+                        root.open = false;
+                }
             }
 
             RowLayout {
@@ -281,61 +477,412 @@ Singleton {
 
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    readonly property string page: root.page
+
                     contentHeight: pageColumn.implicitHeight + 2 * Theme.settingsPadding
                     boundsBehavior: Flickable.StopAtBounds
                     clip: true
+                    onPageChanged: contentY = 0
 
-                    // ---- Lock and idle ----
+                    // Every page; a layout skips the hidden ones.
                     ColumnLayout {
                         id: pageColumn
 
-                        visible: root.page === "idle"
                         x: Theme.settingsPadding
                         y: Theme.settingsPadding
                         width: pageArea.width - 2 * Theme.settingsPadding
-                        spacing: 8
 
-                        PageTitle {
-                            text: "Lock and idle"
+                        // ---- Lock and idle ----
+                        ColumnLayout {
+                            visible: root.page === "idle"
+                            Layout.fillWidth: true
+                            spacing: 8
+
+                            PageTitle {
+                                text: "Lock and idle"
+                            }
+
+                            Note {
+                                text: "Times count from the last key press or pointer move. swayidle (qshell-idle.service) runs them, also while the shell is down."
+                            }
+
+                            Note {
+                                readonly property string unitState: Features.idle ? Services.Idle.serviceState : "active"
+
+                                visible: unitState !== "" && unitState !== "active" && unitState !== "activating"
+                                color: Theme.warning
+                                text: unitState === "not-installed" ? "qshell-idle.service is not installed, so these times do nothing. Run make install in the qshell repo." : "qshell-idle.service is " + unitState + ", so these times do nothing. See journalctl --user -u qshell-idle."
+                            }
+
+                            SectionTitle {
+                                text: "ON BATTERY"
+                            }
+
+                            PowerGroup {
+                                source: "battery"
+                            }
+
+                            SectionTitle {
+                                text: "ON AC"
+                            }
+
+                            PowerGroup {
+                                source: "ac"
+                            }
+
+                            SectionTitle {
+                                text: "SLEEP"
+                            }
+
+                            Group {
+                                SwitchRow {
+                                    key: "idle.lockBeforeSleep"
+                                    title: "Lock before sleep"
+                                    description: "Closing the lid, the Sleep button and idle suspend lock the screen first."
+                                }
+                            }
+                        }
+
+                        // ---- Clock ----
+                        ColumnLayout {
+                            visible: root.page === "clock"
+                            Layout.fillWidth: true
+                            spacing: 8
+
+                            PageTitle {
+                                text: "Clock"
+                            }
+
+                            Note {
+                                text: "The round button picks the zone whose date and time the bar shows; the calendar lists the others. It changes only what the bar shows, not the system time. Zones and their offsets, daylight saving time included, come from the system's time zone database."
+                            }
+
+                            SectionTitle {
+                                text: "ZONES"
+                            }
+
+                            Group {
+                                ZoneRow {
+                                    zone: Tz.localZone()
+                                }
+
+                                Repeater {
+                                    model: Services.Time.addedZones
+
+                                    ZoneRow {
+                                        required property var modelData
+
+                                        zone: modelData
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: addRow
+
+                                    Layout.fillWidth: true
+                                    implicitHeight: 32
+                                    hoverEnabled: true
+                                    onClicked: root.adding = true
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        spacing: 14
+
+                                        Icon {
+                                            name: "plus"
+                                            size: 20
+                                            color: Theme.accent
+                                        }
+
+                                        UiText {
+                                            Layout.fillWidth: true
+                                            text: "Add a time zone"
+                                            color: Theme.accent
+                                            font.pixelSize: Theme.panelTextSize
+                                            font.weight: addRow.containsMouse ? Font.DemiBold : Font.Medium
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // ---- Thresholds ----
+                        ColumnLayout {
+                            visible: root.page === "thresholds"
+                            Layout.fillWidth: true
+                            spacing: 8
+
+                            PageTitle {
+                                text: "Thresholds"
+                            }
+
+                            Note {
+                                text: "Where the bar and the status button change color. A choice that would put the warning past the critical value is not offered."
+                            }
+
+                            SectionTitle {
+                                text: "TEMPERATURE"
+                            }
+
+                            Group {
+                                ThresholdRow {
+                                    key: "thresholds.temperature.critical"
+                                    presets: Theme.settingsTemperaturePresets
+                                    unit: "°C"
+                                    title: "Red at or above"
+                                    description: "CPU package temperature in the bar and the system panel."
+                                }
+                            }
+
+                            SectionTitle {
+                                text: "DISK"
+                            }
+
+                            Group {
+                                ThresholdRow {
+                                    key: "thresholds.disk.warning"
+                                    presets: Theme.settingsDiskWarningPresets
+                                    max: Config.values.thresholds.disk.critical - 1
+                                    title: "Yellow at or above"
+                                    description: "Use of the fuller of / and /home in the bar; each disk in the system panel."
+                                }
+
+                                ThresholdRow {
+                                    key: "thresholds.disk.critical"
+                                    presets: Theme.settingsDiskCriticalPresets
+                                    min: Config.values.thresholds.disk.warning + 1
+                                    title: "Red at or above"
+                                }
+                            }
+
+                            SectionTitle {
+                                text: "BATTERY"
+                            }
+
+                            Group {
+                                ThresholdRow {
+                                    key: "thresholds.battery.warning"
+                                    presets: Theme.settingsBatteryWarningPresets
+                                    min: Config.values.thresholds.battery.critical + 1
+                                    title: "Blink on white at or below"
+                                    description: "The battery in the status button, only on battery power."
+                                }
+
+                                ThresholdRow {
+                                    key: "thresholds.battery.critical"
+                                    presets: Theme.settingsBatteryCriticalPresets
+                                    max: Config.values.thresholds.battery.warning - 1
+                                    title: "Blink on red at or below"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---- Add a time zone: a modal over the window ----
+            Rectangle {
+                id: dialog
+
+                readonly property var results: Tz.search(search.text, Services.Time.catalog, Services.Time.catalogOffsets, Config.values.clock.zones)
+
+                // Up and Down in the search field move the pick.
+                function movePick(step) {
+                    const ids = results.map(z => z.id);
+                    const i = Math.max(-1, Math.min(ids.length - 1, ids.indexOf(root.pick) + step));
+                    if (i < 0)
+                        return;
+                    root.pick = ids[i];
+                    list.positionViewAtIndex(i, ListView.Contain);
+                }
+
+                // Enter: the picked zone, or the first match.
+                function addPicked() {
+                    const id = root.pick !== "" ? root.pick : results.length > 0 ? results[0].id : "";
+                    if (id !== "")
+                        root.addZone(id);
+                }
+
+                anchors.fill: parent
+                visible: root.adding
+                color: Theme.settingsScrim
+                onVisibleChanged: {
+                    if (!visible)
+                        return;
+                    search.text = "";
+                    root.pick = "";
+                    list.positionViewAtBeginning();
+                    Services.Time.loadCatalogOffsets();
+                    search.forceActiveFocus();
+                }
+
+                // A click outside the card closes the dialog; the page below
+                // does not scroll.
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.adding = false
+                    onWheel: wheel => wheel.accepted = true
+                }
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: Math.min(parent.width - 48, Theme.settingsDialogWidth)
+                    height: Math.min(parent.height - 48, Theme.settingsDialogHeight)
+                    radius: 14
+                    color: Theme.settingsBackground
+                    border.width: 1
+                    border.color: Theme.glassBorder
+
+                    // Clicks on the card stay on it.
+                    MouseArea {
+                        anchors.fill: parent
+                    }
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 18
+                        spacing: 12
+
+                        UiText {
+                            text: "Add a time zone"
+                            font.pixelSize: Theme.panelTitleSize
+                            font.weight: Font.DemiBold
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 38
+                            radius: 10
+                            color: Theme.tile
+                            border.width: 1
+                            border.color: search.activeFocus ? Theme.accentOutline : Theme.glassBorder
+
+                            Icon {
+                                id: searchIcon
+                                anchors.left: parent.left
+                                anchors.leftMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "search"
+                                size: 16
+                                color: Theme.textSecondary
+                            }
+
+                            TextInput {
+                                id: search
+
+                                anchors.left: searchIcon.right
+                                anchors.right: parent.right
+                                anchors.leftMargin: 8
+                                anchors.rightMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: Theme.text
+                                selectionColor: Theme.accent
+                                selectedTextColor: Theme.accentText
+                                font.family: Theme.uiFontFamily
+                                font.pixelSize: Theme.panelTextSize
+                                clip: true
+                                selectByMouse: true
+                                onTextChanged: root.pick = ""
+                                onAccepted: dialog.addPicked()
+                                Keys.onDownPressed: dialog.movePick(1)
+                                Keys.onUpPressed: dialog.movePick(-1)
+                            }
+
+                            UiText {
+                                anchors.left: search.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: search.text === ""
+                                text: "City, country or UTC+3"
+                                color: Theme.textFaint
+                                font.pixelSize: Theme.panelTextSize
+                            }
+                        }
+
+                        ListView {
+                            id: list
+
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            clip: true
+                            boundsBehavior: Flickable.StopAtBounds
+                            model: dialog.results
+
+                            delegate: MouseArea {
+                                id: result
+
+                                required property var modelData
+                                readonly property var offset: Services.Time.catalogOffsets[modelData.id]
+
+                                width: list.width
+                                implicitHeight: 46
+                                hoverEnabled: true
+                                onClicked: root.pick = modelData.id
+                                onDoubleClicked: root.addZone(modelData.id)
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: 8
+                                    color: result.modelData.id === root.pick ? Theme.accentSoft : result.containsMouse ? Theme.hover : "transparent"
+                                }
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 10
+                                    anchors.rightMargin: 10
+                                    spacing: 12
+
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 0
+
+                                        UiText {
+                                            Layout.fillWidth: true
+                                            text: result.modelData.city
+                                            font.pixelSize: Theme.panelTextSize
+                                            elide: Text.ElideRight
+                                        }
+
+                                        Note {
+                                            visible: result.modelData.country !== ""
+                                            text: result.modelData.country
+                                            elide: Text.ElideRight
+                                            wrapMode: Text.NoWrap
+                                        }
+                                    }
+
+                                    UiText {
+                                        text: result.offset === undefined ? "" : Tz.utcLabel(result.offset)
+                                        color: Theme.textSecondary
+                                        font.pixelSize: Theme.panelSmallSize
+                                        tabular: true
+                                    }
+                                }
+                            }
                         }
 
                         Note {
-                            text: "Times count from the last key press or pointer move. swayidle (qshell-idle.service) runs them, also while the shell is down."
+                            visible: dialog.results.length === 0
+                            text: "No city matches."
                         }
 
-                        Note {
-                            readonly property string unitState: Features.idle ? Services.Idle.serviceState : "active"
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
 
-                            visible: unitState !== "" && unitState !== "active" && unitState !== "activating"
-                            color: Theme.warning
-                            text: unitState === "not-installed" ? "qshell-idle.service is not installed, so these times do nothing. Run make install in the qshell repo." : "qshell-idle.service is " + unitState + ", so these times do nothing. See journalctl --user -u qshell-idle."
-                        }
+                            Item {
+                                Layout.fillWidth: true
+                            }
 
-                        SectionTitle {
-                            text: "ON BATTERY"
-                        }
+                            DialogButton {
+                                label: "Cancel"
+                                onClicked: root.adding = false
+                            }
 
-                        PowerGroup {
-                            source: "battery"
-                        }
-
-                        SectionTitle {
-                            text: "ON AC"
-                        }
-
-                        PowerGroup {
-                            source: "ac"
-                        }
-
-                        SectionTitle {
-                            text: "SLEEP"
-                        }
-
-                        Group {
-                            SwitchRow {
-                                key: "idle.lockBeforeSleep"
-                                title: "Lock before sleep"
-                                description: "Closing the lid, the Sleep button and idle suspend lock the screen first."
+                            DialogButton {
+                                label: "Add"
+                                primary: true
+                                usable: root.pick !== ""
+                                onClicked: root.addZone(root.pick)
                             }
                         }
                     }
