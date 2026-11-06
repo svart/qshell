@@ -11,7 +11,7 @@ this page helps you find the file. Layer rules:
 | `shell.qml` | entry point: one `Bar` per screen, optional surfaces behind `Features` | modules |
 | `Bar.qml` | the bar on one screen; places the modules | modules, components |
 | `Theme.qml` | every color, font, size, duration | `Appearance` |
-| `Appearance.qml` | light/dark mode, saved in the state folder; IPC `appearance` | `lib/` |
+| `Appearance.qml` | light/dark: mirrors and writes the system `color-scheme`; IPC `appearance` | `lib/` |
 | `Features.qml` | on/off switches from `QSHELL_*` variables | — |
 | `Config.qml` | user settings from `config.json`: merged values, `set()` | `lib/` |
 | `lock.qml` | second entry point: the lock screen (`qshell-lock.service`) | modules, services |

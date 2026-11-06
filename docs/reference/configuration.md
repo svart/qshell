@@ -78,11 +78,20 @@ In `$XDG_STATE_HOME/qshell/`, folder mode 700. Outside the repo.
 |---|---|---|
 | `notifications.json` | the newest 200 notifications, unread flags, Do Not Disturb | `services/Notifications.qml`, 500 ms after a change, atomic |
 | `wallpaper.json` | the path set over IPC | `services/Wallpaper.qml`, atomic |
-| `appearance.json` | dark, light or auto, set from the tile or IPC | `Appearance.qml`, atomic |
 
-Delete `wallpaper.json` to go back to `Theme.wallpaper`, and
-`appearance.json` to go back to dark. `make run` uses the same folder, so
-a mode set in the dev instance is saved too.
+Delete `wallpaper.json` to go back to `Theme.wallpaper`. `appearance.json`
+from older versions is no longer read and can be deleted: light/dark is
+the system setting below.
+
+## Light and dark
+
+The mode is `org.gnome.desktop.interface color-scheme`: `prefer-dark` is
+dark, anything else light. The tile and `appearance` IPC write
+`prefer-dark` or `default` (as GNOME's Appearance panel does), and the
+shell follows changes from elsewhere. xdg-desktop-portal passes it on as
+`org.freedesktop.appearance color-scheme` for Firefox, GTK4/libadwaita
+apps and Qt apps with `QT_QPA_PLATFORMTHEME=xdgdesktopportal`. GTK3 apps
+need a dark `gtk-theme`, which qshell does not change.
 
 ## Installed files
 

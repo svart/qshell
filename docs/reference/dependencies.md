@@ -46,7 +46,7 @@ matching value or control does not work.
 | `busctl`, `udevadm`, `systemctl` | `systemd` | Wi-Fi (iwd D-Bus), backlight events, session actions |
 | `brightnessctl` | `brightnessctl` | `Services.Backlight` (set) |
 | `pactl` | `libpulse` | default output device |
-| `gsettings` | `glib2` | light/dark "auto" |
+| `gsettings` | `glib2` | light/dark (reads, watches and writes `color-scheme`) |
 | `pkexec` | `polkit` | power helper |
 | `tlp` | `tlp` | power helper (`fullcharge`, `setcharge`) |
 | `swaylock` | `swaylock` | fallback when the qshell lock screen cannot start or dies |

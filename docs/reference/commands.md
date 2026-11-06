@@ -32,8 +32,8 @@ For a `make run` instance use `qs -p <repo> ipc …`.
 | | `clear` | dismiss every notification | |
 | | `toggleDnd` | Do Not Disturb on/off | |
 | `osd` | `volume`, `brightness`, `mic` | show the OSD for that value | `services/Osd.qml` |
-| `appearance` | `setMode <dark\|light\|auto>` | set and save the mode; other values are ignored | `Appearance.qml` |
-| | `toggle` | switch between dark and light, and save | |
+| `appearance` | `setMode <dark\|light>` | set the system color scheme (`prefer-dark` / `default`); other values are ignored | `Appearance.qml` |
+| | `toggle` | switch between dark and light | |
 | `wallpaper` | `set <path>` | check, apply and save an absolute or `~/` path; returns a status line | `services/Wallpaper.qml` |
 | | `get` | return the current path | |
 | `keepawake` | `toggle`, `get` | Keep Awake on/off (returns the new state) | `services/KeepAwake.qml` |

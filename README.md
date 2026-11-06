@@ -107,7 +107,7 @@ running shell. To remove: `systemctl --user disable --now qshell`, then
 
   ```sh
   qs -c qshell ipc show                                   # what is available
-  qs -c qshell ipc call appearance setMode light          # dark, light, auto, or toggle
+  qs -c qshell ipc call appearance setMode light          # dark or light; or toggle
   qs -c qshell ipc call notifications toggle
   ```
 

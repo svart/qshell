@@ -21,7 +21,8 @@ Run `make run` and save: the dev bar reloads at once.
 The palette block in `Theme.qml` defines `accent`, `accentSoft`,
 `accentOutline`, the glass fills (`glassBar`, `glassPanel`) and text
 levels. The whole shell uses these, so one change restyles the bar,
-dropdowns, notifications, OSD and dialogs together. Check both modes:
+dropdowns, notifications, OSD and dialogs together. Check both modes
+(this sets the system color scheme, so apps switch too):
 
 ```sh
 qs -c qshell ipc call appearance setMode light

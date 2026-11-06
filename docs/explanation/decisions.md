@@ -93,6 +93,19 @@ Changed 2026-11-06: first the zones were a fixed list of cities without
 DST; a list from the system needs no upkeep when tzdata changes and
 allows every zone.
 
+## Light and dark is the system setting
+
+Apps that follow the system (Firefox, GTK4/libadwaita, Qt through the
+portal) read `org.gnome.desktop.interface color-scheme`, which
+xdg-desktop-portal passes on as `org.freedesktop.appearance
+color-scheme`. So the shell keeps no mode of its own: the Theme tile
+writes that setting, and the shell follows it like any other app. One
+switch changes everything, and a change from a script or a scheduler
+shows in the shell. Light is written as `default`, as GNOME does.
+
+Changed 2026-11-06: before, the mode (dark, light, or "auto" following
+the setting) was in `appearance.json` and other apps did not follow it.
+
 ## The power helper
 
 Writing the ACPI platform profile and TLP's charge thresholds needs root.

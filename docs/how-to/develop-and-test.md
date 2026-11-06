@@ -34,10 +34,14 @@ What each variable keeps away from the daily shell:
 
 | Variable | Keeps safe |
 |---|---|
-| `XDG_STATE_HOME` | `appearance.json`, `wallpaper.json`, `notifications.json` |
+| `XDG_STATE_HOME` | `wallpaper.json`, `notifications.json` |
 | `QSHELL_CONFIG` | `~/.config/qshell/config.json` |
 | `QSHELL_IDLE=0` | `swayidle.conf` and the real `qshell-idle.service`: with it on, the copy restarts that unit after each write |
 | `XDG_CONFIG_HOME` | `swayidle.conf` only (the copy still restarts the real unit) |
+
+Nothing keeps the light/dark mode apart: it is the system color scheme,
+so the theme tile or `appearance` IPC in a copy changes it for the
+daily shell and every app.
 | `QSHELL_NOTIFICATIONS=0` | `org.freedesktop.Notifications`: only one process can own it; to test the daemon, stop the service first (`systemctl --user stop qshell`) and start it again after |
 
 Stop background processes by their PID. Do not use `pkill -f <path>`:

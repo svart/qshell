@@ -113,10 +113,11 @@ with no password for local `wheel` users.
   bind calls it over IPC; notification popups move down while it shows.
 - **Wallpaper:** on every screen, cropped to fill; set and saved over IPC;
   a blurred, dimmed copy in niri's overview backdrop.
-- **Light and dark:** dark by default; "auto" follows
-  `org.gnome.desktop.interface color-scheme`; the control center tile and
-  IPC switch it; the mode survives restart
-  (`$XDG_STATE_HOME/qshell/appearance.json`).
+- **Light and dark:** the system color scheme
+  (`org.gnome.desktop.interface color-scheme`) is the mode: the control
+  center tile and IPC write it, so apps that follow the system (Firefox,
+  GTK4/libadwaita, Qt through the portal) switch with the shell, and a
+  change from elsewhere shows in the shell.
 - **Settings window:** a normal window, opened from the control center or
   IPC; every change is saved at once to
   `$XDG_CONFIG_HOME/qshell/config.json`, which can also be edited by hand.
@@ -159,7 +160,7 @@ can run next to the installed one
 | Network | route, signal, counters: `FileView` on `/proc/net/*`; SSID: `iw dev <if> link`; changes: `ip monitor route link` | `Quickshell.Networking` needs NetworkManager |
 | Wi-Fi control | iwd over D-Bus (`busctl --json`); iwgtk for networks that need a passphrase | same |
 | Clock and time zones | `SystemClock`; cities from tzdata's `zone.tab`; each added zone's offset from `date +%z` every minute | QML's JS engine has no `Intl` and ignores `timeZone` |
-| Light/dark "auto" | `gsettings monitor` | no native settings API |
+| Light/dark | `gsettings get/monitor/set` on `color-scheme` | no native settings API |
 
 Reasons in prose: [explanation/decisions.md](explanation/decisions.md).
 

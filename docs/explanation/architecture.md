@@ -131,11 +131,10 @@ state with the running bar. Why apart:
 
 ## Light and dark
 
-`Appearance.qml` holds the mode (dark, light, auto) and, for auto, follows
-the GNOME `color-scheme` setting through `gsettings monitor`. The mode
-is saved in the state folder, like the wallpaper path. `Theme.qml`
-picks every color with `dark ? … : …`. Modules never check the mode
-themselves.
+`Appearance.qml` mirrors the system `color-scheme` setting
+(`gsettings monitor`) and writes it from the tile and IPC; it keeps no
+state of its own. `Theme.qml` picks every color with `dark ? … : …`.
+Modules never check the mode themselves.
 
 ## Where to go next
 

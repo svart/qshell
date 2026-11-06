@@ -65,7 +65,7 @@ or click, to the right, or to the left when there is no room.
 
 | Section | Content | Notes |
 |---|---|---|
-| Tiles | Wi-Fi and Bluetooth; under them, three narrower ones of the same height: DND (Do Not Disturb), Awake (keep awake: no idle lock, screen off or suspend; off after restart), Theme (dark/light) | click the round icon to toggle; click the rest to open the page (Wi-Fi, Bluetooth) |
+| Tiles | Wi-Fi and Bluetooth; under them, three narrower ones of the same height: DND (Do Not Disturb), Awake (keep awake: no idle lock, screen off or suspend; off after restart), Theme (dark/light; sets the system color scheme) | click the round icon to toggle; click the rest to open the page (Wi-Fi, Bluetooth) |
 | Power mode | Saver, Balanced, Performance | needs the power helper; Performance only on AC |
 | Display | brightness slider | — |
 | Sound | volume slider, output device page, microphone switch | sliders: 2 % per wheel step |
@@ -159,6 +159,7 @@ A correct password unlocks and ends the lock process.
 
 ## Light and dark
 
-Dark by default. "auto" follows `org.gnome.desktop.interface
-color-scheme`. The light/dark tile and IPC change it; the choice
-survives restart.
+The system color scheme (`org.gnome.desktop.interface color-scheme`):
+the Theme tile and IPC switch it between dark and light, and apps that
+follow the system switch with the shell. A change made elsewhere shows in
+the shell too.
