@@ -6,13 +6,12 @@ pragma ComponentBehavior: Bound
 // Fixed scale (minValue..maxValue): optional thin solid `guides`.
 //
 // `autoScale`: the top follows the history, at least `floor`, and a dashed
-// line marks the highest value with `peakText`. Which lines show
-// (GraphLib.markLines): none on a flat graph, and of `thresholds` only the
-// highest one reached. The part of the graph above a threshold is drawn in
-// its color. The line sits at Theme.graphPeak of the height and its text
-// below it, in the first clear spot from the left (GraphLib.labelSpot);
-// with no clear spot the scale drops to leave room for the text above. A
-// threshold line through the text has a gap there.
+// line marks the highest value with `peakText`; none on a flat graph
+// (GraphLib.peakLine). The part of the graph above one of `thresholds` is
+// drawn in its color, and so is the line once the peak reached it. The
+// line sits at Theme.graphPeak of the height and its text below it, in the
+// first clear spot from the left (GraphLib.labelSpot); with no clear spot
+// the scale drops to leave room for the text above.
 import QtQuick
 import QtQuick.Shapes
 import qs
@@ -49,18 +48,18 @@ Item {
     // when that fails, a lower one with room above. Decided on the highest
     // scale alone, so the choice cannot flip back and forth.
     readonly property real highTop: GraphLib.scaleMax(allValues, minValue, floor, Theme.graphPeak)
-    readonly property var highLines: autoScale ? GraphLib.markLines(allValues, minValue, highTop, height, thresholds, Theme.graphLineGap) : []
-    readonly property var highPeakLine: highLines.find(l => l.peak) || null
+    readonly property var highLine: autoScale ? GraphLib.peakLine(allValues, minValue, highTop, height, thresholds, Theme.graphLineGap) : null
     readonly property real labelX: {
-        if (!highPeakLine || peakText === "")
+        if (!highLine || peakText === "")
             return -1;
         const curves = allValues.map(v => GraphLib.points(v, minValue, highTop, width, height, capacity));
-        return GraphLib.labelSpot(curves, lineY(highPeakLine.value, highTop), labelWidth, Theme.graphLabelRoom, width, height, 4);
+        return GraphLib.labelSpot(curves, lineY(highLine.value, highTop), labelWidth, Theme.graphLabelRoom, width, height, 4);
     }
-    readonly property bool labelAbove: highPeakLine !== null && peakText !== "" && labelX < 0
+    readonly property bool labelAbove: highLine !== null && peakText !== "" && labelX < 0
     readonly property real scaleTop: !autoScale ? maxValue : labelAbove ? GraphLib.scaleMax(allValues, minValue, floor, GraphLib.fillBelowLabel(height, Theme.graphLabelRoom, Theme.graphPeak)) : highTop
 
-    readonly property var lines: autoScale ? (labelAbove ? GraphLib.markLines(allValues, minValue, scaleTop, height, thresholds, Theme.graphLineGap) : highLines) : []
+    // { value, level } or null.
+    readonly property var line: autoScale ? (labelAbove ? GraphLib.peakLine(allValues, minValue, scaleTop, height, thresholds, Theme.graphLineGap) : highLine) : null
     readonly property var bands: thresholds.map(t => ({
                 value: t.value,
                 color: t.color
@@ -161,60 +160,42 @@ Item {
         }
     }
 
-    Repeater {
-        model: root.lines
+    Item {
+        id: mark
 
-        Item {
-            id: mark
+        readonly property real lineY: root.line ? root.lineY(root.line.value, root.scaleTop) : 0
+        readonly property string level: root.line ? root.line.level : ""
 
-            required property var modelData
-            readonly property real lineY: root.lineY(modelData.value, root.scaleTop)
-            readonly property real peakLineY: root.lines.filter(l => l.peak).map(l => root.lineY(l.value, root.scaleTop))[0] ?? -1
-            // A threshold line through the text under the peak line.
-            readonly property bool throughText: !modelData.peak && root.peakText !== "" && !root.labelAbove && peakLineY >= 0 && lineY > peakLineY && lineY < peakLineY + Theme.graphLabelRoom + 1
-            readonly property real gapFrom: throughText ? Math.max(0, root.labelX - 3) : root.width
-            readonly property real gapTo: throughText ? Math.min(root.width, root.labelX + root.labelWidth + 3) : root.width
+        anchors.fill: parent
+        visible: root.line !== null
 
+        UiText {
+            x: root.labelAbove ? 0 : root.labelX
+            y: root.labelAbove ? mark.lineY - Theme.graphLabelRoom : mark.lineY + 2
+            height: Theme.graphLabelRoom - 2
+            verticalAlignment: root.labelAbove ? Text.AlignBottom : Text.AlignTop
+            visible: root.peakText !== ""
+            text: root.peakText
+            color: root.levelColor(mark.level, Theme.textSecondary)
+            font.pixelSize: Theme.graphLabelSize
+            tabular: true
+        }
+
+        Shape {
             anchors.fill: parent
 
-            UiText {
-                x: root.labelAbove ? 0 : root.labelX
-                y: root.labelAbove ? mark.lineY - Theme.graphLabelRoom : mark.lineY + 2
-                height: Theme.graphLabelRoom - 2
-                verticalAlignment: root.labelAbove ? Text.AlignBottom : Text.AlignTop
-                visible: mark.modelData.peak && root.peakText !== ""
-                text: root.peakText
-                color: root.levelColor(mark.modelData.level, Theme.textSecondary)
-                font.pixelSize: Theme.graphLabelSize
-                tabular: true
-            }
+            ShapePath {
+                strokeColor: root.levelColor(mark.level, Theme.graphGuide)
+                strokeWidth: 1
+                strokeStyle: ShapePath.DashLine
+                dashPattern: [3, 3]
+                fillColor: "transparent"
+                startX: 0
+                startY: mark.lineY
 
-            Shape {
-                anchors.fill: parent
-
-                ShapePath {
-                    strokeColor: root.levelColor(mark.modelData.level, Theme.graphGuide)
-                    strokeWidth: 1
-                    strokeStyle: ShapePath.DashLine
-                    dashPattern: [3, 3]
-                    fillColor: "transparent"
-                    startX: 0
-                    startY: mark.lineY
-
-                    PathLine {
-                        x: mark.gapFrom
-                        y: mark.lineY
-                    }
-
-                    PathMove {
-                        x: mark.gapTo
-                        y: mark.lineY
-                    }
-
-                    PathLine {
-                        x: root.width
-                        y: mark.lineY
-                    }
+                PathLine {
+                    x: root.width
+                    y: mark.lineY
                 }
             }
         }

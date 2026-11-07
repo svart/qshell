@@ -60,25 +60,18 @@ TestCase {
     // A 100 px graph over 0..100: 1 px per unit; lines closer than 5 px go.
     readonly property var levels: [{ name: "warning", value: 70 }, { name: "critical", value: 80 }]
 
-    function test_markLines_peak() {
-        compare(Graph.markLines([[10, 50], [30]], 0, 100, 100, [], 5), [{ value: 50, level: "", peak: true }]);
-        compare(Graph.markLines([[48, 50, 52]], 0, 100, 100, [], 5), [], "flat: the line would lie on the curve");
-        compare(Graph.markLines([[0, 0], [0]], 0, 100, 100, [], 5), [], "all zero");
-        compare(Graph.markLines([[], []], 0, 100, 100, [], 5), [], "no data");
+    function test_peakLine() {
+        compare(Graph.peakLine([[10, 50], [30]], 0, 100, 100, [], 5), { value: 50, level: "" });
+        compare(Graph.peakLine([[48, 50, 52]], 0, 100, 100, [], 5), null, "flat: the line would lie on the curve");
+        compare(Graph.peakLine([[0, 0], [0]], 0, 100, 100, [], 5), null, "all zero");
+        compare(Graph.peakLine([[], []], 0, 100, 100, [], 5), null, "no data");
     }
 
-    function test_markLines_thresholds() {
-        compare(Graph.markLines([[40, 60]], 0, 100, 100, levels, 5), [{ value: 60, level: "", peak: true }], "none reached: none shown");
-        compare(Graph.markLines([[40, 76]], 0, 100, 100, levels, 5), [
-            { value: 70, level: "warning", peak: false },
-            { value: 76, level: "warning", peak: true }
-        ], "the reached one, under the peak");
-        compare(Graph.markLines([[40, 95]], 0, 100, 100, levels, 5), [
-            { value: 80, level: "critical", peak: false },
-            { value: 95, level: "critical", peak: true }
-        ], "only the highest reached");
-        compare(Graph.markLines([[40, 82]], 0, 100, 100, levels, 5), [{ value: 82, level: "critical", peak: true }], "too close to the peak line");
-        compare(Graph.markLines([[90, 92]], 0, 100, 100, levels, 5), [{ value: 80, level: "critical", peak: false }], "flat over a threshold keeps the threshold");
+    function test_peakLine_level() {
+        compare(Graph.peakLine([[40, 60]], 0, 100, 100, levels, 5), { value: 60, level: "" }, "none reached");
+        compare(Graph.peakLine([[40, 76]], 0, 100, 100, levels, 5), { value: 76, level: "warning" });
+        compare(Graph.peakLine([[40, 95]], 0, 100, 100, levels, 5), { value: 95, level: "critical" }, "the highest reached");
+        compare(Graph.peakLine([[90, 92]], 0, 100, 100, levels, 5), null, "flat over a threshold");
     }
 
     function test_curveTop() {

@@ -73,10 +73,7 @@ icon) stays a floating card.
   goes above the line. No line when the graph is flat: it would lie on
   the curve.
 - Temperature: the graph turns yellow above the warning threshold and red
-  above the critical one. A dashed line in its color marks the highest
-  threshold reached, unless it is within a few pixels of the highest
-  value; it has a gap where it crosses the value's text. Thresholds not
-  reached have no line.
+  above the critical one. The thresholds have no line of their own.
 - A bar per CPU thread, on a track.
 - Usage of `/` and `/home`.
 - "Open Process Monitor": `alacritty -e htop`.

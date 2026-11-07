@@ -103,8 +103,8 @@ Singleton {
     // strip this high that the scale keeps free.
     readonly property int graphLabelSize: 11
     readonly property int graphLabelRoom: 16
-    // Dashed lines closer than this to each other, or a highest-value line
-    // over a curve this flat, are not drawn (lib/graph.js markLines).
+    // A highest-value line over a curve this flat is not drawn
+    // (lib/graph.js peakLine).
     readonly property int graphLineGap: 5
     readonly property int windowMenuWidth: 340
     readonly property int notificationWidth: 360
