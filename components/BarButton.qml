@@ -1,6 +1,8 @@
 // A clickable element of the bar: its content in a row, a rounded
-// highlight on hover and press (and while `active`, e.g. its dropdown is
-// open). Accepts left clicks; set acceptedButtons for more.
+// highlight on hover and press (and while `active`, e.g. the notification
+// center is open). While `open` (its hanging dropdown is shown) the bar
+// draws the dropdown's tab under it instead (components/DropdownTab.qml).
+// Accepts left clicks; set acceptedButtons for more.
 import QtQuick
 import QtQuick.Layouts
 import qs
@@ -12,6 +14,7 @@ MouseArea {
     property real padding: 9
     property alias spacing: row.spacing
     property bool active: false
+    property bool open: false
 
     implicitWidth: row.implicitWidth + 2 * padding
     implicitHeight: Theme.barButtonHeight
@@ -21,6 +24,7 @@ MouseArea {
     Rectangle {
         anchors.fill: parent
         radius: Theme.barButtonRadius
+        visible: !root.open
         color: root.pressed ? Theme.pressed : root.containsMouse || root.active ? Theme.hover : "transparent"
     }
 

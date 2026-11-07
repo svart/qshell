@@ -10,7 +10,7 @@ BarButton {
 
     padding: 11
     spacing: 8
-    active: calendar.visible
+    open: calendar.visible
     onClicked: Menus.toggle(calendar)
 
     CalendarPanel {

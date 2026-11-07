@@ -28,6 +28,14 @@ One frosted strip along the top of every screen (`Bar.qml`).
 Only one dropdown or menu is open at a time. A click outside, a click on
 the bar, or Escape closes it.
 
+A dropdown hangs from the bottom edge of the bar, centered under its
+button and 4 px from the screen edges. The open button becomes a tab of
+the dropdown: same fill, its sides turning out into the bar's bottom line
+through concave curves. When the button is too close to a side of the
+dropdown for that curve and a rounded corner, that side of the dropdown
+lines up with the button instead. The window menu (right click on an app
+icon) stays a floating card.
+
 ## Dropdowns and menus
 
 ### Calendar [`modules/CalendarPanel.qml`]

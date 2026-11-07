@@ -17,7 +17,7 @@ BarButton {
     readonly property color temperatureColor: Services.Temperature.level === "critical" ? Theme.critical : Services.Temperature.level === "warning" ? Theme.warning : Theme.text
 
     spacing: 14
-    active: panel.visible
+    open: panel.visible
     onClicked: Menus.toggle(panel)
 
     SystemPanel {

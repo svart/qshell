@@ -31,19 +31,39 @@ PanelWindow {
         enabled: Services.KeepAwake.on
     }
 
+    // The open hanging dropdown of a button on this bar, or null.
+    readonly property var dropdown: {
+        const d = Menus.current;
+        return d && d.hanging === true && d.visible && d.barWindow === bar ? d : null;
+    }
+
     Rectangle {
         id: background
         anchors.fill: parent
         color: Theme.glassBar
 
-        // A hairline along the bottom edge.
+        // A hairline along the bottom edge, left out under a dropdown's tab.
         Rectangle {
             anchors.left: parent.left
-            anchors.right: parent.right
             anchors.bottom: parent.bottom
+            width: bar.dropdown ? tab.gapStart : parent.width
             height: 1
             color: Theme.glassBorder
         }
+
+        Rectangle {
+            visible: bar.dropdown !== null
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            width: parent.width - tab.gapEnd
+            height: 1
+            color: Theme.glassBorder
+        }
+    }
+
+    DropdownTab {
+        id: tab
+        dropdown: bar.dropdown
     }
 
     Workspaces {

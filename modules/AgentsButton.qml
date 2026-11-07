@@ -14,7 +14,7 @@ BarButton {
 
     padding: 8
     spacing: 4
-    active: panel.visible
+    open: panel.visible
     onClicked: {
         Services.Agents.refresh();
         Menus.toggle(panel);

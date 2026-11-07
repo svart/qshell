@@ -12,7 +12,7 @@ BarButton {
 
     spacing: 11
     padding: 10
-    active: controlCenter.visible
+    open: controlCenter.visible
     onClicked: Menus.toggle(controlCenter)
 
     ControlCenter {

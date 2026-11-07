@@ -74,10 +74,20 @@ Singleton {
     readonly property color batteryCriticalText: "#ffffff"
     readonly property int batteryBlinkInterval: 500
 
-    // Dropdowns from the bar: frosted cards under their button.
+    // Dropdowns from the bar: a frosted sheet hanging from the bottom of
+    // the bar; the open button becomes a tab of that sheet, joined to it by
+    // concave fillets (lib/dropdown.js). The window menu floats as a card
+    // panelGap below its icon.
     readonly property int panelRadius: 16
     readonly property int panelPadding: 16
     readonly property int panelGap: 6
+    readonly property int panelTabFillet: 8
+    // A hanging dropdown keeps this far from the screen edges (the bar's
+    // own side margin).
+    readonly property int panelEdgeMargin: 4
+    // The tab is drawn on the bar, over glassBar: this fill adds up to
+    // glassPanel there, so tab and panel read as one sheet.
+    readonly property color panelTab: Qt.rgba(glassPanel.r, glassPanel.g, glassPanel.b, (glassPanel.a - glassBar.a) / (1 - glassBar.a))
     readonly property int panelTitleSize: 18
     readonly property int panelTextSize: 15
     readonly property int panelSmallSize: 13

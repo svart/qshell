@@ -87,7 +87,7 @@ imported as `import qs.services as Services`.
 |---|---|
 | text and icons | `UiText`, `Icon`, `BatteryIcon`, `Tooltip`, `TooltipText` |
 | bar | `BarButton` |
-| popups | `Dropdown`, `Menu`, `Menus` (the one-open-popup tracker) |
+| popups | `Dropdown`, `DropdownTab` (the open button's tab, drawn on the bar), `Menu`, `Menus` (the one-open-popup tracker) |
 | control center | `Tile`, `Slider`, `Switch`, `Segmented`, `PageHeader`, `BluetoothDevices` |
 | other | `Graph`, `NotificationCard` |
 
@@ -95,5 +95,5 @@ imported as `import qs.services as Services`.
 
 Shared helpers not tied to one service: `format.js` (templates,
 thresholds), `scroll.js` (wheel deltas to steps), `menu.js` (tray menu
-layout), `calendar.js` (month grid, ISO weeks), `iconpaths.js` (stroke
+layout), `dropdown.js` (dropdown placement and outlines), `calendar.js` (month grid, ISO weeks), `iconpaths.js` (stroke
 icons), `appearance.js` (light/dark parsing).

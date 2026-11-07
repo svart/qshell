@@ -24,6 +24,8 @@ Dropdown {
     }
 
     panelWidth: Theme.windowMenuWidth
+    // A context menu: floats as a card below the icon.
+    hanging: false
     spacing: 2
 
     component Item_: MouseArea {
