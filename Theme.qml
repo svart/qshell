@@ -53,6 +53,8 @@ Singleton {
     readonly property color critical: dark ? "#ff453a" : "#d70015"
     // Second line of a two-series graph (network upload; the first is accent).
     readonly property color graphSecondary: dark ? "#30d158" : "#248a3d"
+    // Thin solid lines at the ends of a fixed graph scale (0 and 100 %).
+    readonly property color graphGuide: divider
 
     // Bar: full width, flush with the top edge, frosted; 18 px text.
     readonly property int barHeight: 36
@@ -82,6 +84,16 @@ Singleton {
     readonly property int calendarWidth: 380
     readonly property int controlCenterWidth: 420
     readonly property int systemPanelWidth: 400
+    // An auto-scaled graph puts its highest value at this part of its height.
+    readonly property real graphPeak: 0.95
+    readonly property int graphHeight: 48
+    // Value above a graph's dashed line (the highest value seen), in a
+    // strip this high that the scale keeps free.
+    readonly property int graphLabelSize: 11
+    readonly property int graphLabelRoom: 16
+    // Dashed lines closer than this to each other, or a highest-value line
+    // over a curve this flat, are not drawn (lib/graph.js markLines).
+    readonly property int graphLineGap: 5
     readonly property int windowMenuWidth: 340
     readonly property int notificationWidth: 360
     readonly property int notificationMargin: 10
@@ -155,6 +167,7 @@ Singleton {
     readonly property int settingsDialogHeight: 520
     readonly property color settingsScrim: Qt.rgba(0, 0, 0, 0.45)
     // Threshold presets (°C, %); a hand-set value is shown too.
+    readonly property var settingsTemperatureWarningPresets: [60, 65, 70, 75, 80, 85]
     readonly property var settingsTemperaturePresets: [70, 75, 80, 85, 90, 95]
     readonly property var settingsDiskWarningPresets: [60, 70, 75, 80, 85]
     readonly property var settingsDiskCriticalPresets: [85, 90, 95, 98]

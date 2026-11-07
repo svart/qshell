@@ -1,6 +1,6 @@
-// CPU, memory, temperature and disk in the bar. Temperature turns red at
-// the critical threshold; disk (the fuller of / and /home) yellow at 80 %
-// and red at 90 %. Click opens system activity.
+// CPU, memory, temperature and disk in the bar. Temperature and disk (the
+// fuller of / and /home) turn yellow and red at their thresholds. Click
+// opens system activity.
 import QtQuick
 import QtQuick.Layouts
 import qs
@@ -14,7 +14,7 @@ BarButton {
     readonly property var disk: Services.Disk.fullest
     readonly property string diskState: disk ? Format.stateAtLeast(disk.percent, Services.Disk.states) : ""
     readonly property color diskColor: diskState === "critical" ? Theme.critical : diskState === "warning" ? Theme.warning : Theme.text
-    readonly property color temperatureColor: Services.Temperature.critical ? Theme.critical : Theme.text
+    readonly property color temperatureColor: Services.Temperature.level === "critical" ? Theme.critical : Services.Temperature.level === "warning" ? Theme.warning : Theme.text
 
     spacing: 14
     active: panel.visible

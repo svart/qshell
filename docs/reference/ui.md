@@ -20,7 +20,7 @@ One frosted strip along the top of every screen (`Bar.qml`).
 | Clock [`modules/ClockButton.qml`] | `ddd d MMM` and `HH:mm` of the bar zone (settings, Clock page; local by default); the city after the time when it is not local | calendar dropdown | — |
 | Tray [`modules/Tray.qml`] | tray items except passive ones (and blueman's while Bluetooth is on) | menu for menu-only items, else activate | right click: menu; middle click: secondary action; scroll: sent to the item |
 | Layout pill [`modules/LayoutPill.qml`] | short keyboard layout name (`EN`) | next layout | — |
-| System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fuller of `/` and `/home`) | system activity dropdown | temperature (CPU package) red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % (defaults; settings, Thresholds page) |
+| System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fuller of `/` and `/home`) | system activity dropdown | temperature (CPU package) yellow at ≥ 70 °C, red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % (defaults; settings, Thresholds page) |
 | Status button [`modules/StatusButton.qml`] | Wi-Fi or Ethernet state, Bluetooth (when on), volume, battery % | control center | on battery power, the battery icon and % blink on a white background at 20–11 % and on red at ≤ 10 % (defaults; settings, Thresholds page); bolt while charging |
 | Bell [`modules/BellButton.qml`] | unread count; crossed out under Do Not Disturb | notification center | right click: toggle Do Not Disturb |
 
@@ -43,11 +43,26 @@ the bar, or Escape closes it.
 
 ### System activity [`modules/SystemPanel.qml`]
 
-- Graphs for CPU, memory and temperature over the last 2 minutes.
+- Graphs for CPU, memory and temperature over the last 2 minutes. CPU
+  and memory have thin lines at 0 and 100 %.
 - Network: download (blue) and upload (green) of the default-route
-  interface over the last 2 minutes, on one scale (at least 1 Mbit/s). Rates are shown in
+  interface over the last 2 minutes, on one scale. Rates are shown in
   bits per second (kbit/s, Mbit/s).
-- A bar per CPU thread.
+- Disk I/O: read (blue) and write (green) of the whole physical disks
+  (partitions and mapped devices not counted twice), in kB/s and MB/s.
+- Temperature, network and disk I/O scale to their history. The highest
+  value sits at most at 95 % of the graph height and low enough for its
+  label to fit above; the top of the scale is at least 60 °C, 1 Mbit/s
+  and 1 MB/s.
+- On those graphs, a dashed line marks the highest value of the last 2
+  minutes, with the value above it at the left (grey; for temperature
+  yellow or red when it reached a threshold). Not drawn when the graph is
+  flat: the line would lie on the curve.
+- Temperature: the graph turns yellow above the warning threshold and red
+  above the critical one. A dashed line in its color marks the highest
+  threshold reached, unless it is within a few pixels of the highest
+  value. Thresholds not reached have no line.
+- A bar per CPU thread, on a track.
 - Usage of `/` and `/home`.
 - "Open Process Monitor": `alacritty -e htop`.
 
@@ -139,7 +154,7 @@ Pages:
   of every tzdata city with its country and current offset. Click a city
   and Add, double-click it, or press Enter (the pick, else the first
   match). Cancel, Escape or a click outside closes it.
-- **Thresholds**: temperature red at; disk yellow and red at; battery
+- **Thresholds**: temperature yellow and red at; disk yellow and red at; battery
   blink on white and on red at (on battery power). Presets, or a value set
   by hand in `config.json`; a preset that would put the warning past the
   critical value is disabled.

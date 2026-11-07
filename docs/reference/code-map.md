@@ -39,6 +39,7 @@ imported as `import qs.services as Services`.
 | `Bluetooth` | BlueZ (native `Quickshell.Bluetooth`) | events | power, scan, connect, pair | `lib/bluetooth.js` |
 | `Cpu` | `/proc/stat` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
 | `Disk` | `df` for `/` and `/home`; thresholds from `Config` | every 60 s | — | `lib/disk.js` |
+| `DiskSpeed` | `/proc/diskstats`, whole physical disks | every 2 s, 2-min history | — | `lib/disk.js`, `lib/graph.js` |
 | `Media` | MPRIS (native) | events | — (picks the player to show) | — |
 | `Memory` | `/proc/meminfo` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
 | `Network` | `/proc/net/*`, `iw dev <if> link` | `ip monitor` events | — | `lib/net.js` |
@@ -68,7 +69,7 @@ imported as `import qs.services as Services`.
 | `ClockButton`, `CalendarPanel` | bar center, dropdown | Time |
 | `Tray` | bar right | SystemTray (native), `components/Menu.qml` |
 | `LayoutPill` | bar right | Niri, Xkb |
-| `SystemValues`, `SystemPanel` | bar right, dropdown | Cpu, Memory, Temperature, Disk; panel also Network, NetSpeed |
+| `SystemValues`, `SystemPanel` | bar right, dropdown | Cpu, Memory, Temperature, Disk; panel also Network, NetSpeed, DiskSpeed |
 | `StatusButton`, `ControlCenter` | bar right, dropdown | Network, Wifi, Bluetooth, Audio, Backlight, Battery, PowerProfile, Media, Session, Notifications |
 | `BellButton` | bar right | Notifications |
 | `NotificationPopups`, `NotificationCenter` | own layers | Notifications, Osd |

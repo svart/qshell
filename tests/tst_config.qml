@@ -16,6 +16,7 @@ TestCase {
         compare(r.values.idle.lockBeforeSleep, true);
         compare(r.values.clock.zones, ["Europe/Moscow", "Asia/Shanghai"]);
         compare(r.values.clock.barZone, "local");
+        compare(r.values.thresholds.temperature.warning, 70);
         compare(r.values.thresholds.temperature.critical, 80);
         compare(r.values.thresholds.disk.warning, 80);
         compare(r.values.thresholds.disk.critical, 90);
@@ -126,8 +127,9 @@ TestCase {
     }
 
     function test_thresholds() {
-        const r = Config.merge({ thresholds: { temperature: { critical: 90 }, disk: { warning: 70, critical: 95 }, battery: { warning: 30, critical: 15 } } });
+        const r = Config.merge({ thresholds: { temperature: { warning: 75, critical: 90 }, disk: { warning: 70, critical: 95 }, battery: { warning: 30, critical: 15 } } });
         compare(r.problems.length, 0);
+        compare(r.values.thresholds.temperature.warning, 75);
         compare(r.values.thresholds.temperature.critical, 90);
         compare(r.values.thresholds.disk.warning, 70);
         compare(r.values.thresholds.disk.critical, 95);
@@ -150,9 +152,11 @@ TestCase {
         compare(r.problems.length, 1);
     }
 
-    // Disk warning must be below critical; battery critical below warning.
+    // Temperature and disk warning must be below critical; battery critical
+    // below warning.
     function test_brokenOrderGetsDefaults_data() {
         return [
+            { tag: "temperature swapped", raw: { thresholds: { temperature: { warning: 85 } } }, section: "temperature" },
             { tag: "disk equal", raw: { thresholds: { disk: { warning: 90, critical: 90 } } }, section: "disk" },
             { tag: "disk swapped", raw: { thresholds: { disk: { warning: 95 } } }, section: "disk" },
             { tag: "battery swapped", raw: { thresholds: { battery: { critical: 30 } } }, section: "battery" }

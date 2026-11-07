@@ -626,11 +626,20 @@ Singleton {
 
                             Group {
                                 ThresholdRow {
+                                    key: "thresholds.temperature.warning"
+                                    presets: Theme.settingsTemperatureWarningPresets
+                                    max: Config.values.thresholds.temperature.critical - 1
+                                    unit: "°C"
+                                    title: "Yellow at or above"
+                                    description: "CPU package temperature in the bar and the system panel."
+                                }
+
+                                ThresholdRow {
                                     key: "thresholds.temperature.critical"
                                     presets: Theme.settingsTemperaturePresets
+                                    min: Config.values.thresholds.temperature.warning + 1
                                     unit: "°C"
                                     title: "Red at or above"
-                                    description: "CPU package temperature in the bar and the system panel."
                                 }
                             }
 

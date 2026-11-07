@@ -7,6 +7,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs
+import "../lib/format.js" as Format
 import "../lib/proc.js" as Proc
 import "../lib/graph.js" as Graph
 
@@ -15,14 +16,15 @@ Singleton {
 
     readonly property string zoneType: "x86_pkg_temp"
     readonly property string fallbackPath: "/sys/class/thermal/thermal_zone0/temp"
-    // Settings window, Thresholds page.
-    readonly property int criticalThreshold: Config.values.thresholds.temperature.critical
+    // { warning, critical } in °C (settings window, Thresholds page).
+    readonly property var states: Config.values.thresholds.temperature
     // "" until the zone is found.
     property string zonePath: ""
     property int celsius: 0
     // Last 60 samples (2 minutes).
     property var history: []
-    readonly property bool critical: celsius >= criticalThreshold
+    // "", "warning" or "critical".
+    readonly property string level: Format.stateAtLeast(celsius, states)
 
     Process {
         command: ["sh", "-c", "grep -H . /sys/class/thermal/thermal_zone*/type"]
