@@ -21,7 +21,7 @@ TestCase {
         compare(t.getDay(), 2);
     }
 
-    // Day and offset relative to local time, for the calendar's world clocks.
+    // Day and offset relative to a reference zone (the bar's), for the calendar's world clocks.
     function test_relative() {
         // 13:47 local at UTC+1 (CET) = 12:47 UTC.
         const now = new Date(Date.UTC(2026, 10, 2, 12, 47));
@@ -39,6 +39,14 @@ TestCase {
         compare(Tz.relative(late, 480, 60).day, "Tomorrow");
         const early = new Date(Date.UTC(2026, 10, 2, 0, 30));
         compare(Tz.relative(early, -480, 60).day, "Yesterday");
+    }
+
+    // Bar on Shanghai (UTC+8) at 20:10 UTC (04:10 tomorrow there): local
+    // CET is yesterday and 7 h behind it.
+    function test_relative_toBarZone() {
+        const late = new Date(Date.UTC(2026, 10, 2, 20, 10));
+        compare(Tz.relative(late, 60, 480), { day: "Yesterday", offset: "−7h" });
+        compare(Tz.relative(late, 180, 480), { day: "Yesterday", offset: "−5h" });
     }
 
     readonly property string zoneTab: "# comment\nRU\t+5545+03735\tEurope/Moscow\tMSK+00 - Moscow area\n" + "AR\t-3436-05827\tAmerica/Argentina/Buenos_Aires\tBuenos Aires (BA, CF)\n" + "AQ\t-7750+16636\tAntarctica/McMurdo\tNew Zealand time\n" + "NP\t+2743+08519\tAsia/Kathmandu\n"

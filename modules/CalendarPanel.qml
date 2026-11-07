@@ -256,8 +256,8 @@ Dropdown {
         color: Theme.glassBorder
     }
 
-    // Every zone but the bar's; offsets relative to local time (fixed UTC
-    // offsets, see lib/tz.js).
+    // Every zone but the bar's; day and offset relative to the bar's zone
+    // (fixed UTC offsets, see lib/tz.js).
     Repeater {
         model: Services.Time.clockZones.others
 
@@ -265,7 +265,7 @@ Dropdown {
             id: zone
 
             required property var modelData
-            readonly property var info: Tz.relative(root.now, Tz.offsetOf(modelData, root.now), -root.now.getTimezoneOffset())
+            readonly property var info: Tz.relative(root.now, Tz.offsetOf(modelData, root.now), Tz.offsetOf(Services.Time.barZone, root.now))
 
             Layout.preferredWidth: root.panelWidth - 2 * Theme.panelPadding
 
@@ -279,7 +279,7 @@ Dropdown {
                 }
 
                 UiText {
-                    text: zone.modelData.local ? zone.info.day + ", " + Qt.formatDateTime(root.now, "t") : zone.info.day + ", " + zone.info.offset
+                    text: zone.info.day + ", " + zone.info.offset + (zone.modelData.local ? " · " + Qt.formatDateTime(root.now, "t") : "")
                     color: Theme.textSecondary
                     font.pixelSize: Theme.panelSmallSize
                 }

@@ -46,8 +46,8 @@ icon) stays a floating card.
 - Month grid, Monday first, ISO week numbers.
 - Previous, Today, next.
 - The times of the zones not in the bar: local, and the zones added in
-  the settings (Moscow and Shanghai by default), with their offset from
-  local time.
+  the settings (Moscow and Shanghai by default), with their day and offset
+  relative to the zone the bar shows.
 - Click or drag over days: marks a range (display only). Cleared on
   reopen, on a click on a blank cell, or on a click on the single marked
   day.
