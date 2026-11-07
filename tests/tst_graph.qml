@@ -81,6 +81,24 @@ TestCase {
         compare(Graph.markLines([[90, 92]], 0, 100, 100, levels, 5), [{ value: 80, level: "critical", peak: false }], "flat over a threshold keeps the threshold");
     }
 
+    function test_curveTop() {
+        const pts = [[0, 40], [50, 10], [100, 30]];
+        compare(Graph.curveTop(pts, 0, 25), 25, "interpolated at the edge");
+        compare(Graph.curveTop(pts, 40, 60), 10, "a point inside");
+        compare(Graph.curveTop([[60, 5], [100, 5]], 0, 30), Infinity, "no curve there");
+    }
+
+    // A 100 x 48 graph, the line at y 3, a 30 x 16 label: its box spans
+    // y 5..19 and the curve (2 px stroke) must stay below 20.
+    function test_labelSpot() {
+        compare(Graph.labelSpot([[[0, 40], [50, 40], [100, 5]]], 3, 30, 16, 100, 48, 4), 0, "left by default");
+        compare(Graph.labelSpot([[[0, 5], [30, 5], [60, 40], [100, 40]]], 3, 30, 16, 100, 48, 4), 44, "first clear spot to the right");
+        compare(Graph.labelSpot([[[0, 40], [100, 40]], [[0, 5], [20, 5], [40, 40]]], 3, 30, 16, 100, 48, 4), 32, "every series counts");
+        compare(Graph.labelSpot([[[60, 5], [100, 5]]], 3, 30, 16, 100, 48, 4), 0, "no history yet on the left");
+        compare(Graph.labelSpot([[[0, 5], [100, 6]]], 3, 30, 16, 100, 48, 4), -1, "no clear spot");
+        compare(Graph.labelSpot([[[0, 47], [100, 47]]], 40, 30, 16, 100, 48, 4), -1, "no room under the line");
+    }
+
     function test_scaleMax() {
         compare(Graph.scaleMax([[1, 95], [30]], 0, 10, 0.95), 100, "largest value of any series at 95 %");
         compare(Graph.scaleMax([[39]], 20, 30, 0.95), 40, "over the bottom of the scale");

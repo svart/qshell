@@ -9,7 +9,6 @@ import qs
 import qs.components
 import qs.services as Services
 import "../lib/format.js" as Format
-import "../lib/graph.js" as GraphLib
 
 Dropdown {
     id: root
@@ -73,7 +72,7 @@ Dropdown {
 
     // Two rates in bytes per second on one graph scaled to their history:
     // the first in accent, the second in graphSecondary, a dashed line at
-    // the highest of both with its value above. `bits` shows them in bit/s (network), else in
+    // the highest of both with its value. `bits` shows them in bit/s (network), else in
     // B/s (disks).
     component RateCard: Card {
         id: rateCard
@@ -88,7 +87,6 @@ Dropdown {
         property real floor: 0
 
         readonly property var colors: [Theme.accent, Theme.graphSecondary]
-        readonly property real scaleTop: GraphLib.scaleMax(histories, 0, floor, GraphLib.fillBelowLabel(Theme.graphHeight, Theme.graphLabelRoom, Theme.graphPeak))
 
         function format(bytesPerSec) {
             return bits ? Format.bitRate(bytesPerSec) : Format.byteRate(bytesPerSec);
@@ -150,29 +148,17 @@ Dropdown {
             }
         }
 
-        Item {
+        Graph {
+            id: rateGraph
+
             Layout.fillWidth: true
-            implicitHeight: Theme.graphHeight
-
-            Repeater {
-                model: 2
-
-                Graph {
-                    required property int index
-
-                    anchors.fill: parent
-                    values: rateCard.histories[index]
-                    maxValue: rateCard.scaleTop
-                    color: rateCard.colors[index]
-                    // Once, on the graph drawn last.
-                    marks: index === 1 ? GraphLib.markLines(rateCard.histories, 0, maxValue, height, [], Theme.graphLineGap).map(line => ({
-                                value: line.value,
-                                color: Theme.graphGuide,
-                                label: rateCard.format(line.value),
-                                labelColor: Theme.textSecondary
-                            })) : []
-                }
-            }
+            series: [0, 1].map(i => ({
+                        values: rateCard.histories[i],
+                        color: rateCard.colors[i]
+                    }))
+            autoScale: true
+            floor: rateCard.floor
+            peakText: rateCard.format(rateGraph.peak)
         }
     }
 
@@ -247,41 +233,28 @@ Dropdown {
             valueColor: root.levelColor(Services.Temperature.level, Theme.text)
         }
 
-        // Yellow and red above the thresholds. Dashed lines (GraphLib.
-        // markLines): the highest value, in the color of its level with the
-        // value above, and the highest threshold it reached.
+        // Yellow and red above the thresholds.
         Graph {
-            readonly property var thresholds: Services.Temperature.states
+            id: temperatureGraph
 
             Layout.fillWidth: true
             values: Services.Temperature.history
             minValue: 20
-            maxValue: GraphLib.scaleMax([values], minValue, 60, GraphLib.fillBelowLabel(Theme.graphHeight, Theme.graphLabelRoom, Theme.graphPeak))
-            bands: [
+            autoScale: true
+            floor: 60
+            thresholds: [
                 {
-                    value: thresholds.warning,
+                    name: "warning",
+                    value: Services.Temperature.states.warning,
                     color: Theme.warning
                 },
                 {
-                    value: thresholds.critical,
+                    name: "critical",
+                    value: Services.Temperature.states.critical,
                     color: Theme.critical
                 }
             ]
-            marks: GraphLib.markLines([values], minValue, maxValue, height, [
-                    {
-                        name: "warning",
-                        value: thresholds.warning
-                    },
-                    {
-                        name: "critical",
-                        value: thresholds.critical
-                    }
-                ], Theme.graphLineGap).map(line => ({
-                        value: line.value,
-                        color: root.levelColor(line.level, Theme.graphGuide),
-                        label: line.peak ? line.value + "°" : "",
-                        labelColor: root.levelColor(line.level, Theme.textSecondary)
-                    }))
+            peakText: temperatureGraph.peak + "°"
         }
     }
 

@@ -50,18 +50,20 @@ the bar, or Escape closes it.
   bits per second (kbit/s, Mbit/s).
 - Disk I/O: read (blue) and write (green) of the whole physical disks
   (partitions and mapped devices not counted twice), in kB/s and MB/s.
-- Temperature, network and disk I/O scale to their history. The highest
-  value sits at most at 95 % of the graph height and low enough for its
-  label to fit above; the top of the scale is at least 60 °C, 1 Mbit/s
-  and 1 MB/s.
+- Temperature, network and disk I/O scale to their history: the highest
+  value at 95 % of the graph height; the top of the scale is at least
+  60 °C, 1 Mbit/s and 1 MB/s.
 - On those graphs, a dashed line marks the highest value of the last 2
-  minutes, with the value above it at the left (grey; for temperature
-  yellow or red when it reached a threshold). Not drawn when the graph is
-  flat: the line would lie on the curve.
+  minutes (grey; for temperature yellow or red when it reached a
+  threshold). Its value is written under the line, at the left or in the
+  first spot to the right where the curve leaves room. With no such
+  spot, the scale drops a little and the value goes above the line. No
+  line when the graph is flat: it would lie on the curve.
 - Temperature: the graph turns yellow above the warning threshold and red
   above the critical one. A dashed line in its color marks the highest
   threshold reached, unless it is within a few pixels of the highest
-  value. Thresholds not reached have no line.
+  value; it has a gap where it crosses the value's text. Thresholds not
+  reached have no line.
 - A bar per CPU thread, on a track.
 - Usage of `/` and `/home`.
 - "Open Process Monitor": `alacritty -e htop`.
