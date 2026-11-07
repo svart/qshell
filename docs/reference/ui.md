@@ -25,6 +25,9 @@ One frosted strip along the top of every screen (`Bar.qml`).
 | Status button [`modules/StatusButton.qml`] | Wi-Fi or Ethernet state, Bluetooth (when on), volume, battery % | control center | on battery power, the battery icon and % blink on a white background at 20–11 % and on red at ≤ 10 % (defaults; settings, Thresholds page); bolt while charging |
 | Bell [`modules/BellButton.qml`] | unread count; crossed out under Do Not Disturb | notification center | right click: toggle Do Not Disturb |
 
+Buttons, the layout pill, app icons and tray icons take clicks over the
+bar's full height, so a click at its very top or bottom edge still hits.
+
 Only one dropdown or menu is open at a time. A click outside, a click on
 the bar, or Escape closes it.
 

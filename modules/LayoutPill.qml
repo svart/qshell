@@ -1,4 +1,5 @@
 // Keyboard layout as a small pill ("EN"); click switches to the next layout.
+// The click area spans the bar's full height.
 import QtQuick
 import QtQuick.Layouts
 import qs
@@ -9,13 +10,16 @@ MouseArea {
     id: root
 
     implicitWidth: label.implicitWidth + 16
-    implicitHeight: 26
+    implicitHeight: Theme.barHeight
     Layout.alignment: Qt.AlignVCenter
     hoverEnabled: true
     onClicked: Services.Niri.action(["switch-layout", "next"])
 
     Rectangle {
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        height: 26
         radius: 6
         color: root.pressed ? Theme.pressed : root.containsMouse ? Theme.hover : "transparent"
         border.width: 1

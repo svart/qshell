@@ -1,7 +1,9 @@
-// A clickable element of the bar: its content in a row, a rounded
+// A clickable element of the bar: its content in a row, a rounded pill
 // highlight on hover and press (and while `active`, e.g. the notification
 // center is open). While `open` (its hanging dropdown is shown) the bar
 // draws the dropdown's tab under it instead (components/DropdownTab.qml).
+// The click area spans the bar's full height, the pill only
+// barButtonHeight: a click at the very top or bottom edge still counts.
 // Accepts left clicks; set acceptedButtons for more.
 import QtQuick
 import QtQuick.Layouts
@@ -17,12 +19,15 @@ MouseArea {
     property bool open: false
 
     implicitWidth: row.implicitWidth + 2 * padding
-    implicitHeight: Theme.barButtonHeight
+    implicitHeight: Theme.barHeight
     Layout.alignment: Qt.AlignVCenter
     hoverEnabled: true
 
     Rectangle {
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        height: Theme.barButtonHeight
         radius: Theme.barButtonRadius
         visible: !root.open
         color: root.pressed ? Theme.pressed : root.containsMouse || root.active ? Theme.hover : "transparent"

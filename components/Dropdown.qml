@@ -28,16 +28,18 @@ PopupWindow {
 
     // The bar window of the anchor; the linter types it as QObject.
     readonly property var barWindow: anchorItem ? anchorItem.QsWindow.window : null
-    // The anchor in bar window (= screen) coordinates. mapToItem does not
-    // notify: the reads before it re-run the binding when the anchor or
-    // its row moves or resizes, and on every open.
-    readonly property rect tab: {
+    // The anchor's corner in bar window (= screen) coordinates. mapToItem
+    // does not notify: the reads before it re-run the binding when the
+    // anchor or its row moves or resizes, and on every open.
+    readonly property point anchorPos: {
         if (!anchorItem)
-            return Qt.rect(0, 0, 0, 0);
-        void [anchorItem.x, anchorItem.width, anchorItem.parent ? anchorItem.parent.x : 0, visible];
-        const p = anchorItem.mapToItem(null, 0, 0);
-        return Qt.rect(p.x, p.y, anchorItem.width, anchorItem.height);
+            return Qt.point(0, 0);
+        void [anchorItem.x, anchorItem.y, anchorItem.width, anchorItem.parent ? anchorItem.parent.x : 0, visible];
+        return anchorItem.mapToItem(null, 0, 0);
     }
+    // The tab: the anchor's width, the pill's height. A bar button's click
+    // area spans the bar; its pill is centered in it (BarButton.qml).
+    readonly property rect tab: Qt.rect(anchorPos.x, (Theme.barHeight - Theme.barButtonHeight) / 2, anchorItem ? anchorItem.width : 0, Theme.barButtonHeight)
     readonly property var place: DropdownLib.place(tab.x, tab.width, panelWidth, barWindow ? barWindow.width : panelWidth, Theme.panelEdgeMargin, Theme.panelTabFillet + Theme.panelRadius) // qmllint disable missing-property
     readonly property bool leftFlush: hanging && place.leftFlush
     readonly property bool rightFlush: hanging && place.rightFlush
@@ -52,7 +54,7 @@ PopupWindow {
     // qmllint disable missing-property unqualified unresolved-type
     anchor.item: anchorItem
     anchor.rect.x: hanging ? place.x - tab.x : 0
-    anchor.rect.y: hanging ? Theme.barHeight - tab.y - 1 : 0
+    anchor.rect.y: hanging ? Theme.barHeight - anchorPos.y - 1 : 0
     anchor.rect.w: hanging ? 1 : (anchorItem ? anchorItem.width : 1)
     anchor.rect.h: hanging ? 1 : (anchorItem ? anchorItem.height : 1)
     anchor.edges: hanging ? Edges.Bottom | Edges.Left : Edges.Bottom

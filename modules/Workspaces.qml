@@ -77,8 +77,10 @@ Item {
 
                             required property var modelData
 
+                            // The full bar height (beyond the group pill), so a
+                            // click at the bar's edge counts.
                             implicitWidth: Theme.barAppIconSize
-                            implicitHeight: Theme.barButtonHeight
+                            implicitHeight: Theme.barHeight
                             hoverEnabled: true
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: mouse => {
@@ -102,7 +104,7 @@ Item {
                                 visible: app.modelData.focused
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 anchors.bottom: parent.bottom
-                                anchors.bottomMargin: 0
+                                anchors.bottomMargin: (Theme.barHeight - Theme.barButtonHeight) / 2
                                 width: 5
                                 height: 5
                                 radius: 2.5

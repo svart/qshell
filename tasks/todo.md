@@ -16,6 +16,9 @@ it is done; the commit is the record.
   bar (no gap, no seam, blur under the whole sheet); the button is a
   tab of it with curves into the bar line; the control center's right
   side lines up with the status button when it sits at the screen edge.
+- [ ] Bar edge clicks: with the pointer at the very top (and bottom) row
+  of the bar, the clock, agents, system values, status, bell, layout
+  pill, app icons and tray icons highlight and take the click.
 
 - [ ] Task 32: with an external monitor plugged in, notification popups,
   the OSD, the notification center and a polkit dialog appear on the
