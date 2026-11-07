@@ -34,6 +34,7 @@ imported as `import qs.services as Services`.
 | Service | Source | Updates | Actions | Logic in |
 |---|---|---|---|---|
 | `Audio` | PipeWire (native) | events | volume, mute, default sink (`pactl`), mic mute | `lib/audio.js` |
+| `Agents` | `ps -C claude,codex,opencode,node,node-MainThread` (dsh by its script), `/proc/<pid>/cwd` | every 5 s; on dropdown open | — | `lib/agents.js` |
 | `Backlight` | sysfs | `udevadm monitor` events | set percent (`brightnessctl`) | — |
 | `Battery` | UPower (native); thresholds from `Config` | events | full charge / restore limit (power helper) | `lib/battery.js` |
 | `Bluetooth` | BlueZ (native `Quickshell.Bluetooth`) | events | power, scan, connect, pair | `lib/bluetooth.js` |
@@ -69,6 +70,7 @@ imported as `import qs.services as Services`.
 | `ClockButton`, `CalendarPanel` | bar center, dropdown | Time |
 | `Tray` | bar right | SystemTray (native), `components/Menu.qml` |
 | `LayoutPill` | bar right | Niri, Xkb |
+| `AgentsButton`, `AgentsPanel` | bar right, dropdown | Agents |
 | `SystemValues`, `SystemPanel` | bar right, dropdown | Cpu, Memory, Temperature, Disk; panel also Network, NetSpeed, DiskSpeed |
 | `StatusButton`, `ControlCenter` | bar right, dropdown | Network, Wifi, Bluetooth, Audio, Backlight, Battery, PowerProfile, Media, Session, Notifications |
 | `BellButton` | bar right | Notifications |

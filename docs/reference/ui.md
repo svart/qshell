@@ -10,7 +10,7 @@ One frosted strip along the top of every screen (`Bar.qml`).
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ [▣ ▣] [▣]  workspaces      Tue 3 Nov 14:05       tray │ EN cpu mem °C disk │ ⚙ 🔔 │
+│ [▣ ▣] [▣]  workspaces    Tue 3 Nov 14:05    tray │ EN ✦2 │ cpu mem °C disk │ ⚙ 🔔 │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -20,6 +20,7 @@ One frosted strip along the top of every screen (`Bar.qml`).
 | Clock [`modules/ClockButton.qml`] | `ddd d MMM` and `HH:mm` of the bar zone (settings, Clock page; local by default); the city after the time when it is not local | calendar dropdown | — |
 | Tray [`modules/Tray.qml`] | tray items except passive ones (and blueman's while Bluetooth is on) | menu for menu-only items, else activate | right click: menu; middle click: secondary action; scroll: sent to the item |
 | Layout pill [`modules/LayoutPill.qml`] | short keyboard layout name (`EN`) | next layout | — |
+| AI agents [`modules/AgentsButton.qml`] | sparkle and the number of running agents (Claude Code, Codex, OpenCode, DeepSeek Harness), daemons included (Codex app server, OpenCode server, dsh web) | AI agents dropdown | grey sparkle, no number, when none runs; tooltip names the daemons |
 | System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fuller of `/` and `/home`) | system activity dropdown | temperature (CPU package) yellow at ≥ 70 °C, red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % (defaults; settings, Thresholds page) |
 | Status button [`modules/StatusButton.qml`] | Wi-Fi or Ethernet state, Bluetooth (when on), volume, battery % | control center | on battery power, the battery icon and % blink on a white background at 20–11 % and on red at ≤ 10 % (defaults; settings, Thresholds page); bolt while charging |
 | Bell [`modules/BellButton.qml`] | unread count; crossed out under Do Not Disturb | notification center | right click: toggle Do Not Disturb |
@@ -68,6 +69,19 @@ the bar, or Escape closes it.
 - A bar per CPU thread, on a track.
 - Usage of `/` and `/home`.
 - "Open Process Monitor": `alacritty -e htop`.
+
+### AI agents [`modules/AgentsPanel.qml`]
+
+- A card per agent with its mark (Claude Code: Anthropic, Codex: OpenAI,
+  OpenCode, DeepSeek Harness: DeepSeek) and one row per session: its working directory, the full path and the terminal
+  (`pts/N`, or "no terminal" for a session started by a script or an
+  editor), how long it runs.
+- An agent's own child processes count as its session, not as new ones.
+- "Background daemons": Codex app server (`codex app-server` and its
+  helper, one row per directory), OpenCode server (`opencode serve`,
+  `opencode web`) and DeepSeek Harness web server (`dsh web`), with their
+  process count.
+- Updated every 5 s and on open.
 
 ### Window menu [`modules/WindowMenu.qml`]
 

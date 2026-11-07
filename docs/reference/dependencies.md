@@ -41,6 +41,7 @@ matching value or control does not work.
 | `iw` | `iw` | `Services.Network` (SSID, signal) |
 | `ip` | `iproute2` | `Services.Network` (change events) |
 | `df` | `coreutils` | `Services.Disk` |
+| `ps`, `readlink`, `sh` | `procps-ng`, `coreutils`, `bash` | `Services.Agents` (agent processes and their directories) |
 | `date`, `sh` | `coreutils`, `bash` | `Services.Time` (zone offsets; reads `tzdata`'s `/usr/share/zoneinfo`) |
 | `grep` | `grep` | `Services.Temperature` (finds the zone at start) |
 | `busctl`, `udevadm`, `systemctl` | `systemd` | Wi-Fi (iwd D-Bus), backlight events, session actions |
@@ -56,6 +57,10 @@ matching value or control does not work.
 
 Fonts and icons: Adwaita Sans (`adwaita-fonts`), the Adwaita icon theme
 (`adwaita-icon-theme`).
+The agent marks (Anthropic, OpenAI, OpenCode, DeepSeek) in
+`lib/iconpaths.js` are path data copied from
+[Simple Icons](https://simpleicons.org) (CC0; the marks stay their
+owners' trademarks).
 
 ## Qt tooling
 

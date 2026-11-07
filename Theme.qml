@@ -84,6 +84,8 @@ Singleton {
     readonly property int calendarWidth: 380
     readonly property int controlCenterWidth: 420
     readonly property int systemPanelWidth: 400
+    readonly property int agentsPanelWidth: 400
+    readonly property int agentsRowIconSize: 16
     // An auto-scaled graph puts its highest value at this part of its height.
     readonly property real graphPeak: 0.95
     readonly property int graphHeight: 48

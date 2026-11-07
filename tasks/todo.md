@@ -14,6 +14,8 @@ it is done; the commit is the record.
 - [ ] Task 32: with an external monitor plugged in, notification popups,
   the OSD, the notification center and a polkit dialog appear on the
   screen with the focused window.
+- [ ] AI agents: a click on the sparkle in the bar opens the agents
+  dropdown under it; it closes on a click outside or Escape.
 
 ## Small, no task needed
 
