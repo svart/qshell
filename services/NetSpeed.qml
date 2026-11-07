@@ -17,8 +17,8 @@ Singleton {
     // Last 60 samples (2 minutes) of each.
     property var downHistory: []
     property var upHistory: []
-    // Shared top of the graph scale, at least 100 kB/s.
-    readonly property real graphMax: Graph.scaleMax([downHistory, upHistory], 100000)
+    // Shared top of the graph scale, at least 1 Mbit/s.
+    readonly property real graphMax: Graph.scaleMax([downHistory, upHistory], 125000)
 
     property var previous: null
 

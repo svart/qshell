@@ -22,14 +22,17 @@ TestCase {
         compare(Format.stateAtLeast(100, states), "critical");
     }
 
-    // Decimal prefixes, as network tools and browsers show transfer rates.
+    // Bytes in, bits out, with decimal prefixes, as link speeds are given.
     function test_rate() {
-        compare(Format.rate(0), "0 B/s");
-        compare(Format.rate(999.4), "999 B/s");
-        compare(Format.rate(1000), "1.0 kB/s");
-        compare(Format.rate(1234), "1.2 kB/s");
-        compare(Format.rate(56789000), "56.8 MB/s");
-        compare(Format.rate(2.5e9), "2.5 GB/s");
+        compare(Format.rate(0), "0 bit/s");
+        compare(Format.rate(124.9), "999 bit/s");
+        compare(Format.rate(124.95), "1.0 kbit/s");
+        compare(Format.rate(125), "1.0 kbit/s");
+        compare(Format.rate(1234), "9.9 kbit/s");
+        compare(Format.rate(7098625), "56.8 Mbit/s");
+        compare(Format.rate(124999), "1.0 Mbit/s");
+        compare(Format.rate(125000), "1.0 Mbit/s");
+        compare(Format.rate(312.5e6), "2.5 Gbit/s");
     }
 
     function test_thresholdOptions() {

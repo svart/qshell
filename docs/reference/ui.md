@@ -45,7 +45,8 @@ the bar, or Escape closes it.
 
 - Graphs for CPU, memory and temperature over the last 2 minutes.
 - Network: download (blue) and upload (green) of the default-route
-  interface over the last 2 minutes, on one scale (at least 100 kB/s).
+  interface over the last 2 minutes, on one scale (at least 1 Mbit/s). Rates are shown in
+  bits per second (kbit/s, Mbit/s).
 - A bar per CPU thread.
 - Usage of `/` and `/home`.
 - "Open Process Monitor": `alacritty -e htop`.

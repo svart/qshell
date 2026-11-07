@@ -197,7 +197,7 @@ Dropdown {
                         TextMetrics {
                             id: widest
                             font: rateText.font
-                            text: "000.0 MB/s"
+                            text: "000.0 Mbit/s"
                         }
                     }
                 }
