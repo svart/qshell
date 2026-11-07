@@ -21,7 +21,7 @@ One frosted strip along the top of every screen (`Bar.qml`).
 | Tray [`modules/Tray.qml`] | tray items except passive ones (and blueman's while Bluetooth is on) | menu for menu-only items, else activate | right click: menu; middle click: secondary action; scroll: sent to the item |
 | Layout pill [`modules/LayoutPill.qml`] | short keyboard layout name (`EN`) | next layout | — |
 | AI agents [`modules/AgentsButton.qml`] | sparkle and the number of running agents (Claude Code, Codex, OpenCode, DeepSeek Harness), daemons included (Codex app server, OpenCode server, dsh web) | AI agents dropdown | grey sparkle, no number, when none runs; tooltip names the daemons |
-| System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fuller of `/` and `/home`) | system activity dropdown | temperature (CPU package) yellow at ≥ 70 °C, red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % (defaults; settings, Thresholds page) |
+| System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fuller of `/` and `/home`); each number at least two digits wide, right-aligned, so 9 → 10 does not move the bar | system activity dropdown | temperature (CPU package) yellow at ≥ 70 °C, red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % (defaults; settings, Thresholds page) |
 | Status button [`modules/StatusButton.qml`] | Wi-Fi or Ethernet state, Bluetooth (when on), volume, battery % | control center | on battery power, the battery icon and % blink on a white background at 20–11 % and on red at ≤ 10 % (defaults; settings, Thresholds page); bolt while charging |
 | Bell [`modules/BellButton.qml`] | unread count; crossed out under Do Not Disturb | notification center | right click: toggle Do Not Disturb |
 

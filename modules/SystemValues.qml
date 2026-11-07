@@ -38,11 +38,21 @@ BarButton {
             color: parent.color
         }
 
+        // At least two digits wide, right-aligned, so 9% -> 10% does not
+        // move the bar.
         UiText {
             id: valueText
+            Layout.preferredWidth: twoDigits.advanceWidth
+            horizontalAlignment: Text.AlignRight
             color: parent.color
             font.weight: Font.Medium
             tabular: true
+
+            TextMetrics {
+                id: twoDigits
+                font: valueText.font
+                text: valueText.text.replace(/\d+/, d => d.padStart(2, "0"))
+            }
         }
     }
 
