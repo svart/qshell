@@ -44,21 +44,22 @@ the bar, or Escape closes it.
 ### System activity [`modules/SystemPanel.qml`]
 
 - Graphs for CPU, memory and temperature over the last 2 minutes. CPU
-  and memory have thin lines at 0 and 100 %.
+  has thin lines at 0 and 100 %.
 - Network: download (blue) and upload (green) of the default-route
   interface over the last 2 minutes, on one scale. Rates are shown in
   bits per second (kbit/s, Mbit/s).
 - Disk I/O: read (blue) and write (green) of the whole physical disks
   (partitions and mapped devices not counted twice), in kB/s and MB/s.
-- Temperature, network and disk I/O scale to their history: the highest
-  value at 95 % of the graph height; the top of the scale is at least
-  60 °C, 1 Mbit/s and 1 MB/s.
+- Memory, temperature, network and disk I/O scale to their history: the
+  highest value at 95 % of the graph height; the top of the scale is at
+  least 20 %, 60 °C, 1 Mbit/s and 1 MB/s.
 - On those graphs, a dashed line marks the highest value of the last 2
   minutes (grey; for temperature yellow or red when it reached a
-  threshold). Its value is written under the line, at the left or in the
-  first spot to the right where the curve leaves room. With no such
-  spot, the scale drops a little and the value goes above the line. No
-  line when the graph is flat: it would lie on the curve.
+  threshold; for memory red at 100 %). Its value is written under the
+  line, at the left or in the first spot to the right where the curve
+  leaves room. With no such spot, the scale drops a little and the value
+  goes above the line. No line when the graph is flat: it would lie on
+  the curve.
 - Temperature: the graph turns yellow above the warning threshold and red
   above the critical one. A dashed line in its color marks the highest
   threshold reached, unless it is within a few pixels of the highest

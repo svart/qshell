@@ -217,11 +217,23 @@ Dropdown {
             value: Services.Memory.stats.percent + "%"
         }
 
-        // Percent of total RAM: 100 is the top.
+        // Percent of total RAM, scaled to its history (at least 20 %). The
+        // highest-value line turns red when RAM was full.
         Graph {
+            id: memoryGraph
+
             Layout.fillWidth: true
             values: Services.Memory.history
-            guides: [0, 100]
+            autoScale: true
+            floor: 20
+            thresholds: [
+                {
+                    name: "critical",
+                    value: 100,
+                    color: Theme.critical
+                }
+            ]
+            peakText: memoryGraph.peak + "%"
         }
     }
 
