@@ -64,7 +64,7 @@ icon) stays a floating card.
   (partitions and mapped devices not counted twice), in kB/s and MB/s.
 - Memory, temperature, network and disk I/O scale to their history: the
   highest value at 95 % of the graph height; the top of the scale is at
-  least 20 %, 60 °C, 1 Mbit/s and 1 MB/s.
+  least 20 %, 60 °C, 10 kbit/s and 1 MB/s.
 - On those graphs, a dashed line marks the highest value of the last 2
   minutes (grey; for temperature yellow or red when it reached a
   threshold; for memory red at 100 %). Its value is written under the

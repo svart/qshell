@@ -277,7 +277,7 @@ Dropdown {
         rates: [Services.NetSpeed.down, Services.NetSpeed.up]
         histories: [Services.NetSpeed.downHistory, Services.NetSpeed.upHistory]
         bits: true
-        floor: 125000 // 1 Mbit/s
+        floor: 1250 // 10 kbit/s
     }
 
     RateCard {
