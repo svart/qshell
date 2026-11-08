@@ -151,18 +151,22 @@ the first; files, folders and projects are planned
 - An item is a plain object: `key`, `title`, `subtitle` (next to the
   title in the list view; under it in the icons view, for every kind
   but `app`), `icon` (theme name or absolute path), `terms` (lower-case extra words to match:
-  keywords, generic name, id), `kind` (the label at the right of the row,
-  from `modules/Launcher.qml`), `hideWhenEmpty` (not listed for an empty
-  query), `titleRequired` (shown only when a query word hits the title),
-  plus the provider's own fields for `activate`.
+  keywords, generic name, id), `kind` (which tab shows it, and the verb
+  for Enter), `group` (sorts an empty tab: an action's app), plus the
+  provider's own fields for `activate`.
+- Tabs are in `Launcher.tabs`: an id and the kinds it shows. Each tab
+  ranks on its own, so strong matches in one never hide weak ones in
+  another, and every tab shows its count. A new kind joins a tab or adds
+  one (its label in `modules/LauncherCard.qml`).
 - A source too large to list up front (files) implements
   `search(query)`: the launcher calls it on every query change, and the
   provider sets `items` when its answer arrives (debounce and cancel
   inside the provider).
-- `lib/launcher.js` ranks every provider's items together: match quality
-  in tiers (whole title, start, word start, initials, substring, letters
-  in order), then usage. So a new provider brings no new UI or ranking
-  code: one service, one entry in `providers`, one `kind` label.
+- `lib/launcher.js` ranks every provider's items of a tab's kinds
+  together: match quality in tiers (whole title, start, word start,
+  initials, substring, letters in order), then usage. So a new provider
+  brings no new UI or ranking code: one service, one entry in
+  `providers`, one tab or a place in one.
 
 ## Where to go next
 

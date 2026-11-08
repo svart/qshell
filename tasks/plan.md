@@ -39,10 +39,11 @@ Provider contract (what a new source implements):
   not per keystroke); open in the editor or in a terminal there.
 - **Personal commands**: a small list in `config.json` (title, command).
 
-Each is one service, one entry in `Launcher.providers`, one `kind`
-label. Decide then: section headers once two providers compete for the
-top rows; a second key (Ctrl+Enter) for an item's other action; a
-per-query memory (the item picked for "f" ranks first for "f").
+Each is one service, one entry in `Launcher.providers`, and a tab in
+`Launcher.tabs` (Files, Projects) with its label. Decide then: a second
+key (Ctrl+Enter) for an item's other action (open a folder in a
+terminal); a per-query memory (the item picked for "f" ranks first for
+"f").
 
 ## Earlier: settings window, then idle and lock
 

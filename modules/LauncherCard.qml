@@ -1,5 +1,6 @@
-// The launcher's card: search field, results as a list or as a grid of big
-// icons (the switch in the footer, Ctrl+1 / Ctrl+2; saved), key hints.
+// The launcher's card: search field, tabs (Applications, Actions; Alt+H/L
+// or Alt+Left/Right), results as a list or as a grid of big icons (the
+// switch in the footer, Ctrl+1 / Ctrl+2; saved), key hints.
 // State: services/Launcher.qml. A plain Item, shown by modules/Launcher.qml
 // (the layer window) and renderable in an offscreen preview. Type to
 // search; Up/Down, Ctrl+J/K, Ctrl+N/P, Page Up/Down select (a row or a
@@ -31,11 +32,16 @@ Rectangle {
     // The view that shows the results now.
     readonly property var resultView: grid ? gridView : list
 
-    // Per item kind: the label at the right of a row, the verb for Enter.
-    readonly property var kindLabels: ({
-            app: "Application",
-            action: "Action"
+    // Tab labels (tabs and their kinds: services/Launcher.qml).
+    readonly property var tabLabels: ({
+            apps: "Applications",
+            actions: "Actions"
         })
+    readonly property var placeholders: ({
+            apps: "Search applications",
+            actions: "Search actions"
+        })
+    // Per item kind: the verb for Enter.
     readonly property var kindVerbs: ({
             app: "Open",
             action: "Run"
@@ -193,11 +199,16 @@ Rectangle {
 
                 Keys.onPressed: event => {
                     const ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
+                    const alt = (event.modifiers & Qt.AltModifier) !== 0;
                     const k = event.key;
                     // One step down is a row: one result, or a grid row.
                     const down = root.grid ? Theme.launcherGridColumns : 1;
                     const page = root.grid ? Theme.launcherGridColumns * Theme.launcherGridRows : Theme.launcherListRows;
-                    if (k === Qt.Key_Down || ctrl && (k === Qt.Key_J || k === Qt.Key_N))
+                    if (alt && (k === Qt.Key_Left || k === Qt.Key_H))
+                        Services.Launcher.moveTab(-1);
+                    else if (alt && (k === Qt.Key_Right || k === Qt.Key_L))
+                        Services.Launcher.moveTab(1);
+                    else if (k === Qt.Key_Down || ctrl && (k === Qt.Key_J || k === Qt.Key_N))
                         root.move(down);
                     else if (k === Qt.Key_Up || ctrl && (k === Qt.Key_K || k === Qt.Key_P))
                         root.move(-down);
@@ -233,10 +244,69 @@ Rectangle {
                 UiText {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: field.text === ""
-                    text: "Search apps"
+                    text: root.placeholders[Services.Launcher.tab] ?? ""
                     color: Theme.textFaint
                     font.pixelSize: Theme.launcherFieldFontSize
                 }
+            }
+        }
+
+        // Tabs: one set of item kinds each, with the number of matches
+        // while searching (so a hit in the other tab is visible).
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.launcherPadding
+            Layout.rightMargin: Theme.launcherPadding
+            Layout.bottomMargin: Theme.launcherPadding
+            spacing: Theme.launcherTabSpacing
+
+            Repeater {
+                model: Services.Launcher.tabs
+
+                MouseArea {
+                    id: tabButton
+
+                    required property var modelData
+                    readonly property bool isCurrent: Services.Launcher.tab === modelData.id
+                    readonly property int count: Services.Launcher.tabResults[modelData.id]?.length ?? 0
+
+                    implicitWidth: tabContent.implicitWidth + 2 * Theme.launcherTabPaddingX
+                    implicitHeight: Theme.launcherTabHeight
+                    hoverEnabled: true
+                    onClicked: Services.Launcher.setTab(modelData.id)
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: Theme.launcherSwitchRadius
+                        color: tabButton.isCurrent ? Theme.launcherSwitchCurrent : tabButton.containsMouse ? Theme.hover : "transparent"
+                    }
+
+                    RowLayout {
+                        id: tabContent
+
+                        anchors.centerIn: parent
+                        spacing: Theme.launcherKeyGap
+
+                        UiText {
+                            text: root.tabLabels[tabButton.modelData.id] ?? tabButton.modelData.id
+                            color: tabButton.isCurrent ? Theme.text : Theme.textSecondary
+                            font.pixelSize: Theme.launcherTabLabelSize
+                            font.weight: tabButton.isCurrent ? Font.DemiBold : Font.Medium
+                        }
+
+                        UiText {
+                            visible: field.text !== ""
+                            text: String(tabButton.count)
+                            tabular: true
+                            color: Theme.textSecondary
+                            font.pixelSize: Theme.launcherKindSize
+                        }
+                    }
+                }
+            }
+
+            Item {
+                Layout.fillWidth: true
             }
         }
 
@@ -303,12 +373,6 @@ Rectangle {
                             color: Theme.textSecondary
                             font.pixelSize: Theme.launcherSubtitleSize
                             elide: Text.ElideRight
-                        }
-
-                        UiText {
-                            text: root.kindLabels[row.item.kind] ?? ""
-                            color: Theme.textFaint
-                            font.pixelSize: Theme.launcherKindSize
                         }
                     }
 
@@ -404,7 +468,13 @@ Rectangle {
             UiText {
                 anchors.centerIn: parent
                 visible: root.results.length === 0 && field.text !== ""
-                text: "No matches"
+                // Points to another tab that has matches.
+                text: {
+                    const launcher = Services.Launcher;
+                    const other = launcher.tabs.find(t => t.id !== launcher.tab && (launcher.tabResults[t.id]?.length ?? 0) > 0);
+                    const here = "No matches in " + (root.tabLabels[launcher.tab] ?? "");
+                    return other ? here + "  ·  " + launcher.tabResults[other.id].length + " in " + (root.tabLabels[other.id] ?? "") : here;
+                }
                 color: Theme.textSecondary
                 font.pixelSize: Theme.launcherTitleSize
             }
@@ -489,6 +559,11 @@ Rectangle {
             Hint {
                 key: root.grid ? "←↑↓→" : "↑↓"
                 text: "Select"
+            }
+
+            Hint {
+                key: "alt ←→"
+                text: "Tab"
             }
 
             Hint {

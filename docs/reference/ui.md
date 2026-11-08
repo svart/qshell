@@ -201,19 +201,22 @@ A correct password unlocks and ends the lock process.
 ## Launcher [`modules/Launcher.qml`]
 
 A frosted card in the upper third of the focused screen: the search
-field, the results as a list or as icons, a footer with the view switch
-and key hints. The card has one size in both views and for any number
-of results: switching views or typing never resizes it. Opens from `Mod+D` (niri) or IPC `launcher toggle`, always with
-an empty query, in the view chosen last (saved across restarts).
+field, the tabs, the results as a list or as icons, a footer with the
+view switch and key hints. The card has one size in both views, every
+tab and any number of results: switching or typing never resizes it.
+Opens from `Mod+D` (niri) or IPC `launcher toggle`, always with an empty
+query on the Applications tab, in the view chosen last (saved across
+restarts).
 
 | Part | Shows |
 |---|---|
-| List view: row | icon, title (matched letters bold), subtitle (generic name, or the comment), kind at the right ("Application", "Action"); 9 rows, more scroll |
+| Tabs | Applications, Actions (an app's extra entries: Firefox "New Private Window"); the current one filled; while searching, each with its number of matches |
+| List view: row | icon, title (matched letters bold), subtitle (an app's generic name or comment; an action's app); 9 rows, more scroll |
 | Icons view: cell | big icon, title under it (matched letters bold); for anything but an app also the subtitle (an action's app); 6 per row, 4 rows, more scroll (macOS Launchpad) |
 | Icons | the best installed file for the size shown on that screen: an SVG, else the smallest PNG at least that big (scaled down, never up); the theme's lookup only when no file is found |
-| Empty query | every application, most used first, then by name; no app actions |
-| No match | "No matches" |
-| Footer | left: the List / Icons switch; right: `↵` and the verb for the selection (Open, Run), the select keys, `esc` Clear or Close |
+| Empty query | every item of the tab, most used first, then by name (actions: grouped by their app) |
+| No match | "No matches in Applications", and the count of another tab that has matches ("· 6 in Actions") |
+| Footer | left: the List / Icons switch; right: `↵` and the verb for the selection (Open, Run), the select keys, `alt ←→` Tab, `esc` Clear or Close |
 
 Matching: every word of the query must match the title or a search term
 (keywords, generic name, id). In the title: whole title, its start, a
@@ -221,8 +224,8 @@ word start, initials ("vc" → Volume Control), from 3 letters a substring,
 and letters in order from a word start (only when nothing matches
 better). Search terms: only the whole term or its word starts. A query
 typed in the Russian layout also matches as if typed in the English one
-("ашку" → Firefox). App actions (Firefox "New Private Window") show only
-when a query word matches the action's name.
+("ашку" → Firefox). An action's search terms are its app's name:
+"firefox" in Actions lists every Firefox action.
 
 Order: match quality, then use (each launch counts, halving every
 14 days); ties go to the shorter title.
@@ -233,6 +236,8 @@ Order: match quality, then use (each launch counts, halving every
 | Down, Ctrl+J, Ctrl+N / Up, Ctrl+K, Ctrl+P | next / previous row (in the icons view: the cell below / above) |
 | Right, Ctrl+L / Left, Ctrl+H (icons view only) | next / previous cell; in the list view Right and Left move the text cursor |
 | Page Down / Page Up | one screen of results on / back (9 rows, or 4 rows of icons) |
+| Alt+L, Alt+Right / Alt+H, Alt+Left | next / previous tab (stops at the ends) |
+| click on a tab | that tab |
 | Ctrl+1 / Ctrl+2 | list view / icons view |
 | click on the switch | list view / icons view |
 | Enter | run the selected row and close |

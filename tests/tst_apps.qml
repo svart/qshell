@@ -30,8 +30,7 @@ TestCase {
         compare(it.subtitle, "Access and organize files", "comment when there is no generic name");
         compare(it.icon, "org.gnome.Nautilus");
         compare(it.kind, "app");
-        compare(it.hideWhenEmpty, false);
-        compare(it.titleRequired, false);
+        compare(it.group, "");
         compare(it.terms, ["folder", "manager", "nautilus", "org.gnome.nautilus"], "lower case, no duplicates");
     }
 
@@ -66,8 +65,7 @@ TestCase {
         compare(priv.icon, "private-icon");
         compare(items[1].icon, e.icon, "the app's icon when the action has none");
         compare(priv.kind, "action");
-        compare(priv.hideWhenEmpty, true);
-        compare(priv.titleRequired, true);
+        compare(priv.group, "Firefox");
         compare(priv.terms, ["firefox"]);
         compare(priv.command, ["/usr/lib/firefox/firefox", "--private-window"]);
         compare(priv.terminal, false);

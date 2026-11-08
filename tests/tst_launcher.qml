@@ -93,14 +93,6 @@ TestCase {
         compare(Launcher.scoreItem(["firefox", "zzz"], it), null);
     }
 
-    function test_scoreItem_titleRequired() {
-        // An app action shows only when a query word hits its own title.
-        const it = item("a", "New Private Window", { terms: ["firefox"], titleRequired: true });
-        compare(Launcher.scoreItem(["firefox"], it), null);
-        compare(Launcher.scoreItem(["fi"], it), null);
-        verify(Launcher.scoreItem(["firefox", "priv"], it) !== null);
-    }
-
     function test_scoreItem_titleOverTerms() {
         const byTitle = Launcher.scoreItem(["files"], item("a", "Files"));
         const byTerm = Launcher.scoreItem(["files"], item("b", "Nautilus", { terms: ["files"] }));
@@ -164,9 +156,33 @@ TestCase {
     // --- rank ---
 
     function test_rank_emptyQuery_usageThenName() {
-        const items = [item("b", "Beta"), item("a", "Alpha"), item("c", "Gamma"), item("x", "Hidden", { hideWhenEmpty: true })];
+        const items = [item("b", "Beta"), item("a", "Alpha"), item("c", "Gamma")];
         const usage = Launcher.recordUse({}, "apps:c", 0);
         compare(titles(Launcher.rank([{ id: "apps", items: items }], "", usage, 0)), ["Gamma", "Alpha", "Beta"]);
+    }
+
+    function test_rank_emptyQuery_byGroup() {
+        // An empty Actions tab lists each app's actions together.
+        const items = [item("1", "New Window", { group: "Firefox" }), item("2", "Configure", { group: "Flameshot" }), item("3", "Private Window", { group: "Firefox" })];
+        compare(titles(Launcher.rank([{ id: "apps", items: items }], "", {}, 0)), ["New Window", "Private Window", "Configure"]);
+    }
+
+    function test_rank_kinds() {
+        // One tab: only its kinds; "firefox" finds all Firefox actions by
+        // their app's name.
+        const items = [item("ff", "Firefox"), item("ff#p", "New Private Window", { kind: "action", terms: ["firefox"] }), item("ff#w", "New Window", { kind: "action", terms: ["firefox"] })];
+        const p = [{ id: "apps", items: items }];
+        compare(titles(Launcher.rank(p, "firefox", {}, 0, undefined, ["app"])), ["Firefox"]);
+        compare(titles(Launcher.rank(p, "firefox", {}, 0, undefined, ["action"])), ["New Window", "New Private Window"]);
+        compare(Launcher.rank(p, "", {}, 0, undefined, ["action"]).length, 2, "an empty query lists the tab's items");
+        compare(Launcher.rank(p, "firefox", {}, 0).length, 3, "no kinds: everything");
+    }
+
+    function test_rank_scatteredFallbackPerTab() {
+        // Strong app matches do not hide the only (scattered) action match.
+        const items = [item("t", "Terminal"), item("a#x", "Toggle Remote", { kind: "action" })];
+        const p = [{ id: "apps", items: items }];
+        compare(titles(Launcher.rank(p, "term", {}, 0, undefined, ["action"])), ["Toggle Remote"]);
     }
 
     function test_rank_matchQualityThenUsage() {

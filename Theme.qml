@@ -198,6 +198,12 @@ Singleton {
     readonly property int launcherGridLabelSize: Math.round(13 * launcherScale)
     readonly property int launcherGridCellPadding: Math.round(8 * launcherScale)
     readonly property int launcherGridGap: Math.round(6 * launcherScale)
+    // Tabs under the search field (Applications, Actions): pills like the
+    // view switch, a match count while searching.
+    readonly property int launcherTabHeight: Math.round(28 * launcherScale)
+    readonly property int launcherTabPaddingX: Math.round(12 * launcherScale)
+    readonly property int launcherTabSpacing: Math.round(4 * launcherScale)
+    readonly property int launcherTabLabelSize: Math.round(13 * launcherScale)
     // List / Icons switch at the left of the footer, drawn like
     // components/Segmented.qml.
     readonly property int launcherSwitchHeight: Math.round(24 * launcherScale)

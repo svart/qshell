@@ -141,11 +141,16 @@ with no password for local `wheel` users.
 - Opens on the focused screen from IPC (`launcher toggle`, bound to
   `Mod+D` in niri); a frosted card in the upper third, one search field,
   the results under it. The field never moves while the list changes.
-- One ranked list from every provider. A provider gives items (title,
-  subtitle, icon, search terms) and runs the chosen one; ranking, usage
-  history and the look are shared, so a new provider needs no UI change.
-- Applications provider: desktop entries (`DesktopEntries`) and their
-  actions (Firefox "New Private Window"); actions show only for a query.
+- Tabs under the field, one set of item kinds each: Applications and
+  Actions now (files, projects later). Each tab ranks on its own; while
+  searching, every tab shows its number of matches. Alt+H / Alt+Left and
+  Alt+L / Alt+Right switch tabs; the launcher opens on Applications.
+- A provider gives items (title, subtitle, icon, search terms, kind) and
+  runs the chosen one; ranking, usage history and the look are shared, so
+  a new provider needs no UI change beyond its tab.
+- Applications provider: desktop entries (`DesktopEntries`) in
+  Applications, their actions (Firefox "New Private Window") in Actions,
+  found by their own name or their app's.
 - Matching: whole words, word starts, initials ("vc" → Volume Control),
   substrings and in-order letters, over the title and the search terms;
   every word of the query must match. Matched letters are bold. A query
@@ -156,8 +161,8 @@ with no password for local `wheel` users.
   are saved in `$XDG_STATE_HOME/qshell/launcher.json` (folder mode 700).
 - Two views, switched in the footer (or Ctrl+1 / Ctrl+2) and saved with
   the usage: a list of rows, and icons (a grid of big icons with names,
-  as macOS Launchpad). The card has one size in both views and for any
-  number of results.
+  as macOS Launchpad). The card has one size in both views, every tab and
+  any number of results.
 - Icons at the best quality installed: an SVG, else the smallest PNG at
   least as big as shown (device pixels), scaled down, never up.
 - Keys: type to search; Up/Down, Ctrl+J/K, Ctrl+N/P, Page Up/Down move

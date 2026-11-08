@@ -1,10 +1,12 @@
-// Launcher state: open or not, the query, ranked results from every
-// provider, the usage history that ranks them and the chosen view, both
-// saved in $XDG_STATE_HOME/qshell/launcher.json. Ranking: lib/launcher.js.
+// Launcher state: open or not, the query, the tab, ranked results from
+// every provider per tab, the usage history that ranks them and the chosen
+// view, both saved in $XDG_STATE_HOME/qshell/launcher.json. Ranking:
+// lib/launcher.js.
 // Providers and their contract: docs/explanation/architecture.md.
 //   qs -c qshell ipc call launcher toggle
 //   qs -c qshell ipc call launcher search fire
 //   qs -c qshell ipc call launcher view grid
+//   qs -c qshell ipc call launcher tab actions
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -21,10 +23,34 @@ Singleton {
     // Every source of items. A new one: a service with providerId, items,
     // activate() and optionally search(query).
     readonly property var providers: [LauncherApps]
-    readonly property var results: LauncherLib.rank(providers.map(p => ({
-                id: p.providerId,
-                items: p.items
-            })), query, usage, Date.now())
+    // Tabs in order, each with the item kinds it shows. A new provider adds
+    // a tab here (labels: modules/LauncherCard.qml) or joins one.
+    readonly property var tabs: [
+        {
+            id: "apps",
+            kinds: ["app"]
+        },
+        {
+            id: "actions",
+            kinds: ["action"]
+        }
+    ]
+    // The shown tab; the first one each time the launcher opens.
+    property string tab: "apps"
+    // Tab id → its ranked results (each tab ranks on its own: a weak match
+    // in one never hides behind strong ones in another).
+    readonly property var tabResults: {
+        const sources = providers.map(p => ({
+                    id: p.providerId,
+                    items: p.items
+                }));
+        const now = Date.now();
+        const out = {};
+        for (const t of tabs)
+            out[t.id] = LauncherLib.rank(sources, query, usage, now, undefined, t.kinds);
+        return out;
+    }
+    readonly property var results: tabResults[tab] ?? []
 
     // Usage key ("apps:firefox") → { s: decaying count, t: last use, ms }.
     property var usage: ({})
@@ -36,7 +62,19 @@ Singleton {
 
     function show() {
         query = "";
+        tab = tabs[0].id;
         open = true;
+    }
+
+    function setTab(id) {
+        if (tabs.some(t => t.id === id))
+            tab = id;
+    }
+
+    // The next (+1) or previous (-1) tab; stops at the ends.
+    function moveTab(step) {
+        const i = tabs.findIndex(t => t.id === tab);
+        tab = tabs[Math.max(0, Math.min(tabs.length - 1, i + step))].id;
     }
 
     function hide() {
@@ -137,8 +175,13 @@ Singleton {
             root.setView(name);
         }
 
-        // Opens with this query; returns the first results, one per line
-        // ("<kind>\t<title>\t<subtitle>"), for scripts and checks.
+        // "apps" or "actions"; other values are ignored.
+        function tab(id: string): void {
+            root.setTab(id);
+        }
+
+        // Opens with this query; returns the shown tab's first results, one
+        // per line ("<kind>\t<title>\t<subtitle>"), for scripts and checks.
         function search(text: string): string {
             root.show();
             root.query = text;
