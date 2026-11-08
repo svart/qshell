@@ -37,12 +37,12 @@ Singleton {
     readonly property color accentSoft: dark ? Qt.rgba(43 / 255, 120 / 255, 228 / 255, 0.24) : Qt.rgba(0, 98 / 255, 204 / 255, 0.14)
     readonly property color accentOutline: dark ? Qt.rgba(43 / 255, 120 / 255, 228 / 255, 0.65) : Qt.rgba(0, 98 / 255, 204 / 255, 0.45)
     // Translucent glass: the compositor blurs what is behind.
-    readonly property color glassBar: dark ? Qt.rgba(30 / 255, 30 / 255, 34 / 255, 0.55) : Qt.rgba(248 / 255, 248 / 255, 250 / 255, 0.66)
-    readonly property color glassPanel: dark ? Qt.rgba(30 / 255, 30 / 255, 34 / 255, 0.62) : Qt.rgba(248 / 255, 248 / 255, 250 / 255, 0.70)
+    readonly property color glassBar: dark ? Qt.rgba(30 / 255, 30 / 255, 34 / 255, 0.55) : Qt.rgba(248 / 255, 248 / 255, 250 / 255, 0.42)
+    readonly property color glassPanel: dark ? Qt.rgba(30 / 255, 30 / 255, 34 / 255, 0.62) : Qt.rgba(248 / 255, 248 / 255, 250 / 255, 0.48)
     readonly property color glassBorder: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
     readonly property color tile: dark ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.55)
     readonly property color text: dark ? "#ffffff" : "#1d1d1f"
-    readonly property color textSecondary: dark ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0, 0, 0, 0.55)
+    readonly property color textSecondary: dark ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0, 0, 0, 0.62)
     readonly property color textFaint: dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.36)
     readonly property color divider: dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
     readonly property color hover: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
