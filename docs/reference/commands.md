@@ -39,6 +39,8 @@ For a `make run` instance use `qs -p <repo> ipc …`.
 | `keepawake` | `toggle`, `get` | Keep Awake on/off (returns the new state) | `services/KeepAwake.qml` |
 | `settings` | `open`, `close`, `toggle` | the settings window | `modules/SettingsWindow.qml` |
 | `powerprofile` | `refresh` | re-read the platform profile now | `services/PowerProfile.qml` |
+| `launcher` | `toggle`, `open`, `close` | the launcher, on the focused screen; `open` starts with an empty query | `services/Launcher.qml` |
+| | `search <text>` | open with this query; return the first 10 results, one per line: kind, title, subtitle (tab-separated) | |
 
 Targets exist only while their feature is on (for example, no
 `notifications` with `QSHELL_NOTIFICATIONS=0`).

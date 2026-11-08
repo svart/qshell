@@ -7,7 +7,44 @@ criteria: [todo.md](todo.md). Decisions already taken:
 The first plan (waybar and mako replacement, bar redesign, Tasks 1–27)
 is done. Its task log is in git history: `git show d5f639d:tasks/todo.md`.
 
-## Now: settings window, then idle and lock
+## Now: launcher
+
+Status: **approved 2026-11-08** (replaces wofi; one look with the shell,
+live light/dark). Requirements: [SPEC](../docs/SPEC.md#launcher).
+
+The user will grow it with files and folders, projects and other
+personal sources. So the first version is built around providers, with
+applications as the first one.
+
+### Layers
+
+| Part | File | Knows |
+|---|---|---|
+| matching, ranking, usage decay, highlight, layout swap | `lib/launcher.js` | plain items; no QML |
+| desktop entry → items, launch command | `lib/apps.js` | entry fields; no QML |
+| open state, query, results, usage file, IPC `launcher` | `services/Launcher.qml` | the provider list |
+| applications provider | `services/LauncherApps.qml` | `DesktopEntries`, `Niri.action` |
+| the card, keys, mouse | `modules/Launcher.qml` | `Services.Launcher` only |
+
+Provider contract (what a new source implements):
+[architecture](../docs/explanation/architecture.md#the-launcher-and-its-providers).
+
+### Next providers (not built)
+
+- **Files and folders**: `search(query)` runs `fd` (or `plocate`) after a
+  short pause in typing, cancels the previous run; a prefix (`/`, `~`)
+  searches only them. Open with `xdg-open`; Enter on a folder could open
+  it in the file manager, a modifier in a terminal there.
+- **Projects**: git repos under `~/work` (a scan at start and on demand,
+  not per keystroke); open in the editor or in a terminal there.
+- **Personal commands**: a small list in `config.json` (title, command).
+
+Each is one service, one entry in `Launcher.providers`, one `kind`
+label. Decide then: section headers once two providers compete for the
+top rows; a second key (Ctrl+Enter) for an item's other action; a
+per-query memory (the item picked for "f" ranks first for "f").
+
+## Earlier: settings window, then idle and lock
 
 Status: **approved 2026-11-05**: dots changes, `swaylock/config`, the
 `qshell-idle` unit, the gear left of Lock; idle defaults below.

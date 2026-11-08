@@ -163,6 +163,8 @@ WAYLAND_DISPLAY=wayland-2 NIRI_SOCKET=$XDG_RUNTIME_DIR/niri.wayland-2.<pid>.sock
 
 ## Facts that cost time once
 
+- Saving only a `lib/*.js` file does not reload the shell (Quickshell
+  0.3.2): restart the instance, or save a QML file that imports it.
 - QML singletons are created on first use. An `IpcHandler` in a
   singleton exists only after something references it: `shell.qml`
   binds a property to such singletons.

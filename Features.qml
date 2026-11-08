@@ -24,4 +24,6 @@ Singleton {
     readonly property bool idle: Quickshell.env("QSHELL_IDLE") !== "0"
     // Volume/brightness/microphone on-screen display.
     readonly property bool osd: Quickshell.env("QSHELL_OSD") !== "0"
+    // Launcher (IPC `launcher`); owns the usage file launcher.json.
+    readonly property bool launcher: Quickshell.env("QSHELL_LAUNCHER") !== "0"
 }

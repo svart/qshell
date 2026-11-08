@@ -121,6 +121,21 @@ profile of that name. Sysfs has no change event for the profile, so the
 service reads it every second; TLP's own changes on plug and unplug show
 within a second.
 
+## The launcher starts apps through niri
+
+`Quickshell.execDetached` and `DesktopEntry.execute()` start a process
+inside `qshell.service`'s cgroup. A restart of the shell (a crash, or
+`systemctl --user restart qshell`) would then kill every app opened from
+the launcher. `niri msg action spawn` puts each app in its own systemd
+scope (`app-niri-<name>-<pid>.scope`), as niri's own key binds do. wofi
+had the problem in a smaller form: every app it started shared wofi's
+scope.
+
+The launcher is part of the shell, not an external program, for one
+look with live light/dark (no second copy of the palette), the blur
+qshell already asks niri for, and no start-up time: `Mod+D` only shows a
+surface in a running process.
+
 ## Menus drawn in QML
 
 Qt platform menus ignore the shell's font, and Wayland ignores

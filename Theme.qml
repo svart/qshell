@@ -151,6 +151,32 @@ Singleton {
     readonly property int osdIconSize: 22
     readonly property int osdDuration: 1500
     readonly property int osdFade: 150
+    // Launcher: a frosted card in the upper third of the focused screen
+    // (its top edge fixed, so the field never moves while the list grows);
+    // search field, results, a footer with key hints. Selection in
+    // accentSoft, matched letters bold.
+    readonly property int launcherWidth: 680
+    readonly property real launcherTop: 0.22
+    readonly property int launcherRadius: 18
+    readonly property int launcherPadding: 8
+    readonly property int launcherFieldHeight: 58
+    readonly property int launcherFieldFontSize: 20
+    readonly property int launcherFieldIconSize: 20
+    readonly property int launcherRowHeight: 46
+    readonly property int launcherRowRadius: 10
+    readonly property int launcherRowIconSize: 30
+    readonly property int launcherTitleSize: 15
+    readonly property int launcherSubtitleSize: 13
+    readonly property int launcherKindSize: 12
+    readonly property int launcherMaxRows: 8
+    readonly property int launcherFooterHeight: 34
+    readonly property int launcherKeySize: 11
+    readonly property int launcherAppear: 120
+    readonly property color launcherBackground: glassPanel
+    readonly property color launcherBorder: glassBorder
+    readonly property color launcherSelection: accentSoft
+    readonly property color launcherKeyFill: groupFill
+    readonly property color launcherKeyBorder: groupBorder
     // Wallpaper: default image (as swaybg had it); `qs ipc call wallpaper
     // set <path>` replaces it. The overview backdrop is a blurred, dimmed
     // copy (niri layer-rule place-within-backdrop on "qshell-backdrop").

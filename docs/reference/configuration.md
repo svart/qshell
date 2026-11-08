@@ -37,6 +37,7 @@ variable is `0`.
 | `QSHELL_WALLPAPER_BACKDROP` | the blurred overview backdrop only | needs the niri layer rule when on |
 | `QSHELL_IDLE` | writing `swayidle.conf` and restarting `qshell-idle.service` | `make run` sets `0` |
 | `QSHELL_BLUETOOTH` | Bluetooth in the status button and control center; blueman's tray icon shows again | — |
+| `QSHELL_LAUNCHER` | launcher and its IPC target | `make run` sets `0` |
 
 Also read: `QSHELL_CONFIG` and `XDG_CONFIG_HOME` (config file, see above), `NIRI_SOCKET` (set by niri; required), `XDG_STATE_HOME`
 (default `~/.local/state`), `HOME`.
@@ -78,6 +79,7 @@ In `$XDG_STATE_HOME/qshell/`, folder mode 700. Outside the repo.
 |---|---|---|
 | `notifications.json` | the newest 200 notifications, unread flags, Do Not Disturb | `services/Notifications.qml`, 500 ms after a change, atomic |
 | `wallpaper.json` | the path set over IPC | `services/Wallpaper.qml`, atomic |
+| `launcher.json` | launcher usage: per item a decaying count and the last use; the 300 most used | `services/Launcher.qml`, 500 ms after a launch, atomic |
 
 Delete `wallpaper.json` to go back to `Theme.wallpaper`. `appearance.json`
 from older versions is no longer read and can be deleted: light/dark is
@@ -126,6 +128,7 @@ For niri `layer-rule` matches.
 | `qshell-polkit` | polkit dialog |
 | `qshell-wallpaper` | wallpaper |
 | `qshell-backdrop` | blurred wallpaper for the overview backdrop |
+| `qshell-launcher` | launcher (full screen, transparent outside the card) |
 
 ## Theme settings
 

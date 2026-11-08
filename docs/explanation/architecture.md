@@ -14,7 +14,7 @@ reloads the running shell.
                        shell.qml  (ShellRoot)
           ┌───────────────┼─────────────────────────────┐
      Variants: one   LazyLoader per optional feature (Features.qml)
-     Bar per screen   notifications · OSD · polkit · wallpaper
+     Bar per screen   notifications · OSD · polkit · wallpaper · launcher
           │                     │
           ▼                     ▼
    ┌────────────── modules/ (visuals) ──────────────┐   components/
@@ -135,6 +135,33 @@ state with the running bar. Why apart:
 (`gsettings monitor`) and writes it from the tile and IPC; it keeps no
 state of its own. `Theme.qml` picks every color with `dark ? … : …`.
 Modules never check the mode themselves.
+
+## The launcher and its providers
+
+The launcher is one search over several sources. Each source is a
+*provider*: a service singleton listed in `Launcher.providers`
+(`services/Launcher.qml`). Applications (`services/LauncherApps.qml`) are
+the first; files, folders and projects are planned
+([plan](../../tasks/plan.md#now-launcher)). The split:
+
+- A provider only produces candidates and runs the chosen one. It has
+  `providerId` (short and stable: usage is saved under
+  `<providerId>:<item key>`, so a rename drops that history), `items`,
+  `activate(item)`, and optionally `search(query)`.
+- An item is a plain object: `key`, `title`, `subtitle`, `icon` (theme
+  name or absolute path), `terms` (lower-case extra words to match:
+  keywords, generic name, id), `kind` (the label at the right of the row,
+  from `modules/Launcher.qml`), `hideWhenEmpty` (not listed for an empty
+  query), `titleRequired` (shown only when a query word hits the title),
+  plus the provider's own fields for `activate`.
+- A source too large to list up front (files) implements
+  `search(query)`: the launcher calls it on every query change, and the
+  provider sets `items` when its answer arrives (debounce and cancel
+  inside the provider).
+- `lib/launcher.js` ranks every provider's items together: match quality
+  in tiers (whole title, start, word start, initials, substring, letters
+  in order), then usage. So a new provider brings no new UI or ranking
+  code: one service, one entry in `providers`, one `kind` label.
 
 ## Where to go next
 

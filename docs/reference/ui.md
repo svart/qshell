@@ -198,6 +198,46 @@ password field.
 
 A correct password unlocks and ends the lock process.
 
+## Launcher [`modules/Launcher.qml`]
+
+A frosted card in the upper third of the focused screen: the search
+field, up to 8 result rows (more scroll), a footer with key hints. The
+field stays in place while the list grows or shrinks. Opens from
+`Mod+D` (niri) or IPC `launcher toggle`, always with an empty query.
+
+| Part | Shows |
+|---|---|
+| Row | icon, title (matched letters bold), subtitle (generic name, or the comment), kind at the right ("Application", "Action") |
+| Empty query | every application, most used first, then by name; no app actions |
+| No match | "No matches" |
+| Footer | `↵` and the verb for the selected row (Open, Run), `↑↓` Select, `esc` Clear or Close |
+
+Matching: every word of the query must match the title or a search term
+(keywords, generic name, id). In the title: whole title, its start, a
+word start, initials ("vc" → Volume Control), from 3 letters a substring,
+and letters in order from a word start (only when nothing matches
+better). Search terms: only the whole term or its word starts. A query
+typed in the Russian layout also matches as if typed in the English one
+("ашку" → Firefox). App actions (Firefox "New Private Window") show only
+when a query word matches the action's name.
+
+Order: match quality, then use (each launch counts, halving every
+14 days); ties go to the shorter title.
+
+| Input | Does |
+|---|---|
+| typing | search |
+| Down, Ctrl+J, Ctrl+N / Up, Ctrl+K, Ctrl+P | next / previous row |
+| Page Down / Page Up | 8 rows on / back |
+| Enter | run the selected row and close |
+| Escape | clear the query; on an empty query, close |
+| pointer move over a row | select it |
+| click on a row | run it and close |
+| press outside the card | close |
+
+Apps start in their own systemd scope (they outlive a shell restart);
+`Terminal=true` apps run in `alacritty -e`.
+
 ## Light and dark
 
 The system color scheme (`org.gnome.desktop.interface color-scheme`):

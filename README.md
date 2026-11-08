@@ -14,7 +14,9 @@ the session:
   entries, Do Not Disturb;
 - **a polkit agent**: the password dialog for apps that need admin rights;
 - **an OSD** for volume, brightness and microphone keys;
-- **the wallpaper**, with a blurred copy in niri's overview.
+- **the wallpaper**, with a blurred copy in niri's overview;
+- **a launcher** for applications (files and projects later), ranked by
+  match and by how often you use each one.
 
 qshell targets one setup: Arch Linux, niri, iwd, PipeWire, TLP, and a
 laptop with one battery. It is not a general product. Requirements:
@@ -101,8 +103,8 @@ running shell. To remove: `systemctl --user disable --now qshell`, then
   Right click an app icon for the window menu, the bell for Do Not
   Disturb. Every input: [User interface](docs/reference/ui.md).
 - **Keys** (from the niri config): volume, brightness and mic keys show
-  the OSD; `Mod+N` opens the notification center, `Mod+Shift+N` toggles
-  Do Not Disturb.
+  the OSD; `Mod+D` opens the launcher; `Mod+N` opens the notification
+  center, `Mod+Shift+N` toggles Do Not Disturb.
 - **Scripts** talk to the running shell over IPC:
 
   ```sh

@@ -46,6 +46,16 @@ Mod+N       { spawn "qs" "-c" "qshell" "ipc" "call" "notifications" "toggle"; }
 Mod+Shift+N { spawn "qs" "-c" "qshell" "ipc" "call" "notifications" "toggleDnd"; }
 ```
 
+## Bind the launcher
+
+```kdl
+Mod+D { spawn "sh" "-c" "qs -c qshell ipc call launcher toggle || wofi -S drun"; }
+```
+
+If the shell is down, the IPC call fails and wofi opens instead (like the
+lock bind's swaylock fallback). Drop the `|| wofi …` part if wofi is not
+installed.
+
 ## Float the settings window
 
 The settings window is a normal window; without a rule niri tiles it.
@@ -76,7 +86,7 @@ layer-rule {
 // Frosted surfaces blur the windows below, not only the wallpaper
 // (niri's default blur is "xray").
 layer-rule {
-    match namespace="^qshell-(notifications|notification-center|osd|polkit)$"
+    match namespace="^qshell-(notifications|notification-center|osd|polkit|launcher)$"
     background-effect {
         xray false
     }

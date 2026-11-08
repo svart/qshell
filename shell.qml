@@ -46,6 +46,13 @@ ShellRoot {
         PolkitDialog {}
     }
 
+    // Launcher (Features.qml: off with QSHELL_LAUNCHER=0).
+    LazyLoader {
+        active: Features.launcher
+
+        Launcher {}
+    }
+
     // One bar per screen.
     Variants {
         model: Quickshell.screens

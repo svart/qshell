@@ -14,16 +14,16 @@ QML_FILES = $(shell find . -name "*.qml" -not -path "./.git/*")
 .PHONY: run run-full test lint fmt check install uninstall install-power-helper uninstall-power-helper
 
 # Run from the repo with hot reload (a second bar appears next to the installed one).
-# Without notifications, polkit agent, OSD and wallpaper: the installed
+# Without notifications, polkit agent, OSD, wallpaper and launcher: the installed
 # service owns them. Settings go to a scratch file, not the real config.
 run:
-	QSHELL_NOTIFICATIONS=0 QSHELL_POLKIT=0 QSHELL_OSD=0 QSHELL_WALLPAPER=0 QSHELL_IDLE=0 QSHELL_CONFIG=$${XDG_RUNTIME_DIR:-/tmp}/qshell-dev/config.json qs -p .
+	QSHELL_NOTIFICATIONS=0 QSHELL_POLKIT=0 QSHELL_OSD=0 QSHELL_WALLPAPER=0 QSHELL_IDLE=0 QSHELL_LAUNCHER=0 QSHELL_CONFIG=$${XDG_RUNTIME_DIR:-/tmp}/qshell-dev/config.json qs -p .
 
 # With every feature: stops the installed service while it runs and starts
 # it again on exit (also after Ctrl-C).
 run-full:
 	systemctl --user stop qshell.service
-	trap 'systemctl --user start qshell.service' EXIT INT TERM; QSHELL_NOTIFICATIONS=1 QSHELL_POLKIT=1 QSHELL_OSD=1 QSHELL_BLUETOOTH=1 QSHELL_WALLPAPER=1 qs -p .
+	trap 'systemctl --user start qshell.service' EXIT INT TERM; QSHELL_NOTIFICATIONS=1 QSHELL_POLKIT=1 QSHELL_OSD=1 QSHELL_BLUETOOTH=1 QSHELL_WALLPAPER=1 QSHELL_LAUNCHER=1 qs -p .
 
 # Unit tests for lib/*.js. Qt 6 tools live in $(QT_BIN); /usr/bin/qml* may be Qt 5.
 # Offscreen: tests need no display; on Wayland the runner sometimes waits ~20 s at startup.

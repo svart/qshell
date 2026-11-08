@@ -60,6 +60,8 @@ imported as `import qs.services as Services`.
 | `Time` | `SystemClock`; tzdata `zone.tab`, `iso3166.tab`; `date +%z` per zone; zones from `Config` | every minute (offsets of the added zones too); all offsets on `loadCatalogOffsets()` | — (bar zone and calendar zones) | `lib/tz.js` |
 | `Wallpaper` | `Theme.wallpaper`, `wallpaper.json` | on IPC | IPC `wallpaper` | `lib/wallpaper.js` |
 | `Wifi` | iwd over D-Bus (`busctl --json`) | only while the Wi-Fi page is open | power, scan, connect | `lib/iwd.js` |
+| `Launcher` | its providers; `launcher.json` | on query, provider change | open, close, run a result (records the use); IPC `launcher` | `lib/launcher.js` |
+| `LauncherApps` (launcher provider) | `DesktopEntries` (native) | on entry changes | start an app or action (`niri msg action spawn`) | `lib/apps.js` |
 | `Xkb` | `/usr/share/X11/xkb/rules/evdev.xml` | once | — | `lib/xkb.js` |
 
 ## Modules
@@ -80,6 +82,7 @@ imported as `import qs.services as Services`.
 | `Wallpaper` | background layer, overview backdrop | Wallpaper |
 | `LockView` | each screen of the lock screen (in `lock.qml`) | Auth, Faillock, CapsLock, Niri, Xkb, Wallpaper |
 | `SettingsWindow` (singleton) | own window; gear in `ControlCenter`, IPC `settings` | Config, Idle, Time |
+| `Launcher` | own layer on the focused screen; IPC `launcher` (`Mod+D`) | Launcher |
 
 ## Components
 

@@ -8,7 +8,8 @@ the requirements and constraints behind it.
 
 A personal desktop shell for niri, written in
 [Quickshell](https://quickshell.org) (QML), that gives the session its
-bar, notifications, polkit agent, OSD and wallpaper from one process.
+bar, notifications, polkit agent, OSD, wallpaper and launcher from one
+process.
 
 - One codebase and one theme for every surface.
 - A full restyle is cheap: it changes the theme and the module visuals,
@@ -23,9 +24,11 @@ bar, notifications, polkit agent, OSD and wallpaper from one process.
 In scope: the bar and its dropdowns, the control center, the notification
 daemon with popups and a center, the polkit agent, the volume, brightness
 and microphone OSD, the wallpaper with an overview backdrop, light and
-dark mode, a settings window for the user config file, a lock screen.
+dark mode, a settings window for the user config file, a lock screen, a
+launcher (applications now; files, folders and projects later, as more
+providers of the same search).
 
-Out of scope: an application launcher; a Wi-Fi
+Out of scope: a Wi-Fi
 picker for networks that need a passphrase (iwgtk; would need
 NetworkManager); per-monitor layouts beyond one bar per screen.
 
@@ -133,9 +136,36 @@ with no password for local `wheel` users.
   input. If the lock process dies, swaylock takes over (`OnFailure=`);
   niri keeps the session locked meanwhile.
 
+### Launcher
+
+- Opens on the focused screen from IPC (`launcher toggle`, bound to
+  `Mod+D` in niri); a frosted card in the upper third, one search field,
+  the results under it. The field never moves while the list changes.
+- One ranked list from every provider. A provider gives items (title,
+  subtitle, icon, search terms) and runs the chosen one; ranking, usage
+  history and the look are shared, so a new provider needs no UI change.
+- Applications provider: desktop entries (`DesktopEntries`) and their
+  actions (Firefox "New Private Window"); actions show only for a query.
+- Matching: whole words, word starts, initials ("vc" → Volume Control),
+  substrings and in-order letters, over the title and the search terms;
+  every word of the query must match. Matched letters are bold. A query
+  typed in the Russian layout also matches as if typed in the English
+  one.
+- Ranking: match quality first, then usage (decaying count, half-life
+  14 days); an empty query lists the most used first. Usage is saved in
+  `$XDG_STATE_HOME/qshell/launcher.json` (folder mode 700).
+- Keys: type to search; Up/Down, Ctrl+J/K, Ctrl+N/P, Page Up/Down move
+  the selection; Enter runs it; Escape clears the query, then closes.
+  Mouse: moving over a row selects it, click runs it, a click outside
+  the card closes.
+- Apps start through `niri msg action spawn`: each gets its own systemd
+  scope (`app-niri-*.scope`), so a restart of qshell does not kill them.
+  Terminal apps run in `alacritty -e`.
+
 ### Optional features
 
-Notifications, polkit, OSD, wallpaper, overview backdrop and Bluetooth can
+Notifications, polkit, OSD, wallpaper, overview backdrop, Bluetooth and the
+launcher can
 each be turned off with a `QSHELL_*` variable, so a development instance
 can run next to the installed one
 ([reference/configuration.md](reference/configuration.md)).
@@ -146,6 +176,7 @@ can run next to the installed one
 |---|---|---|
 | Workspaces, windows, keyboard layout | niri event stream on `$NIRI_SOCKET` (one `Socket`); actions via `niri msg` | one connection for all niri state, no polling |
 | App icons | `DesktopEntries` | native |
+| Launcher: applications | `DesktopEntries`; started with `niri msg action spawn` | native list; niri puts each app in its own systemd scope (`execDetached` would leave it in `qshell.service`) |
 | Tray | `SystemTray`; menus drawn in QML (`QsMenuOpener` + grabbing `PopupWindow`) | menus follow `Theme` (Qt platform menus ignore it) |
 | Audio | `Pipewire`; default sink set with `pactl` | native, event-driven |
 | Battery | `UPower` | event-driven |
@@ -177,6 +208,7 @@ Reasons in prose: [explanation/decisions.md](explanation/decisions.md).
 | Unknown keyboard layout | full layout name instead of a short code | no short name in the XKB registry |
 | OSD | only for key binds, not for changes from the control center or apps | the keys run their tools in niri |
 | Time zones | a DST change in an added zone shows within a minute | offsets are read once a minute |
+| Launcher | apps start without file arguments (`%f`, `%u` are dropped); the terminal for `Terminal=true` apps is fixed (`alacritty`) | `DesktopEntry.command` has no field codes; one terminal on this system |
 
 ## Code Style
 

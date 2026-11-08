@@ -17,5 +17,11 @@ it is done; the commit is the record.
 - [ ] AI agents: a click on the sparkle in the bar opens the agents
   dropdown under it; it closes on a click outside or Escape.
 
+- [ ] Launcher: `Mod+D` opens it on the focused screen; typing filters;
+  Up/Down, Ctrl+J/K, Ctrl+N/P and Page Up/Down move the selection; Enter
+  starts the app; Escape clears, then closes; a pointer move selects, a
+  click starts, a press outside closes; with fcitx5, typing in the field
+  works; windows behind the card look blurred (niri layer rule).
+
 ## Small, no task needed
 
