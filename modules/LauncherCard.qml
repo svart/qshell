@@ -1,0 +1,500 @@
+// The launcher's card: search field, results as a list or as a grid of big
+// icons (the switch in the footer, Ctrl+1 / Ctrl+2; saved), key hints.
+// State: services/Launcher.qml. A plain Item, shown by modules/Launcher.qml
+// (the layer window) and renderable in an offscreen preview. Type to
+// search; Up/Down, Ctrl+J/K, Ctrl+N/P, Page Up/Down select (a row or a
+// grid row), Left/Right and Ctrl+H/L too in the grid; Enter runs; Escape clears the
+// query, then closes. Moving the pointer over a result selects it, a click
+// runs it. The card keeps one size in both views and for any results.
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Widgets
+import qs
+import qs.components
+import qs.services as Services
+import "../lib/launcher.js" as LauncherLib
+import "../lib/apps.js" as AppsLib
+import "../lib/icons.js" as IconsLib
+
+Rectangle {
+    id: root
+
+    // Set by the window (modules/Launcher.qml): resets the selection,
+    // fades in and takes the keyboard each time it turns true.
+    property bool open: false
+    readonly property var results: Services.Launcher.results
+    property int selected: 0
+    readonly property var current: results[selected] ?? null
+    readonly property bool grid: Services.Launcher.view === "grid"
+    // The view that shows the results now.
+    readonly property var resultView: grid ? gridView : list
+
+    // Per item kind: the label at the right of a row, the verb for Enter.
+    readonly property var kindLabels: ({
+            app: "Application",
+            action: "Action"
+        })
+    readonly property var kindVerbs: ({
+            app: "Open",
+            action: "Run"
+        })
+
+    // Pointer position in the window at its last event; x < 0 = none yet
+    // since opening.
+    property point pointer: Qt.point(-1, -1)
+
+    // True when the pointer really moved since its last event. The first
+    // event after opening is the pointer entering the new surface (the
+    // card appeared under it), not a move.
+    function pointerMovedTo(p) {
+        const moved = pointer.x >= 0 && (p.x !== pointer.x || p.y !== pointer.y);
+        pointer = p;
+        return moved;
+    }
+
+    // A pointer event on a result: select it if the pointer really moved
+    // (the card appearing, or results scrolling, under a still pointer
+    // leave the selection alone).
+    function pointerSelect(area, mouse, index) {
+        if (pointerMovedTo(area.mapToItem(null, mouse.x, mouse.y)))
+            selected = index;
+    }
+
+    // An item's icon for `size` px on this screen: the best installed file
+    // (lib/icons.js: an SVG, or a PNG at least that big, scaled down), else
+    // Qt's theme lookup (nearest size).
+    // Device pixels per logical pixel on this card's screen (icons are
+    // picked for the real pixel size).
+    readonly property real dpr: Screen.devicePixelRatio
+
+    function iconSource(icon, size) {
+        const file = IconsLib.bestIcon(Services.IconFiles.index[icon], Math.ceil(size * dpr), Services.IconFiles.themes);
+        return file !== "" ? IconsLib.fileUrl(file) : AppsLib.iconSource(icon) || Quickshell.iconPath(icon, "application-x-executable");
+    }
+
+    function move(step) {
+        if (results.length > 0)
+            selected = Math.max(0, Math.min(results.length - 1, selected + step));
+    }
+
+    implicitHeight: column.implicitHeight
+    onOpenChanged: {
+        if (!open)
+            return;
+        selected = 0;
+        pointer = Qt.point(-1, -1);
+        appear.restart();
+        Qt.callLater(() => field.forceActiveFocus());
+    }
+    onResultsChanged: {
+        selected = 0;
+        resultView.positionViewAtBeginning();
+    }
+    onSelectedChanged: resultView.positionViewAtIndex(selected, ListView.Contain)
+    onGridChanged: Qt.callLater(() => resultView.positionViewAtIndex(selected, ListView.Contain))
+
+    component Key: Rectangle {
+        property alias text: keyLabel.text
+
+        implicitWidth: Math.max(implicitHeight, keyLabel.implicitWidth + 2 * Theme.launcherKeyPaddingX)
+        implicitHeight: keyLabel.implicitHeight + 2 * Theme.launcherKeyPaddingY
+        radius: Theme.launcherKeyRadius
+        color: Theme.launcherKeyFill
+        border.width: 1
+        border.color: Theme.launcherKeyBorder
+
+        UiText {
+            id: keyLabel
+            anchors.centerIn: parent
+            color: Theme.textSecondary
+            font.pixelSize: Theme.launcherKeySize
+        }
+    }
+
+    component Hint: RowLayout {
+        property alias key: hintKey.text
+        property alias text: hintLabel.text
+
+        spacing: Theme.launcherKeyGap
+
+        Key {
+            id: hintKey
+        }
+
+        UiText {
+            id: hintLabel
+            color: Theme.textSecondary
+            font.pixelSize: Theme.launcherKindSize
+        }
+    }
+
+    radius: Theme.launcherRadius
+    color: Theme.launcherBackground
+    border.width: 1
+    border.color: Theme.launcherBorder
+
+    // Fade only: no scale. The window's blur region (BackgroundEffect)
+    // follows the card's geometry, not a scale transform, so a card
+    // scaled while opening left an unblurred strip at its edges.
+    NumberAnimation {
+        id: appear
+
+        target: root
+        property: "opacity"
+        from: 0
+        to: 1
+        duration: Theme.launcherAppear
+        easing.type: Easing.OutCubic
+    }
+
+    // Presses on the card itself (padding, field) do not close it.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+    }
+
+    ColumnLayout {
+        id: column
+
+        width: parent.width
+        spacing: 0
+
+        // Search field.
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.preferredHeight: Theme.launcherFieldHeight
+            Layout.leftMargin: Theme.launcherSideMargin
+            Layout.rightMargin: Theme.launcherSideMargin
+            spacing: Theme.launcherFieldSpacing
+
+            Icon {
+                name: "search"
+                size: Theme.launcherFieldIconSize
+                color: Theme.textSecondary
+            }
+
+            TextInput {
+                id: field
+
+                Layout.fillWidth: true
+                text: Services.Launcher.query
+                color: Theme.text
+                selectionColor: Theme.accent
+                selectedTextColor: Theme.accentText
+                font.family: Theme.uiFontFamily
+                font.pixelSize: Theme.launcherFieldFontSize
+                clip: true
+                onTextChanged: {
+                    if (text !== Services.Launcher.query)
+                        Services.Launcher.query = text;
+                }
+
+                Keys.onPressed: event => {
+                    const ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
+                    const k = event.key;
+                    // One step down is a row: one result, or a grid row.
+                    const down = root.grid ? Theme.launcherGridColumns : 1;
+                    const page = root.grid ? Theme.launcherGridColumns * Theme.launcherGridRows : Theme.launcherListRows;
+                    if (k === Qt.Key_Down || ctrl && (k === Qt.Key_J || k === Qt.Key_N))
+                        root.move(down);
+                    else if (k === Qt.Key_Up || ctrl && (k === Qt.Key_K || k === Qt.Key_P))
+                        root.move(-down);
+                    else if (root.grid && (k === Qt.Key_Right || ctrl && k === Qt.Key_L))
+                        root.move(1);
+                    else if (root.grid && (k === Qt.Key_Left || ctrl && k === Qt.Key_H))
+                        root.move(-1);
+                    else if (k === Qt.Key_PageDown)
+                        root.move(page);
+                    else if (k === Qt.Key_PageUp)
+                        root.move(-page);
+                    else if (ctrl && k === Qt.Key_1)
+                        Services.Launcher.setView("list");
+                    else if (ctrl && k === Qt.Key_2)
+                        Services.Launcher.setView("grid");
+                    else if (k === Qt.Key_Return || k === Qt.Key_Enter)
+                        Services.Launcher.activate(root.current);
+                    else if (k === Qt.Key_Escape) {
+                        // Through the service: assigning field.text
+                        // would break the field's binding to the query.
+                        if (field.text !== "")
+                            Services.Launcher.query = "";
+                        else
+                            Services.Launcher.hide();
+                    } else if (k === Qt.Key_Tab || k === Qt.Key_Backtab) {
+                        // Keeps focus in the field (the only focus while
+                        // the launcher holds the keyboard).
+                    } else
+                        return;
+                    event.accepted = true;
+                }
+
+                UiText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: field.text === ""
+                    text: "Search apps"
+                    color: Theme.textFaint
+                    font.pixelSize: Theme.launcherFieldFontSize
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
+            color: Theme.divider
+        }
+
+        // Results: one height in both views and for any number of
+        // results, so the card keeps its size.
+        Item {
+            Layout.fillWidth: true
+            Layout.preferredHeight: Theme.launcherResultsHeight + 2 * Theme.launcherPadding
+
+            ListView {
+                id: list
+
+                anchors.fill: parent
+                anchors.leftMargin: Theme.launcherPadding
+                anchors.rightMargin: Theme.launcherPadding
+                topMargin: Theme.launcherPadding
+                bottomMargin: Theme.launcherPadding
+                visible: !root.grid
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                // Only the shown view builds delegates.
+                model: root.grid ? [] : root.results
+
+                delegate: Rectangle {
+                    id: row
+
+                    required property var modelData
+                    required property int index
+                    readonly property var item: modelData.item
+
+                    width: ListView.view.width
+                    height: Theme.launcherRowHeight
+                    radius: Theme.launcherRowRadius
+                    color: index === root.selected ? Theme.launcherSelection : "transparent"
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: Theme.launcherRowPadding
+                        anchors.rightMargin: Theme.launcherRowPadding
+                        spacing: Theme.launcherRowSpacing
+
+                        IconImage {
+                            implicitSize: Theme.launcherRowIconSize
+                            source: root.iconSource(row.item.icon, Theme.launcherRowIconSize)
+                        }
+
+                        UiText {
+                            Layout.maximumWidth: row.width * 0.6
+                            text: LauncherLib.highlight(row.item.title, row.modelData.positions)
+                            textFormat: Text.StyledText
+                            font.pixelSize: Theme.launcherTitleSize
+                            elide: Text.ElideRight
+                        }
+
+                        UiText {
+                            Layout.fillWidth: true
+                            text: row.item.subtitle
+                            color: Theme.textSecondary
+                            font.pixelSize: Theme.launcherSubtitleSize
+                            elide: Text.ElideRight
+                        }
+
+                        UiText {
+                            text: root.kindLabels[row.item.kind] ?? ""
+                            color: Theme.textFaint
+                            font.pixelSize: Theme.launcherKindSize
+                        }
+                    }
+
+                    MouseArea {
+                        id: rowArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onPositionChanged: mouse => root.pointerSelect(rowArea, mouse, row.index)
+                        onClicked: Services.Launcher.activate(row.modelData)
+                    }
+                }
+            }
+
+            // Icons view (macOS Launchpad): big icon, name under it; a
+            // second line only for items that are not apps (an action's
+            // app, later a file's folder).
+            GridView {
+                id: gridView
+
+                anchors.fill: parent
+                anchors.leftMargin: Theme.launcherPadding
+                anchors.rightMargin: Theme.launcherPadding
+                topMargin: Theme.launcherPadding
+                bottomMargin: Theme.launcherPadding
+                visible: root.grid
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                cellWidth: Math.floor(width / Theme.launcherGridColumns)
+                cellHeight: Theme.launcherGridCellHeight
+                model: root.grid ? root.results : []
+
+                delegate: Item {
+                    id: cell
+
+                    required property var modelData
+                    required property int index
+                    readonly property var item: modelData.item
+
+                    width: GridView.view.cellWidth
+                    height: GridView.view.cellHeight
+
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: Theme.launcherGridGap / 2
+                        radius: Theme.launcherRowRadius
+                        color: cell.index === root.selected ? Theme.launcherSelection : "transparent"
+                    }
+
+                    // Centered with the second line's room kept in every
+                    // cell, so the icons of a row line up.
+                    ColumnLayout {
+                        x: Theme.launcherGridCellPadding
+                        y: Math.round((parent.height - height) / 2)
+                        width: parent.width - 2 * Theme.launcherGridCellPadding
+                        spacing: Theme.launcherGridGap
+
+                        IconImage {
+                            Layout.alignment: Qt.AlignHCenter
+                            implicitSize: Theme.launcherGridIconSize
+                            source: root.iconSource(cell.item.icon, Theme.launcherGridIconSize)
+                        }
+
+                        UiText {
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            text: LauncherLib.highlight(cell.item.title, cell.modelData.positions)
+                            textFormat: Text.StyledText
+                            font.pixelSize: Theme.launcherGridLabelSize
+                            elide: Text.ElideRight
+                        }
+
+                        UiText {
+                            Layout.fillWidth: true
+                            opacity: cell.item.kind !== "app" ? 1 : 0
+                            horizontalAlignment: Text.AlignHCenter
+                            text: cell.item.subtitle
+                            color: Theme.textSecondary
+                            font.pixelSize: Theme.launcherKindSize
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    MouseArea {
+                        id: cellArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onPositionChanged: mouse => root.pointerSelect(cellArea, mouse, cell.index)
+                        onClicked: Services.Launcher.activate(cell.modelData)
+                    }
+                }
+            }
+
+            UiText {
+                anchors.centerIn: parent
+                visible: root.results.length === 0 && field.text !== ""
+                text: "No matches"
+                color: Theme.textSecondary
+                font.pixelSize: Theme.launcherTitleSize
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
+            color: Theme.divider
+        }
+
+        // View switch, key hints.
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.preferredHeight: Theme.launcherFooterHeight
+            Layout.leftMargin: Theme.launcherSideMargin
+            Layout.rightMargin: Theme.launcherSideMargin
+            spacing: Theme.launcherHintSpacing
+
+            // List / Icons, like components/Segmented.qml with icons.
+            Rectangle {
+                implicitWidth: 2 * Theme.launcherSwitchButtonWidth + 3 * Theme.launcherSwitchInset
+                implicitHeight: Theme.launcherSwitchHeight
+                radius: Theme.launcherSwitchRadius
+                color: Theme.launcherSwitchFill
+
+                Row {
+                    anchors.fill: parent
+                    anchors.margins: Theme.launcherSwitchInset
+                    spacing: Theme.launcherSwitchInset
+
+                    Repeater {
+                        model: [
+                            {
+                                view: "list",
+                                icon: "list"
+                            },
+                            {
+                                view: "grid",
+                                icon: "grid"
+                            }
+                        ]
+
+                        MouseArea {
+                            id: segment
+
+                            required property var modelData
+                            readonly property bool isCurrent: Services.Launcher.view === modelData.view
+
+                            width: Theme.launcherSwitchButtonWidth
+                            height: parent.height
+                            hoverEnabled: true
+                            onClicked: Services.Launcher.setView(modelData.view)
+
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: Theme.launcherSwitchRadius - Theme.launcherSwitchInset
+                                color: segment.isCurrent ? Theme.launcherSwitchCurrent : segment.containsMouse ? Theme.hover : "transparent"
+                            }
+
+                            Icon {
+                                anchors.centerIn: parent
+                                name: segment.modelData.icon
+                                size: Theme.launcherSwitchIconSize
+                                color: segment.isCurrent ? Theme.text : Theme.textSecondary
+                            }
+                        }
+                    }
+                }
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
+
+            Hint {
+                visible: root.current !== null
+                key: "↵"
+                text: root.kindVerbs[root.current?.item.kind] ?? "Open"
+            }
+
+            Hint {
+                key: root.grid ? "←↑↓→" : "↑↓"
+                text: "Select"
+            }
+
+            Hint {
+                key: "esc"
+                text: field.text !== "" ? "Clear" : "Close"
+            }
+        }
+    }
+}

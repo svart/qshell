@@ -62,6 +62,7 @@ imported as `import qs.services as Services`.
 | `Wifi` | iwd over D-Bus (`busctl --json`) | only while the Wi-Fi page is open | power, scan, connect | `lib/iwd.js` |
 | `Launcher` | its providers; `launcher.json` | on query, provider change | open, close, run a result (records the use); IPC `launcher` | `lib/launcher.js` |
 | `LauncherApps` (launcher provider) | `DesktopEntries` (native) | on entry changes | start an app or action (`niri msg action spawn`) | `lib/apps.js` |
+| `IconFiles` | `find` over the icon themes and `/usr/share/pixmaps` | on `rescan()` (LauncherApps: at start and on entry changes) | — | `lib/icons.js` |
 | `Xkb` | `/usr/share/X11/xkb/rules/evdev.xml` | once | — | `lib/xkb.js` |
 
 ## Modules
@@ -82,7 +83,7 @@ imported as `import qs.services as Services`.
 | `Wallpaper` | background layer, overview backdrop | Wallpaper |
 | `LockView` | each screen of the lock screen (in `lock.qml`) | Auth, Faillock, CapsLock, Niri, Xkb, Wallpaper |
 | `SettingsWindow` (singleton) | own window; gear in `ControlCenter`, IPC `settings` | Config, Idle, Time |
-| `Launcher` | own layer on the focused screen; IPC `launcher` (`Mod+D`) | Launcher |
+| `Launcher`, `LauncherCard` | own layer on the focused screen (the window); the card in it is a plain Item, so a preview can render it | Launcher, IconFiles |
 
 ## Components
 
@@ -99,4 +100,5 @@ imported as `import qs.services as Services`.
 Shared helpers not tied to one service: `format.js` (templates,
 thresholds), `scroll.js` (wheel deltas to steps), `menu.js` (tray menu
 layout), `dropdown.js` (dropdown placement and outlines), `calendar.js` (month grid, ISO weeks), `iconpaths.js` (stroke
-icons), `appearance.js` (light/dark parsing).
+icons), `appearance.js` (light/dark parsing), `icons.js` (app icon files
+picked for quality).

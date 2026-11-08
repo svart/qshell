@@ -175,7 +175,11 @@ Singleton {
     readonly property int launcherTitleSize: Math.round(15 * launcherScale)
     readonly property int launcherSubtitleSize: Math.round(13 * launcherScale)
     readonly property int launcherKindSize: Math.round(12 * launcherScale)
-    readonly property int launcherMaxRows: 8
+    // The results area has one height in both views and for any number of
+    // results, so the card never changes size (switching views, typing).
+    readonly property int launcherResultsHeight: Math.round(414 * launcherScale)
+    // Rows the list shows (9), and the step of Page Up/Down there.
+    readonly property int launcherListRows: Math.floor(launcherResultsHeight / launcherRowHeight)
     readonly property int launcherFooterHeight: Math.round(34 * launcherScale)
     readonly property int launcherHintSpacing: Math.round(16 * launcherScale)
     readonly property int launcherKeySize: Math.round(11 * launcherScale)
@@ -184,6 +188,25 @@ Singleton {
     readonly property int launcherKeyPaddingX: Math.round(5 * launcherScale)
     readonly property int launcherKeyPaddingY: Math.round(2 * launcherScale)
     readonly property int launcherAppear: 120
+    // Icons view: a grid of big icons with the name under each
+    // (macOS Launchpad), launcherGridRows rows filling the results area,
+    // more scroll.
+    readonly property int launcherGridColumns: 6
+    readonly property int launcherGridRows: 4
+    readonly property int launcherGridCellHeight: Math.floor(launcherResultsHeight / launcherGridRows)
+    readonly property int launcherGridIconSize: Math.round(48 * launcherScale)
+    readonly property int launcherGridLabelSize: Math.round(13 * launcherScale)
+    readonly property int launcherGridCellPadding: Math.round(8 * launcherScale)
+    readonly property int launcherGridGap: Math.round(6 * launcherScale)
+    // List / Icons switch at the left of the footer, drawn like
+    // components/Segmented.qml.
+    readonly property int launcherSwitchHeight: Math.round(24 * launcherScale)
+    readonly property int launcherSwitchButtonWidth: Math.round(30 * launcherScale)
+    readonly property int launcherSwitchIconSize: Math.round(15 * launcherScale)
+    readonly property int launcherSwitchRadius: Math.round(7 * launcherScale)
+    readonly property int launcherSwitchInset: Math.round(2 * launcherScale)
+    readonly property color launcherSwitchFill: hover
+    readonly property color launcherSwitchCurrent: dark ? Qt.rgba(1, 1, 1, 0.22) : "#ffffff"
     readonly property color launcherBackground: glassPanel
     readonly property color launcherBorder: glassBorder
     readonly property color launcherSelection: accentSoft

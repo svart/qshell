@@ -1,9 +1,10 @@
 // Launcher state: open or not, the query, ranked results from every
-// provider, and the usage history that ranks them
-// ($XDG_STATE_HOME/qshell/launcher.json). Ranking: lib/launcher.js.
-// Providers and their contract: tasks/plan.md#provider-contract.
+// provider, the usage history that ranks them and the chosen view, both
+// saved in $XDG_STATE_HOME/qshell/launcher.json. Ranking: lib/launcher.js.
+// Providers and their contract: docs/explanation/architecture.md.
 //   qs -c qshell ipc call launcher toggle
 //   qs -c qshell ipc call launcher search fire
+//   qs -c qshell ipc call launcher view grid
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -15,6 +16,8 @@ Singleton {
 
     property bool open: false
     property string query: ""
+    // Result view: "list" (rows) or "grid" (big icons); saved.
+    property string view: "list"
     // Every source of items. A new one: a service with providerId, items,
     // activate() and optionally search(query).
     readonly property var providers: [LauncherApps]
@@ -25,7 +28,7 @@ Singleton {
 
     // Usage key ("apps:firefox") → { s: decaying count, t: last use, ms }.
     property var usage: ({})
-    property bool usageLoaded: false
+    property bool stateLoaded: false
     property bool stateDirReady: false
     readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/qshell"
     // Entries kept in the file: the most used.
@@ -38,6 +41,13 @@ Singleton {
 
     function hide() {
         open = false;
+    }
+
+    function setView(v) {
+        if (!LauncherLib.isView(v) || v === view)
+            return;
+        view = v;
+        saveTimer.restart();
     }
 
     function toggle() {
@@ -69,9 +79,12 @@ Singleton {
         id: saveTimer
         interval: 500
         onTriggered: {
-            // Before the first read, a write would drop the saved history.
-            if (root.usageLoaded && root.stateDirReady)
-                usageFile.setText(LauncherLib.serializeUsage(root.usage, Date.now(), root.usageCap));
+            // Before the first read, a write would drop the saved state.
+            if (root.stateLoaded && root.stateDirReady)
+                stateFile.setText(LauncherLib.serializeState({
+                    usage: root.usage,
+                    view: root.view
+                }, Date.now(), root.usageCap));
         }
     }
 
@@ -81,25 +94,27 @@ Singleton {
         onExited: code => {
             root.stateDirReady = code === 0;
             if (code !== 0)
-                console.warn("launcher: cannot create", root.stateDir, "- usage is not saved");
+                console.warn("launcher: cannot create", root.stateDir, "- usage and view are not saved");
         }
     }
 
     FileView {
-        id: usageFile
+        id: stateFile
 
         path: root.stateDir + "/launcher.json"
         atomicWrites: true
         printErrors: false
         onLoaded: {
             // Only the first read: later "loaded" signals follow our own writes.
-            if (root.usageLoaded)
+            if (root.stateLoaded)
                 return;
-            root.usage = LauncherLib.parseUsage(text());
-            root.usageLoaded = true;
+            const state = LauncherLib.parseState(text());
+            root.usage = state.usage;
+            root.view = state.view;
+            root.stateLoaded = true;
         }
-        onLoadFailed: root.usageLoaded = true
-        onSaveFailed: error => console.warn("launcher: cannot save usage:", FileViewError.toString(error))
+        onLoadFailed: root.stateLoaded = true
+        onSaveFailed: error => console.warn("launcher: cannot save state:", FileViewError.toString(error))
     }
 
     IpcHandler {
@@ -115,6 +130,11 @@ Singleton {
 
         function close(): void {
             root.hide();
+        }
+
+        // "list" or "grid"; other values are ignored.
+        function view(name: string): void {
+            root.setView(name);
         }
 
         // Opens with this query; returns the first results, one per line

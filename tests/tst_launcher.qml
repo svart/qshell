@@ -138,17 +138,27 @@ TestCase {
         let u = {};
         for (let i = 0; i < 5; i++)
             u = Launcher.recordUse(u, "k" + i, i * day);
-        const back = Launcher.parseUsage(Launcher.serializeUsage(u, 5 * day, 3));
-        compare(Object.keys(back).sort(), ["k2", "k3", "k4"], "keeps the highest");
-        compare(back.k4.t, 4 * day);
+        const back = Launcher.parseState(Launcher.serializeState({ usage: u, view: "grid" }, 5 * day, 3));
+        compare(Object.keys(back.usage).sort(), ["k2", "k3", "k4"], "keeps the highest");
+        compare(back.usage.k4.t, 4 * day);
+        compare(back.view, "grid");
     }
 
-    function test_parseUsage_garbage() {
-        compare(Launcher.parseUsage(""), {});
-        compare(Launcher.parseUsage("{broken"), {});
-        compare(Launcher.parseUsage(JSON.stringify({ version: 2, items: {} })), {});
-        const mixed = Launcher.parseUsage(JSON.stringify({ version: 1, items: { ok: { s: 2, t: 5 }, bad: { s: "x", t: 1 }, neg: { s: -1, t: 1 } } }));
-        compare(Object.keys(mixed), ["ok"]);
+    function test_parseState_garbage() {
+        const empty = { usage: {}, view: "list" };
+        compare(Launcher.parseState(""), empty);
+        compare(Launcher.parseState("{broken"), empty);
+        compare(Launcher.parseState(JSON.stringify({ version: 2, items: {} })), empty);
+        const mixed = Launcher.parseState(JSON.stringify({ version: 1, items: { ok: { s: 2, t: 5 }, bad: { s: "x", t: 1 }, neg: { s: -1, t: 1 } } }));
+        compare(Object.keys(mixed.usage), ["ok"]);
+    }
+
+    function test_parseState_view() {
+        compare(Launcher.parseState(JSON.stringify({ version: 1, items: {} })).view, "list", "files from before the switch");
+        compare(Launcher.parseState(JSON.stringify({ version: 1, items: {}, view: "tiles" })).view, "list", "unknown view");
+        compare(Launcher.parseState(JSON.stringify({ version: 1, view: "grid" })).view, "grid", "view without usage");
+        verify(Launcher.isView("list") && Launcher.isView("grid"));
+        verify(!Launcher.isView("icons") && !Launcher.isView(""));
     }
 
     // --- rank ---

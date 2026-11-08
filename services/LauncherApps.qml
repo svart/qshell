@@ -1,7 +1,7 @@
 // Launcher provider: applications from desktop entries, with their actions
 // (lib/apps.js). Apps start through niri (`spawn`), so each gets its own
 // systemd scope and outlives a restart of qshell. Provider contract:
-// tasks/plan.md#provider-contract.
+// docs/explanation/architecture.md.
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -36,6 +36,10 @@ Singleton {
     Timer {
         id: rebuild
         interval: 100
-        onTriggered: root.items = AppsLib.entryItems(DesktopEntries.applications.values)
+        onTriggered: {
+            root.items = AppsLib.entryItems(DesktopEntries.applications.values);
+            // New or removed apps bring new icons.
+            IconFiles.rescan();
+        }
     }
 }

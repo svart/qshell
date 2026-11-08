@@ -22,6 +22,10 @@ it is done; the commit is the record.
   starts the app; Escape clears, then closes; a pointer move selects, a
   click starts, a press outside closes; with fcitx5, typing in the field
   works; windows behind the card look blurred (niri layer rule).
+- [ ] Launcher icons view: the switch in the footer and Ctrl+1 / Ctrl+2
+  change the view; arrows move in the grid (Left/Right and Ctrl+H/L a
+  cell, Up/Down and Ctrl+J/K a row); the view stays after closing and after `systemctl --user restart
+  qshell`; the switch reads well in light mode.
 
 ## Small, no task needed
 

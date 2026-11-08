@@ -201,16 +201,19 @@ A correct password unlocks and ends the lock process.
 ## Launcher [`modules/Launcher.qml`]
 
 A frosted card in the upper third of the focused screen: the search
-field, up to 8 result rows (more scroll), a footer with key hints. The
-field stays in place while the list grows or shrinks. Opens from
-`Mod+D` (niri) or IPC `launcher toggle`, always with an empty query.
+field, the results as a list or as icons, a footer with the view switch
+and key hints. The card has one size in both views and for any number
+of results: switching views or typing never resizes it. Opens from `Mod+D` (niri) or IPC `launcher toggle`, always with
+an empty query, in the view chosen last (saved across restarts).
 
 | Part | Shows |
 |---|---|
-| Row | icon, title (matched letters bold), subtitle (generic name, or the comment), kind at the right ("Application", "Action") |
+| List view: row | icon, title (matched letters bold), subtitle (generic name, or the comment), kind at the right ("Application", "Action"); 9 rows, more scroll |
+| Icons view: cell | big icon, title under it (matched letters bold); for anything but an app also the subtitle (an action's app); 6 per row, 4 rows, more scroll (macOS Launchpad) |
+| Icons | the best installed file for the size shown on that screen: an SVG, else the smallest PNG at least that big (scaled down, never up); the theme's lookup only when no file is found |
 | Empty query | every application, most used first, then by name; no app actions |
 | No match | "No matches" |
-| Footer | `↵` and the verb for the selected row (Open, Run), `↑↓` Select, `esc` Clear or Close |
+| Footer | left: the List / Icons switch; right: `↵` and the verb for the selection (Open, Run), the select keys, `esc` Clear or Close |
 
 Matching: every word of the query must match the title or a search term
 (keywords, generic name, id). In the title: whole title, its start, a
@@ -227,12 +230,15 @@ Order: match quality, then use (each launch counts, halving every
 | Input | Does |
 |---|---|
 | typing | search |
-| Down, Ctrl+J, Ctrl+N / Up, Ctrl+K, Ctrl+P | next / previous row |
-| Page Down / Page Up | 8 rows on / back |
+| Down, Ctrl+J, Ctrl+N / Up, Ctrl+K, Ctrl+P | next / previous row (in the icons view: the cell below / above) |
+| Right, Ctrl+L / Left, Ctrl+H (icons view only) | next / previous cell; in the list view Right and Left move the text cursor |
+| Page Down / Page Up | one screen of results on / back (9 rows, or 4 rows of icons) |
+| Ctrl+1 / Ctrl+2 | list view / icons view |
+| click on the switch | list view / icons view |
 | Enter | run the selected row and close |
 | Escape | clear the query; on an empty query, close |
-| pointer move over a row | select it |
-| click on a row | run it and close |
+| pointer move over a result | select it (not when the card opens under a resting pointer) |
+| click on a result | run it and close |
 | press outside the card | close |
 
 Apps start in their own systemd scope (they outlive a shell restart);

@@ -41,6 +41,7 @@ For a `make run` instance use `qs -p <repo> ipc …`.
 | `powerprofile` | `refresh` | re-read the platform profile now | `services/PowerProfile.qml` |
 | `launcher` | `toggle`, `open`, `close` | the launcher, on the focused screen; `open` starts with an empty query | `services/Launcher.qml` |
 | | `search <text>` | open with this query; return the first 10 results, one per line: kind, title, subtitle (tab-separated) | |
+| | `view <list\|grid>` | show the results as a list or as icons; saved; other values are ignored | |
 
 Targets exist only while their feature is on (for example, no
 `notifications` with `QSHELL_NOTIFICATIONS=0`).

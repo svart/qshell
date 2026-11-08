@@ -148,8 +148,9 @@ the first; files, folders and projects are planned
   `providerId` (short and stable: usage is saved under
   `<providerId>:<item key>`, so a rename drops that history), `items`,
   `activate(item)`, and optionally `search(query)`.
-- An item is a plain object: `key`, `title`, `subtitle`, `icon` (theme
-  name or absolute path), `terms` (lower-case extra words to match:
+- An item is a plain object: `key`, `title`, `subtitle` (next to the
+  title in the list view; under it in the icons view, for every kind
+  but `app`), `icon` (theme name or absolute path), `terms` (lower-case extra words to match:
   keywords, generic name, id), `kind` (the label at the right of the row,
   from `modules/Launcher.qml`), `hideWhenEmpty` (not listed for an empty
   query), `titleRequired` (shown only when a query word hits the title),

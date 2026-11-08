@@ -76,7 +76,12 @@ works:
   namespace and output; `niri msg -j windows` gives a window's title,
   app id and whether it floats.
 - **A preview rendered to an image.** niri may tile a new window off the
-  visible area, so `grim` misses it. Let the preview save itself and quit:
+  visible area, so `grim` misses it. Let the preview save itself and quit.
+  Run it with `QT_QPA_PLATFORM=offscreen`: nothing opens on the screen and
+  nothing takes the keyboard (a surface with exclusive keyboard focus, such
+  as the launcher, catches whatever the user types meanwhile). `qs` warns
+  that Wayland is present; for a plain Item that is fine.
+  `modules/LauncherCard.qml` and `modules/LockView.qml` are Items for this:
 
   ```qml
   // <copy>/preview.qml, run with: qs -p <copy>/preview.qml

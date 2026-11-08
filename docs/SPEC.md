@@ -152,10 +152,18 @@ with no password for local `wheel` users.
   typed in the Russian layout also matches as if typed in the English
   one.
 - Ranking: match quality first, then usage (decaying count, half-life
-  14 days); an empty query lists the most used first. Usage is saved in
-  `$XDG_STATE_HOME/qshell/launcher.json` (folder mode 700).
+  14 days); an empty query lists the most used first. Usage and the view
+  are saved in `$XDG_STATE_HOME/qshell/launcher.json` (folder mode 700).
+- Two views, switched in the footer (or Ctrl+1 / Ctrl+2) and saved with
+  the usage: a list of rows, and icons (a grid of big icons with names,
+  as macOS Launchpad). The card has one size in both views and for any
+  number of results.
+- Icons at the best quality installed: an SVG, else the smallest PNG at
+  least as big as shown (device pixels), scaled down, never up.
 - Keys: type to search; Up/Down, Ctrl+J/K, Ctrl+N/P, Page Up/Down move
-  the selection; Enter runs it; Escape clears the query, then closes.
+  the selection (a grid row in the icons view; Left/Right and Ctrl+H/L
+  a cell there); Enter
+  runs it; Escape clears the query, then closes.
   Mouse: moving over a row selects it, click runs it, a click outside
   the card closes.
 - Apps start through `niri msg action spawn`: each gets its own systemd
@@ -176,6 +184,7 @@ can run next to the installed one
 |---|---|---|
 | Workspaces, windows, keyboard layout | niri event stream on `$NIRI_SOCKET` (one `Socket`); actions via `niri msg` | one connection for all niri state, no polling |
 | App icons | `DesktopEntries` | native |
+| Launcher icon files | `find` over the icon themes, the file picked in `lib/icons.js` | Qt's theme lookup takes the nearest installed size and scales it up |
 | Launcher: applications | `DesktopEntries`; started with `niri msg action spawn` | native list; niri puts each app in its own systemd scope (`execDetached` would leave it in `qshell.service`) |
 | Tray | `SystemTray`; menus drawn in QML (`QsMenuOpener` + grabbing `PopupWindow`) | menus follow `Theme` (Qt platform menus ignore it) |
 | Audio | `Pipewire`; default sink set with `pactl` | native, event-driven |

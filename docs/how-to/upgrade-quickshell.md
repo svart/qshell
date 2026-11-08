@@ -128,6 +128,8 @@ Bump the tested version in `README.md` ("Tested with"),
 | own matching and usage ranking | `lib/launcher.js` | a fuzzy finder (`FzyFinder` was an open PR) or usage sorting in `DesktopEntries` | compare on real queries; keep ours unless it is better (ours has tiers, layout swap, usage) |
 | the card only fades in, no zoom: a blur `Region { item }` follows the item's geometry, not a `scale` change, so a scaled card left an unblurred strip at its edges | `modules/Launcher.qml` (`appear`) | the region updates when the item's transform changes | a zoom-in may come back |
 | items rebuilt 100 ms after the last change (`values` changes once per entry while scanning) | `services/LauncherApps.qml` | one change signal per scan | drop the timer |
+| icon files picked by `lib/icons.js` (Qt's lookup behind `Quickshell.iconPath` takes the nearest installed size and scales it up) | `services/IconFiles.qml`, `lib/icons.js`, `modules/LauncherCard.qml` (`iconSource`) | `iconPath` or `IconImage` prefers SVG, or a raster at least the requested size | drop `IconFiles`, use `iconPath` |
+| `Screen.devicePixelRatio` (Qt) instead of the screen's own: lint does not know `devicePixelRatio` on Quickshell's screen type | `modules/LauncherCard.qml` (`dpr`) | the type info has it | optional |
 | `keywords`, `categories` copied with `Array.from` (type info says `QString`) | `lib/apps.js` | type info says a list | optional |
 
 ### Menus, icons and notifications

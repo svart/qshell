@@ -79,7 +79,7 @@ In `$XDG_STATE_HOME/qshell/`, folder mode 700. Outside the repo.
 |---|---|---|
 | `notifications.json` | the newest 200 notifications, unread flags, Do Not Disturb | `services/Notifications.qml`, 500 ms after a change, atomic |
 | `wallpaper.json` | the path set over IPC | `services/Wallpaper.qml`, atomic |
-| `launcher.json` | launcher usage: per item a decaying count and the last use; the 300 most used | `services/Launcher.qml`, 500 ms after a launch, atomic |
+| `launcher.json` | launcher usage (per item a decaying count and the last use; the 300 most used) and the view (`list` or `grid`) | `services/Launcher.qml`, 500 ms after a launch or a view change, atomic |
 
 Delete `wallpaper.json` to go back to `Theme.wallpaper`. `appearance.json`
 from older versions is no longer read and can be deleted: light/dark is
