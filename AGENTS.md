@@ -43,6 +43,9 @@ Guidance for agents working in this repository.
   them (`WAYLAND_DISPLAY=no-such-display … -C <file>`,
   `systemd-analyze --user verify`). swayidle commands run in `sh -c`:
   parenthesize after a `&&` guard.
+- A workaround for a Quickshell gap gets a row in
+  `docs/how-to/upgrade-quickshell.md` (and loses it when removed). After a
+  `quickshell` update, follow that page.
 - Use Qt 6 tools from `/usr/lib/qt6/bin`; `/usr/bin/qmllint` and
   `/usr/bin/qmlformat` are Qt 5 and pass everything.
 - `FileView.reload()` is asynchronous: read `text()` in `onLoaded`.

@@ -32,6 +32,8 @@ job. Pick the column that matches what you need now.
 - [How to change the look](how-to/change-the-look.md): colors, sizes,
   fonts, icons, light and dark.
 - [How to fix common problems](how-to/troubleshoot.md)
+- [How to check a new Quickshell release](how-to/upgrade-quickshell.md):
+  what to run after an update, and every workaround to re-check.
 
 ## Reference
 
@@ -75,6 +77,7 @@ a change lands, update the page that describes the changed fact:
 | a new or removed service, module, or `lib/` file | [reference/code-map.md](reference/code-map.md) |
 | a new external command or package | [reference/dependencies.md](reference/dependencies.md), README install line |
 | a layer namespace or a niri action | [how-to/configure-niri.md](how-to/configure-niri.md) |
+| a workaround for a Quickshell gap (added or removed) | [how-to/upgrade-quickshell.md](how-to/upgrade-quickshell.md#checklist) |
 | the layering rules or a cross-cutting mechanism | [explanation/architecture.md](explanation/architecture.md) |
 | a requirement, the scope, or a known limit | [SPEC.md](SPEC.md) |
 

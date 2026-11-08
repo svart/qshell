@@ -142,7 +142,7 @@ swaylock only as the fallback). Why:
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Quickshell is 0.x; an Arch update may break APIs | High | `make check` and a smoke run after each `quickshell` update; tested version in [reference/dependencies.md](../docs/reference/dependencies.md). No fallback bar or notification daemon; niri key binds work without the shell |
+| Quickshell is 0.x; an Arch update may break APIs | High | after each `quickshell` update: [how-to/upgrade-quickshell.md](../docs/how-to/upgrade-quickshell.md) (checks, smoke run, workarounds to re-check); tested version in [reference/dependencies.md](../docs/reference/dependencies.md). No fallback bar or notification daemon; niri key binds work without the shell |
 | Shell crash removes bar, notifications, polkit agent | Medium | systemd `Restart=on-failure`; key binds, swaylock and swayidle stay outside the shell |
 | A broken generated `swayidle.conf` leaves the session without auto-lock | Medium | generation in `lib/`, tested; check `systemctl --user is-active qshell-idle` after a change and show a failure on the settings page |
 | Notification history leaks private text | Medium | folder mode 700 under `$XDG_STATE_HOME`; 200 entries; outside the repo |
