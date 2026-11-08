@@ -26,6 +26,8 @@ Singleton {
     // The Add a time zone dialog is open; the zone picked in it.
     property bool adding: false
     property string pick: ""
+    // The DropdownRow whose list is open, or null.
+    property var choice: null
     readonly property string page: Services.Settings.page
     // Labels and icons of Services.Settings.pages, in its order.
     readonly property var pages: [
@@ -74,9 +76,14 @@ Singleton {
     onOpenChanged: {
         if (open && Features.idle)
             Services.Idle.checkService();
-        if (!open)
+        if (!open) {
             adding = false;
+            choice = null;
+        }
     }
+
+    // A page change over IPC leaves no list open on a hidden page.
+    onPageChanged: choice = null
 
     // A wallpaper to choose (a FolderListModel row): click uses it; the one
     // in use has an accent border and a check. Shows the file manager's
@@ -145,20 +152,20 @@ Singleton {
     }
 
     component PageTitle: UiText {
-        font.pixelSize: Theme.panelTitleSize + 4
+        font.pixelSize: Theme.settingsPageTitleSize
         font.weight: Font.DemiBold
     }
 
     component SectionTitle: UiText {
         Layout.topMargin: 10
-        font.pixelSize: Theme.panelSmallSize
+        font.pixelSize: Theme.settingsSmallSize
         font.weight: Font.DemiBold
         color: Theme.textSecondary
     }
 
     component Note: UiText {
         Layout.fillWidth: true
-        font.pixelSize: Theme.panelSmallSize
+        font.pixelSize: Theme.settingsSmallSize
         color: Theme.textSecondary
         wrapMode: Text.WordWrap
     }
@@ -199,7 +206,7 @@ Singleton {
             UiText {
                 Layout.fillWidth: true
                 text: switchRow.title
-                font.pixelSize: Theme.panelTextSize
+                font.pixelSize: Theme.settingsTextSize
             }
 
             Note {
@@ -230,7 +237,7 @@ Singleton {
         UiText {
             Layout.fillWidth: true
             text: choiceRow.title
-            font.pixelSize: Theme.panelTextSize
+            font.pixelSize: Theme.settingsTextSize
         }
 
         Note {
@@ -240,14 +247,90 @@ Singleton {
 
         Segmented {
             Layout.fillWidth: true
+            implicitHeight: Theme.settingsRowHeight
+            fontSize: Theme.settingsSmallSize
             options: choiceRow.options
             current: choiceRow.current
             onSelected: key => choiceRow.selected(key)
         }
     }
 
+    // Title and description on the left; on the right a button with the
+    // current option that opens the list of options (the window's
+    // choiceLayer, through root.choice).
+    component DropdownRow: RowLayout {
+        id: dropdownRow
+
+        property string title: ""
+        property string description: ""
+        property var options: []
+        property string current: ""
+        readonly property var currentOption: options.find(o => o.key === current)
+        readonly property bool isOpen: root.choice === dropdownRow
+        // The list opens under this item.
+        readonly property Item anchor: choiceButton
+        signal selected(string key)
+
+        Layout.fillWidth: true
+        spacing: 16
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 2
+
+            UiText {
+                Layout.fillWidth: true
+                text: dropdownRow.title
+                font.pixelSize: Theme.settingsTextSize
+            }
+
+            Note {
+                visible: dropdownRow.description !== ""
+                text: dropdownRow.description
+            }
+        }
+
+        MouseArea {
+            id: choiceButton
+
+            Layout.preferredWidth: Theme.settingsChoiceWidth
+            implicitHeight: Theme.settingsRowHeight
+            hoverEnabled: true
+            onClicked: root.choice = dropdownRow.isOpen ? null : dropdownRow
+
+            Rectangle {
+                anchors.fill: parent
+                radius: 10
+                color: choiceButton.pressed ? Theme.pressed : Theme.hover
+                border.width: 1
+                border.color: dropdownRow.isOpen ? Theme.accentOutline : choiceButton.containsMouse ? Theme.divider : "transparent"
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 12
+                spacing: 8
+
+                UiText {
+                    Layout.fillWidth: true
+                    text: dropdownRow.currentOption ? dropdownRow.currentOption.label : dropdownRow.current
+                    font.pixelSize: Theme.settingsSmallSize
+                    font.weight: Font.Medium
+                    elide: Text.ElideRight
+                }
+
+                Icon {
+                    name: "chevron-down"
+                    size: 18
+                    color: Theme.textSecondary
+                }
+            }
+        }
+    }
+
     // Idle times in minutes for one config key.
-    component MinutesRow: ChoiceRow {
+    component MinutesRow: DropdownRow {
         id: minutesRow
 
         property string key: ""
@@ -332,7 +415,7 @@ Singleton {
         property bool usable: true
 
         implicitWidth: Math.max(84, buttonLabel.implicitWidth + 28)
-        implicitHeight: 34
+        implicitHeight: Math.round(34 * Theme.settingsFontScale)
         enabled: usable
         hoverEnabled: true
         opacity: usable ? 1 : 0.45
@@ -347,7 +430,7 @@ Singleton {
             id: buttonLabel
             anchors.centerIn: parent
             text: dialogButton.label
-            font.pixelSize: Theme.panelSmallSize + 1
+            font.pixelSize: Theme.settingsButtonTextSize
             font.weight: Font.DemiBold
             color: dialogButton.primary ? Theme.accentText : Theme.text
         }
@@ -396,7 +479,7 @@ Singleton {
                     UiText {
                         Layout.fillWidth: true
                         text: zoneRow.zone.city
-                        font.pixelSize: Theme.panelTextSize
+                        font.pixelSize: Theme.settingsTextSize
                     }
 
                     Note {
@@ -448,7 +531,7 @@ Singleton {
         readonly property bool current: root.page === modelData.key
 
         Layout.fillWidth: true
-        implicitHeight: 36
+        implicitHeight: Theme.settingsRowHeight
         hoverEnabled: true
         onClicked: Services.Settings.page = modelData.key
 
@@ -472,7 +555,7 @@ Singleton {
             UiText {
                 Layout.fillWidth: true
                 text: pageButton.modelData.label
-                font.pixelSize: Theme.panelTextSize
+                font.pixelSize: Theme.settingsTextSize
                 font.weight: pageButton.current ? Font.DemiBold : Font.Normal
             }
         }
@@ -497,7 +580,9 @@ Singleton {
             Shortcut {
                 sequence: "Escape"
                 onActivated: {
-                    if (root.adding)
+                    if (root.choice)
+                        root.choice = null;
+                    else if (root.adding)
                         root.adding = false;
                     else
                         Services.Settings.open = false;
@@ -638,7 +723,7 @@ Singleton {
                                     id: addRow
 
                                     Layout.fillWidth: true
-                                    implicitHeight: 32
+                                    implicitHeight: Math.round(32 * Theme.settingsFontScale)
                                     hoverEnabled: true
                                     onClicked: root.adding = true
 
@@ -656,7 +741,7 @@ Singleton {
                                             Layout.fillWidth: true
                                             text: "Add a time zone"
                                             color: Theme.accent
-                                            font.pixelSize: Theme.panelTextSize
+                                            font.pixelSize: Theme.settingsTextSize
                                             font.weight: addRow.containsMouse ? Font.DemiBold : Font.Medium
                                         }
                                     }
@@ -785,6 +870,112 @@ Singleton {
                 }
             }
 
+            // ---- The open dropdown's list: over the window ----
+            Item {
+                id: choiceLayer
+
+                readonly property var row: root.choice
+                readonly property var options: row ? row.options : []
+                readonly property int gap: 4
+                // Under the button, or above it when the window has no
+                // room below. Set on open: the page does not scroll while
+                // the list is open, and a resize closes it.
+                property point at: Qt.point(0, 0)
+
+                function place() {
+                    const button = row.anchor;
+                    const p = button.mapToItem(choiceLayer, 0, 0);
+                    const below = p.y + button.height + gap;
+                    const fits = below + choiceList.height <= height - Theme.settingsPadding;
+                    at = Qt.point(p.x, fits ? below : Math.max(gap, p.y - gap - choiceList.height));
+                }
+
+                anchors.fill: parent
+                visible: row !== null
+                onRowChanged: {
+                    if (row)
+                        place();
+                }
+                onWidthChanged: root.choice = null
+                onHeightChanged: root.choice = null
+
+                // A click outside the list closes it; the page below does
+                // not scroll.
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.choice = null
+                    onWheel: wheel => wheel.accepted = true
+                }
+
+                Rectangle {
+                    id: choiceList
+
+                    x: choiceLayer.at.x
+                    y: choiceLayer.at.y
+                    width: Theme.settingsChoiceWidth
+                    // From the count, not the delegates: place() needs it
+                    // before the Repeater has built them.
+                    height: choiceLayer.options.length * Theme.settingsRowHeight + 12
+                    radius: 12
+                    color: Theme.settingsBackground
+                    border.width: 1
+                    border.color: Theme.glassBorder
+
+                    Column {
+                        x: 6
+                        y: 6
+                        width: parent.width - 12
+
+                        Repeater {
+                            model: choiceLayer.options
+
+                            MouseArea {
+                                id: option
+
+                                required property var modelData
+                                readonly property bool isCurrent: choiceLayer.row !== null && modelData.key === choiceLayer.row.current
+
+                                width: parent.width
+                                height: Theme.settingsRowHeight
+                                hoverEnabled: true
+                                onClicked: {
+                                    choiceLayer.row.selected(modelData.key);
+                                    root.choice = null;
+                                }
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: 8
+                                    color: option.isCurrent ? Theme.accentSoft : option.containsMouse ? Theme.hover : "transparent"
+                                }
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 10
+                                    anchors.rightMargin: 10
+                                    spacing: 8
+
+                                    UiText {
+                                        Layout.fillWidth: true
+                                        text: option.modelData.label
+                                        font.pixelSize: Theme.settingsSmallSize
+                                        font.weight: option.isCurrent ? Font.DemiBold : Font.Normal
+                                        elide: Text.ElideRight
+                                    }
+
+                                    Icon {
+                                        visible: option.isCurrent
+                                        name: "check"
+                                        size: 16
+                                        color: Theme.accent
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // ---- Add a time zone: a modal over the window ----
             Rectangle {
                 id: dialog
@@ -850,13 +1041,13 @@ Singleton {
 
                         UiText {
                             text: "Add a time zone"
-                            font.pixelSize: Theme.panelTitleSize
+                            font.pixelSize: Theme.settingsTitleSize
                             font.weight: Font.DemiBold
                         }
 
                         Rectangle {
                             Layout.fillWidth: true
-                            implicitHeight: 38
+                            implicitHeight: Math.round(38 * Theme.settingsFontScale)
                             radius: 10
                             color: Theme.tile
                             border.width: 1
@@ -884,7 +1075,7 @@ Singleton {
                                 selectionColor: Theme.accent
                                 selectedTextColor: Theme.accentText
                                 font.family: Theme.uiFontFamily
-                                font.pixelSize: Theme.panelTextSize
+                                font.pixelSize: Theme.settingsTextSize
                                 clip: true
                                 selectByMouse: true
                                 onTextChanged: root.pick = ""
@@ -899,7 +1090,7 @@ Singleton {
                                 visible: search.text === ""
                                 text: "City, country or UTC+3"
                                 color: Theme.textFaint
-                                font.pixelSize: Theme.panelTextSize
+                                font.pixelSize: Theme.settingsTextSize
                             }
                         }
 
@@ -919,7 +1110,7 @@ Singleton {
                                 readonly property var offset: Services.Time.catalogOffsets[modelData.id]
 
                                 width: list.width
-                                implicitHeight: 46
+                                implicitHeight: Math.round(46 * Theme.settingsFontScale)
                                 hoverEnabled: true
                                 onClicked: root.pick = modelData.id
                                 onDoubleClicked: root.addZone(modelData.id)
@@ -943,7 +1134,7 @@ Singleton {
                                         UiText {
                                             Layout.fillWidth: true
                                             text: result.modelData.city
-                                            font.pixelSize: Theme.panelTextSize
+                                            font.pixelSize: Theme.settingsTextSize
                                             elide: Text.ElideRight
                                         }
 
@@ -958,7 +1149,7 @@ Singleton {
                                     UiText {
                                         text: result.offset === undefined ? "" : Tz.utcLabel(result.offset)
                                         color: Theme.textSecondary
-                                        font.pixelSize: Theme.panelSmallSize
+                                        font.pixelSize: Theme.settingsSmallSize
                                         tabular: true
                                     }
                                 }

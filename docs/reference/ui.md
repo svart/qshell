@@ -165,8 +165,9 @@ Pages:
 ### Settings pages
 
 - **Lock and idle**: on battery and on AC, lock the screen, turn it off,
-  and suspend after a number of minutes since the last input (Never,
-  presets, or a value set by hand in `config.json`); the suspend row
+  and suspend after a number of minutes since the last input, each a
+  dropdown (Never, presets, or a value set by hand in `config.json`; a
+  click outside or Escape closes the list); the suspend row
   shows its time after the lock. Lock before sleep. A warning shows when
   `qshell-idle.service` is not running.
 - **Clock**: Local, then the added zones in the order added, then "Add a

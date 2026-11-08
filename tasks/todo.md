@@ -28,6 +28,10 @@ it is done; the commit is the record.
 - [ ] Settings, Wallpaper page: thumbnails with rounded corners (an
   offscreen preview cannot draw them); a click sets the wallpaper and
   moves the check; a picture added to the folder shows up.
+- [ ] Settings, Lock and idle: a click on a time opens its dropdown
+  under it (above when no room); a pick sets it and closes; a click
+  outside or Escape closes it (Escape again closes the window); the
+  larger text fits the 1140×900 window.
 - [ ] niri's Alt+Tab / Mod+Tab switcher: the highlight in the accent with
   rounded corners, in dark and in light mode.
 - [ ] Launcher tabs: Alt+L / Alt+Right and Alt+H / Alt+Left switch

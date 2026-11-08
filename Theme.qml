@@ -242,10 +242,22 @@ Singleton {
 
     // Settings window: a normal (opaque) window; niri floats it by title.
     readonly property string settingsTitle: "qshell settings"
-    readonly property int settingsWidth: 760
-    readonly property int settingsHeight: 600
+    readonly property int settingsWidth: 1140
+    readonly property int settingsHeight: 900
     readonly property int settingsSidebarWidth: 200
     readonly property int settingsPadding: 24
+    // Text in the settings window is the panels' text times this scale;
+    // rows and buttons that hold text grow with it.
+    readonly property real settingsFontScale: 1.3
+    readonly property int settingsPageTitleSize: Math.round((panelTitleSize + 4) * settingsFontScale)
+    readonly property int settingsTitleSize: Math.round(panelTitleSize * settingsFontScale)
+    readonly property int settingsTextSize: Math.round(panelTextSize * settingsFontScale)
+    readonly property int settingsSmallSize: Math.round(panelSmallSize * settingsFontScale)
+    readonly property int settingsButtonTextSize: Math.round((panelSmallSize + 1) * settingsFontScale)
+    readonly property int settingsRowHeight: Math.round(36 * settingsFontScale)
+    // A dropdown choice (Lock and idle): the button's width; the list
+    // under it is as wide.
+    readonly property int settingsChoiceWidth: 220
     readonly property color settingsBackground: dark ? "#1e1e22" : "#f5f5f7"
     readonly property color settingsSidebar: dark ? "#26262b" : "#ebebef"
     // Wallpaper page: thumbnails in columns, 16:9, the one in use with an

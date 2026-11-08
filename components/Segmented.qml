@@ -10,6 +10,7 @@ Rectangle {
     property var options: []
     property string current: ""
     property bool usable: true
+    property int fontSize: Theme.panelSmallSize
     signal selected(string key)
 
     implicitHeight: 36
@@ -47,7 +48,7 @@ Rectangle {
                 UiText {
                     anchors.centerIn: parent
                     text: segment.modelData.label
-                    font.pixelSize: Theme.panelSmallSize
+                    font.pixelSize: root.fontSize
                     font.weight: segment.isCurrent ? Font.DemiBold : Font.Medium
                     color: segment.modelData.enabled === false ? Theme.textFaint : Theme.text
                 }
