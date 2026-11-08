@@ -14,6 +14,8 @@ ShellRoot {
     readonly property bool settingsOpen: SettingsWindow.open
     // Idle setup (Features.qml: off with QSHELL_IDLE=0).
     readonly property bool idleSetup: Features.idle && Services.Idle.swayidleChecked
+    // niri theme file (Features.qml: off with QSHELL_NIRI_THEME=0).
+    readonly property bool niriTheme: Features.niriTheme && Services.NiriTheme.checked
 
     // Notifications (Features.qml: off with QSHELL_NOTIFICATIONS=0).
     LazyLoader {

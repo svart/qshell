@@ -15,7 +15,7 @@ this page helps you find the file. Layer rules:
 | `Features.qml` | on/off switches from `QSHELL_*` variables | — |
 | `Config.qml` | user settings from `config.json`: merged values, `set()` | `lib/` |
 | `lock.qml` | second entry point: the lock screen (`qshell-lock.service`) | modules, services |
-| `services/` | data singletons: state and actions, no visuals | `lib/`, other services; `Theme` only for timings and defaults (OSD duration, popup timeouts, default wallpaper) |
+| `services/` | data singletons: state and actions, no visuals | `lib/`, other services; `Theme` only for timings and defaults (OSD duration, popup timeouts, default wallpaper) and for the colors `NiriTheme` hands to niri |
 | `modules/` | visuals of the bar, dropdowns and surfaces | services, components, Theme |
 | `components/` | shared visual building blocks | Theme, `lib/`; services only in `NotificationCard`, `BluetoothDevices` and `FocusedPanelWindow` (Niri) |
 | `lib/` | pure JS (`.pragma library`): parsers, formatters, state reducers | nothing |
@@ -60,6 +60,7 @@ imported as `import qs.services as Services`.
 | `Time` | `SystemClock`; tzdata `zone.tab`, `iso3166.tab`; `date +%z` per zone; zones from `Config` | every minute (offsets of the added zones too); all offsets on `loadCatalogOffsets()` | — (bar zone and calendar zones) | `lib/tz.js` |
 | `Wallpaper` | `Theme.wallpaper`, `wallpaper.json` | on IPC | IPC `wallpaper`; the folder to choose from, thumbnail sources | `lib/wallpaper.js` |
 | `Settings` | — | — | settings window open, page; IPC `settings` | — |
+| `NiriTheme` | `Theme` (light/dark) | on change | writes `niri.kdl` for niri's window switcher; created from `shell.qml` when `Features.niriTheme` | `lib/niritheme.js` |
 | `LauncherCommands` (launcher provider) | Appearance, Notifications, KeepAwake, PowerProfile, Session, Settings, UPower | on their changes | run a command | `lib/commands.js` |
 | `Wifi` | iwd over D-Bus (`busctl --json`) | only while the Wi-Fi page is open | power, scan, connect | `lib/iwd.js` |
 | `Launcher` | its providers; `launcher.json` | on query, provider change | open, close, run a result (records the use); IPC `launcher` | `lib/launcher.js` |

@@ -24,6 +24,10 @@ Singleton {
     readonly property bool idle: Quickshell.env("QSHELL_IDLE") !== "0"
     // Volume/brightness/microphone on-screen display.
     readonly property bool osd: Quickshell.env("QSHELL_OSD") !== "0"
+    // niri theme file ($XDG_CONFIG_HOME/qshell/niri.kdl) for the
+    // recent-windows switcher. Off in the dev instance: it must not change
+    // the real niri look.
+    readonly property bool niriTheme: Quickshell.env("QSHELL_NIRI_THEME") !== "0"
     // Launcher (IPC `launcher`); owns the usage file launcher.json.
     readonly property bool launcher: Quickshell.env("QSHELL_LAUNCHER") !== "0"
 }

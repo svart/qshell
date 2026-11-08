@@ -221,6 +221,13 @@ Singleton {
     readonly property color launcherGlyphBorder: groupBorder
     readonly property color launcherKeyFill: groupFill
     readonly property color launcherKeyBorder: groupBorder
+    // niri's recent-windows switcher (Alt+Tab, Mod+Tab), themed through a
+    // generated include (services/NiriTheme.qml): the highlight behind the
+    // chosen window's preview in the accent, corners like the launcher.
+    readonly property color niriSwitcherHighlight: accentOutline
+    readonly property color niriSwitcherUrgent: Qt.rgba(critical.r, critical.g, critical.b, 0.65)
+    readonly property int niriSwitcherRadius: launcherRadius
+    readonly property int niriSwitcherPadding: 18
     // Wallpaper: default image (as swaybg had it); `qs ipc call wallpaper
     // set <path>` replaces it. The overview backdrop is a blurred, dimmed
     // copy (niri layer-rule place-within-backdrop on "qshell-backdrop").

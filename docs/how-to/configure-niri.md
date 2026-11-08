@@ -56,6 +56,22 @@ If the shell is down, the IPC call fails and wofi opens instead (like the
 lock bind's swaylock fallback). Drop the `|| wofi …` part if wofi is not
 installed.
 
+## Theme the window switcher
+
+niri's recent-windows switcher (Alt+Tab, Mod+Tab) keeps its live window
+previews; qshell gives its highlight the shell's accent and corners and
+switches it with light/dark. qshell writes `~/.config/qshell/niri.kdl`
+(`services/NiriTheme.qml`); include it last in the niri config, so it
+wins over anything set above:
+
+```kdl
+include optional=true "~/.config/qshell/niri.kdl"
+```
+
+`optional=true` (niri 26.04) lets niri start before qshell first writes
+the file. niri reloads the file on every change. Why not a qshell
+switcher: [decisions](../explanation/decisions.md#the-window-switcher-stays-niris).
+
 ## Float the settings window
 
 The settings window is a normal window; without a rule niri tiles it.

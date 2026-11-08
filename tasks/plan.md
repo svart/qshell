@@ -147,5 +147,6 @@ swaylock only as the fallback). Why:
 | Shell crash removes bar, notifications, polkit agent | Medium | systemd `Restart=on-failure`; key binds, swaylock and swayidle stay outside the shell |
 | A broken generated `swayidle.conf` leaves the session without auto-lock | Medium | generation in `lib/`, tested; check `systemctl --user is-active qshell-idle` after a change and show a failure on the settings page |
 | Notification history leaks private text | Medium | folder mode 700 under `$XDG_STATE_HOME`; 200 entries; outside the repo |
+| A broken generated `niri.kdl` makes niri reject its whole config | Medium | fixed text with numbers and hex colors only, in `lib/niritheme.js` with tests; written only when the text changes; `QSHELL_NIRI_THEME=0` in the dev instance |
 | Every saved file goes live (the service loads from the repo) | Medium | risky changes in a scratch copy (`AGENTS.md`) |
 | sysfs `thermal_zone*` and `hwmon*` numbers change between kernels | Low | pick sensors by `type`/`name`, not by number (`services/Temperature.qml`) |

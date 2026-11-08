@@ -28,6 +28,8 @@ it is done; the commit is the record.
 - [ ] Settings, Wallpaper page: thumbnails with rounded corners (an
   offscreen preview cannot draw them); a click sets the wallpaper and
   moves the check; a picture added to the folder shows up.
+- [ ] niri's Alt+Tab / Mod+Tab switcher: the highlight in the accent with
+  rounded corners, in dark and in light mode.
 - [ ] Launcher tabs: Alt+L / Alt+Right and Alt+H / Alt+Left switch
   Applications and Actions (in the icons view too, where Left/Right and
   Ctrl+H/L move a cell); a click on a tab switches; the launcher opens on

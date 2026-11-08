@@ -126,6 +126,9 @@ with no password for local `wheel` users.
   at once to `$XDG_CONFIG_HOME/qshell/config.json`, which can also be
   edited by hand. A Wallpaper page chooses from the default wallpaper's
   folder.
+- **Window switcher:** niri's own (Alt+Tab, Mod+Tab: live previews),
+  themed by qshell through a generated include: the highlight in the
+  accent, following light/dark.
 - **Lock and idle:** lock, screen off and suspend after idle times, one
   set on battery and one on AC; lock before sleep. qshell writes a
   swayidle config; swayidle runs in its own unit (`qshell-idle.service`),
@@ -213,6 +216,7 @@ can run next to the installed one
 | Clock and time zones | `SystemClock`; cities from tzdata's `zone.tab`; each added zone's offset from `date +%z` every minute | QML's JS engine has no `Intl` and ignores `timeZone` |
 | Light/dark | `gsettings get/monitor/set` on `color-scheme` | no native settings API |
 | Wallpapers to choose | `FolderListModel` (Qt) on the folder; thumbnails from the freedesktop cache | native listing that follows changes; decoding the pictures themselves took 3.5 s for 61 |
+| Window switcher look | a generated niri `include` | niri's switcher has the live previews; qshell cannot capture single windows on niri |
 
 Reasons in prose: [explanation/decisions.md](explanation/decisions.md).
 

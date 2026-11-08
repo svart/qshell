@@ -38,6 +38,7 @@ variable is `0`.
 | `QSHELL_IDLE` | writing `swayidle.conf` and restarting `qshell-idle.service` | `make run` sets `0` |
 | `QSHELL_BLUETOOTH` | Bluetooth in the status button and control center; blueman's tray icon shows again | — |
 | `QSHELL_LAUNCHER` | launcher and its IPC target | `make run` sets `0` |
+| `QSHELL_NIRI_THEME` | writing `niri.kdl` (the window switcher's theme) | `make run` sets `0` |
 
 Also read: `QSHELL_CONFIG` and `XDG_CONFIG_HOME` (config file, see above), `NIRI_SOCKET` (set by niri; required), `XDG_STATE_HOME`
 (default `~/.local/state`), `HOME`.
@@ -47,6 +48,7 @@ Also read: `QSHELL_CONFIG` and `XDG_CONFIG_HOME` (config file, see above), `NIRI
 | File | Read by | From | Written by |
 |---|---|---|---|
 | `$XDG_CONFIG_HOME/qshell/swayidle.conf` | `qshell-idle.service` (`swayidle -w -C`) | `idle` settings | `services/Idle.qml` (`lib/idle.js`), when the text changes; then `systemctl --user restart qshell-idle.service` |
+| `$XDG_CONFIG_HOME/qshell/niri.kdl` | niri, through `include optional=true "~/.config/qshell/niri.kdl"` (it reloads on change) | light/dark, `Theme.niriSwitcher*` | `services/NiriTheme.qml` (`lib/niritheme.js`), when the text changes |
 
 `swayidle.conf` is qshell's own and always rewritten. It holds one
 `timeout` line per action (lock: the lock command below,

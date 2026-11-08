@@ -136,6 +136,19 @@ look with live light/dark (no second copy of the palette), the blur
 qshell already asks niri for, and no start-up time: `Mod+D` only shows a
 surface in a running process.
 
+## The window switcher stays niri's
+
+niri's recent-windows switcher shows live previews of the windows. A
+qshell switcher could only show icons and titles: niri offers no protocol
+to capture one window (it has `zwlr_screencopy` for whole outputs, no
+toplevel capture source). It would also have to redo what niri already
+does right: most-recent order, the Alt release, scopes and app filters.
+
+So qshell only themes it. niri can style the switcher's highlight (color,
+corner radius, padding) but has no light/dark of its own; qshell writes
+those values into `~/.config/qshell/niri.kdl` on every mode change and
+the niri config includes that file. Fonts and the backdrop stay niri's.
+
 ## The settings window's state is a service
 
 Which page is open, and whether the window is, lives in
