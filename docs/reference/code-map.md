@@ -58,7 +58,8 @@ imported as `import qs.services as Services`.
 | `CapsLock` (lock screen) | `/sys/class/leds/*::capslock/brightness` | every 200 ms | — | — |
 | `Temperature` | thermal zone `x86_pkg_temp`, found with `grep` at start; threshold from `Config` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
 | `Time` | `SystemClock`; tzdata `zone.tab`, `iso3166.tab`; `date +%z` per zone; zones from `Config` | every minute (offsets of the added zones too); all offsets on `loadCatalogOffsets()` | — (bar zone and calendar zones) | `lib/tz.js` |
-| `Wallpaper` | `Theme.wallpaper`, `wallpaper.json` | on IPC | IPC `wallpaper` | `lib/wallpaper.js` |
+| `Wallpaper` | `Theme.wallpaper`, `wallpaper.json` | on IPC | IPC `wallpaper`; the folder to choose from, thumbnail sources | `lib/wallpaper.js` |
+| `Settings` | — | — | settings window open, page; IPC `settings` | — |
 | `Wifi` | iwd over D-Bus (`busctl --json`) | only while the Wi-Fi page is open | power, scan, connect | `lib/iwd.js` |
 | `Launcher` | its providers; `launcher.json` | on query, provider change | open, close, run a result (records the use); IPC `launcher` | `lib/launcher.js` |
 | `LauncherApps` (launcher provider) | `DesktopEntries` (native) | on entry changes | start an app or action (`niri msg action spawn`) | `lib/apps.js` |
@@ -82,7 +83,7 @@ imported as `import qs.services as Services`.
 | `PolkitDialog` | own layer | Polkit |
 | `Wallpaper` | background layer, overview backdrop | Wallpaper |
 | `LockView` | each screen of the lock screen (in `lock.qml`) | Auth, Faillock, CapsLock, Niri, Xkb, Wallpaper |
-| `SettingsWindow` (singleton) | own window; gear in `ControlCenter`, IPC `settings` | Config, Idle, Time |
+| `SettingsWindow` (singleton) | own window; open and page from `Services.Settings` | Settings, Config, Idle, Time, Wallpaper |
 | `Launcher`, `LauncherCard` | own layer on the focused screen (the window); the card in it is a plain Item, so a preview can render it | Launcher, IconFiles |
 
 ## Components

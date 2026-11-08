@@ -170,6 +170,13 @@ WAYLAND_DISPLAY=wayland-2 NIRI_SOCKET=$XDG_RUNTIME_DIR/niri.wayland-2.<pid>.sock
 
 - Saving only a `lib/*.js` file does not reload the shell (Quickshell
   0.3.2): restart the instance, or save a QML file that imports it.
+- An offscreen preview (`QT_QPA_PLATFORM=offscreen`) draws nothing of a
+  `ClippingRectangle` (a shader; plain items render). To see what is in
+  one, swap it for an `Item { clip: true }` in the copy.
+- An `Image` or `IconImage` whose `sourceSize` follows its `width` is
+  first asked for at size 0: a raster is decoded at full size, then
+  again; an SVG renders at its natural size ("buffer size is too big").
+  Use a fixed size, or no source until the size is known.
 - QML singletons are created on first use. An `IpcHandler` in a
   singleton exists only after something references it: `shell.qml`
   binds a property to such singletons.

@@ -238,6 +238,15 @@ Singleton {
     readonly property int settingsPadding: 24
     readonly property color settingsBackground: dark ? "#1e1e22" : "#f5f5f7"
     readonly property color settingsSidebar: dark ? "#26262b" : "#ebebef"
+    // Wallpaper page: thumbnails in columns, 16:9, the one in use with an
+    // accent border this wide.
+    readonly property int settingsThumbColumns: 3
+    readonly property int settingsThumbGap: 10
+    readonly property int settingsThumbRadius: 10
+    readonly property int settingsThumbInset: 3
+    // Thumbnails are decoded this wide (about twice a cell, for dense
+    // screens); JPEGs decode at a reduced size directly.
+    readonly property int settingsThumbDecodeWidth: 360
     // Minute presets for idle times; a hand-set value is shown too.
     readonly property var settingsLockPresets: [0, 5, 10, 15, 30, 60]
     readonly property var settingsSuspendPresets: [0, 20, 30, 40, 60, 120]

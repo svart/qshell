@@ -1,14 +1,16 @@
-// Settings window: a normal window with a page list on the left. Opens
-// from the control center's gear button and IPC `settings`. Every change
-// goes to Config (config.json) at once; there is no Save button.
-// A singleton so the control center can open it; shell.qml touches it at
-// start so the IPC handler exists before the first call.
+// Settings window: a normal window with a page list on the left. Open or
+// not and the page are Services.Settings (the control center's gear, the
+// launcher's Commands, IPC `settings`). Every change goes to Config
+// (config.json) at once, the wallpaper to Services.Wallpaper; there is no
+// Save button. A singleton: shell.qml touches it at start, so the window
+// exists to follow the service.
 pragma Singleton
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import Qt.labs.folderlistmodel
 import Quickshell
-import Quickshell.Io
+import Quickshell.Widgets
 import qs
 import qs.components
 import qs.services as Services
@@ -20,11 +22,12 @@ import "../lib/tz.js" as Tz
 Singleton {
     id: root
 
-    property bool open: false
+    readonly property bool open: Services.Settings.open
     // The Add a time zone dialog is open; the zone picked in it.
     property bool adding: false
     property string pick: ""
-    property string page: "idle"
+    readonly property string page: Services.Settings.page
+    // Labels and icons of Services.Settings.pages, in its order.
     readonly property var pages: [
         {
             key: "idle",
@@ -40,8 +43,13 @@ Singleton {
             key: "thresholds",
             icon: "alert-triangle",
             label: "Thresholds"
+        },
+        {
+            key: "wallpaper",
+            icon: "image",
+            label: "Wallpaper"
         }
-    ]
+    ].filter(p => Services.Settings.pages.includes(p.key))
 
     // The bar shows this zone ("local" or an added zone). Only the bar's
     // display changes, not the system time.
@@ -70,19 +78,69 @@ Singleton {
             adding = false;
     }
 
-    IpcHandler {
-        target: "settings"
+    // A wallpaper to choose (a FolderListModel row): click uses it; the one
+    // in use has an accent border and a check. Shows the file manager's
+    // cached thumbnail when there is one (the pictures are large: decoding
+    // 61 of them took 3.5 s), else the picture itself.
+    component WallpaperThumb: MouseArea {
+        id: thumb
 
-        function open(): void {
-            root.open = true;
+        required property string filePath
+        readonly property bool current: Services.Wallpaper.path === filePath
+        readonly property var sources: Services.Wallpaper.thumbnailSources(filePath)
+        // The source tried now; a missing one moves on to the next.
+        property int tried: 0
+
+        width: Math.floor((parent.width - (Theme.settingsThumbColumns - 1) * Theme.settingsThumbGap) / Theme.settingsThumbColumns)
+        height: Math.round(width * 9 / 16)
+        hoverEnabled: true
+        onClicked: Services.Wallpaper.set(filePath)
+
+        ClippingRectangle {
+            anchors.fill: parent
+            anchors.margins: Theme.settingsThumbInset
+            radius: Theme.settingsThumbRadius - Theme.settingsThumbInset
+            color: Theme.groupFill
+
+            Image {
+                anchors.fill: parent
+                source: thumb.sources[thumb.tried]
+                // A fixed decode width: bound to `width` (0 at creation)
+                // it would decode the full picture first, then again.
+                sourceSize.width: Theme.settingsThumbDecodeWidth
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                onStatusChanged: {
+                    if (status === Image.Error && thumb.tried < thumb.sources.length - 1)
+                        thumb.tried++;
+                }
+            }
         }
 
-        function close(): void {
-            root.open = false;
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.settingsThumbRadius
+            color: "transparent"
+            border.width: thumb.current ? Theme.settingsThumbInset : 1
+            border.color: thumb.current ? Theme.accent : thumb.containsMouse ? Theme.divider : "transparent"
         }
 
-        function toggle(): void {
-            root.open = !root.open;
+        Rectangle {
+            visible: thumb.current
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.margins: 2 * Theme.settingsThumbInset + 4
+            width: 22
+            height: 22
+            radius: 11
+            color: Theme.accent
+
+            Icon {
+                anchors.centerIn: parent
+                name: "check"
+                size: 14
+                color: Theme.accentText
+            }
         }
     }
 
@@ -392,7 +450,7 @@ Singleton {
         Layout.fillWidth: true
         implicitHeight: 36
         hoverEnabled: true
-        onClicked: root.page = modelData.key
+        onClicked: Services.Settings.page = modelData.key
 
         Rectangle {
             anchors.fill: parent
@@ -433,7 +491,7 @@ Singleton {
             // Closed by the compositor (e.g. a close-window bind).
             onVisibleChanged: {
                 if (!visible)
-                    root.open = false;
+                    Services.Settings.open = false;
             }
 
             Shortcut {
@@ -442,7 +500,7 @@ Singleton {
                     if (root.adding)
                         root.adding = false;
                     else
-                        root.open = false;
+                        Services.Settings.open = false;
                 }
             }
 
@@ -601,6 +659,44 @@ Singleton {
                                             font.pixelSize: Theme.panelTextSize
                                             font.weight: addRow.containsMouse ? Font.DemiBold : Font.Medium
                                         }
+                                    }
+                                }
+                            }
+                        }
+
+                        // ---- Wallpaper ----
+                        ColumnLayout {
+                            visible: root.page === "wallpaper"
+                            Layout.fillWidth: true
+                            spacing: 8
+
+                            PageTitle {
+                                text: "Wallpaper"
+                            }
+
+                            Note {
+                                text: "Pictures in " + Services.Wallpaper.folder.replace(Quickshell.env("HOME"), "~") + ". Click one to use it on every screen; it stays after a restart."
+                            }
+
+                            // Built only while the page shows (decodes every picture).
+                            Loader {
+                                Layout.fillWidth: true
+                                Layout.topMargin: 6
+                                active: root.page === "wallpaper" && Features.wallpaper
+
+                                sourceComponent: Flow {
+                                    spacing: Theme.settingsThumbGap
+
+                                    Repeater {
+                                        model: FolderListModel {
+                                            folder: "file://" + Services.Wallpaper.folder
+                                            nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp"]
+                                            caseSensitive: false
+                                            showDirs: false
+                                            sortField: FolderListModel.Name
+                                        }
+
+                                        WallpaperThumb {}
                                     }
                                 }
                             }

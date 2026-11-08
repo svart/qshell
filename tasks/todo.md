@@ -22,6 +22,9 @@ it is done; the commit is the record.
   starts the app; Escape clears, then closes; a pointer move selects, a
   click starts, a press outside closes; with fcitx5, typing in the field
   works; windows behind the card look blurred (niri layer rule).
+- [ ] Settings, Wallpaper page: thumbnails with rounded corners (an
+  offscreen preview cannot draw them); a click sets the wallpaper and
+  moves the check; a picture added to the folder shows up.
 - [ ] Launcher tabs: Alt+L / Alt+Right and Alt+H / Alt+Left switch
   Applications and Actions (in the icons view too, where Left/Right and
   Ctrl+H/L move a cell); a click on a tab switches; the launcher opens on

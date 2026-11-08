@@ -136,6 +136,14 @@ look with live light/dark (no second copy of the palette), the blur
 qshell already asks niri for, and no start-up time: `Mod+D` only shows a
 surface in a running process.
 
+## The settings window's state is a service
+
+Which page is open, and whether the window is, lives in
+`services/Settings.qml`, not in the window. The launcher's Commands are a
+service (a provider) and must not reach into a module; with the state in
+a service, the control center, the launcher and IPC all open the same
+window on any page the same way.
+
 ## Menus drawn in QML
 
 Qt platform menus ignore the shell's font, and Wayland ignores

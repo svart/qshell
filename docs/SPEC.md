@@ -121,9 +121,11 @@ with no password for local `wheel` users.
   center tile and IPC write it, so apps that follow the system (Firefox,
   GTK4/libadwaita, Qt through the portal) switch with the shell, and a
   change from elsewhere shows in the shell.
-- **Settings window:** a normal window, opened from the control center or
-  IPC; every change is saved at once to
-  `$XDG_CONFIG_HOME/qshell/config.json`, which can also be edited by hand.
+- **Settings window:** a normal window, opened from the control center
+  or IPC (on a given page); every change is saved
+  at once to `$XDG_CONFIG_HOME/qshell/config.json`, which can also be
+  edited by hand. A Wallpaper page chooses from the default wallpaper's
+  folder.
 - **Lock and idle:** lock, screen off and suspend after idle times, one
   set on battery and one on AC; lock before sleep. qshell writes a
   swayidle config; swayidle runs in its own unit (`qshell-idle.service`),
@@ -207,6 +209,7 @@ can run next to the installed one
 | Wi-Fi control | iwd over D-Bus (`busctl --json`); iwgtk for networks that need a passphrase | same |
 | Clock and time zones | `SystemClock`; cities from tzdata's `zone.tab`; each added zone's offset from `date +%z` every minute | QML's JS engine has no `Intl` and ignores `timeZone` |
 | Light/dark | `gsettings get/monitor/set` on `color-scheme` | no native settings API |
+| Wallpapers to choose | `FolderListModel` (Qt) on the folder; thumbnails from the freedesktop cache | native listing that follows changes; decoding the pictures themselves took 3.5 s for 61 |
 
 Reasons in prose: [explanation/decisions.md](explanation/decisions.md).
 

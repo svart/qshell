@@ -160,7 +160,7 @@ Pages:
 | OSD [`modules/Osd.qml`] | volume, brightness or microphone mute, top right of the focused screen, for 1.5 s; only when called over IPC (key binds); never takes input |
 | Polkit dialog [`modules/PolkitDialog.qml`] | centered over a dimmed screen; Enter authenticates, Escape cancels; clicks outside do nothing |
 | Wallpaper [`modules/Wallpaper.qml`] | on every screen, cropped to fill; a blurred, dimmed copy in niri's overview backdrop; a press closes an open menu or dropdown |
-| Settings window [`modules/SettingsWindow.qml`] | a normal window (niri floats it by title); pages on the left; every change is saved to `config.json` at once; Escape closes |
+| Settings window [`modules/SettingsWindow.qml`] | a normal window (niri floats it by title); pages on the left; every change is saved to `config.json` at once; Escape closes; opens from the control center's gear and IPC `settings` |
 
 ### Settings pages
 
@@ -183,6 +183,13 @@ Pages:
   blink on white and on red at (on battery power). Presets, or a value set
   by hand in `config.json`; a preset that would put the warning past the
   critical value is disabled.
+- **Wallpaper** (with the wallpaper feature on): every picture (jpg,
+  png, webp) in the default wallpaper's folder (`~/Pictures/walls`) as a
+  16:9 thumbnail, 3 per row, by name; new files show up by themselves. The
+  one in use has an accent border and a check. A click sets it on every
+  screen and saves it (as IPC `wallpaper set`). Thumbnails come from the
+  file manager's cache (`~/.cache/thumbnails/x-large`, `large`) when there,
+  else from the picture.
 
 ## Lock screen [`lock.qml`, `modules/LockView.qml`]
 

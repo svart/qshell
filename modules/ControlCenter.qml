@@ -554,7 +554,7 @@ Dropdown {
             icon: "settings"
             onClicked: {
                 root.dismiss();
-                SettingsWindow.open = true;
+                Services.Settings.open = true;
             }
         }
 

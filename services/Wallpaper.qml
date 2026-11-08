@@ -17,6 +17,16 @@ Singleton {
     // Set over IPC and saved; "" = Theme.wallpaper.
     property string chosen: ""
     readonly property string path: chosen || WallpaperLib.expandPath(Theme.wallpaper, home)
+    readonly property string cacheHome: Quickshell.env("XDG_CACHE_HOME") || home + "/.cache"
+
+    // Image sources to try for a picture's thumbnail, best first: the file
+    // manager's cached thumbnails (they may be missing), then the picture.
+    function thumbnailSources(path) {
+        return WallpaperLib.thumbnails(path, cacheHome).concat([WallpaperLib.fileUri(path)]);
+    }
+
+    // Where the wallpapers to choose from are: the default's folder.
+    readonly property string folder: WallpaperLib.folderOf(WallpaperLib.expandPath(Theme.wallpaper, home))
     property string pending: ""
 
     function set(input) {
