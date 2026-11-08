@@ -42,7 +42,7 @@ For a `make run` instance use `qs -p <repo> ipc …`.
 | `powerprofile` | `refresh` | re-read the platform profile now | `services/PowerProfile.qml` |
 | `launcher` | `toggle`, `open`, `close` | the launcher, on the focused screen; `open` starts with an empty query | `services/Launcher.qml` |
 | | `search <text>` | open with this query (on Applications); return the shown tab's first 10 results, one per line: kind, title, subtitle (tab-separated) | |
-| | `tab <apps\|actions>` | show that tab; other values are ignored | |
+| | `tab <apps\|actions\|commands>` | show that tab; other values are ignored | |
 | | `view <list\|grid>` | show the results as a list or as icons; saved; other values are ignored | |
 
 Targets exist only while their feature is on (for example, no

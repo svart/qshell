@@ -22,7 +22,7 @@ Singleton {
     property string view: "list"
     // Every source of items. A new one: a service with providerId, items,
     // activate() and optionally search(query).
-    readonly property var providers: [LauncherApps]
+    readonly property var providers: [LauncherApps, LauncherCommands]
     // Tabs in order, each with the item kinds it shows. A new provider adds
     // a tab here (labels: modules/LauncherCard.qml) or joins one.
     readonly property var tabs: [
@@ -33,6 +33,10 @@ Singleton {
         {
             id: "actions",
             kinds: ["action"]
+        },
+        {
+            id: "commands",
+            kinds: ["command"]
         }
     ]
     // The shown tab; the first one each time the launcher opens.
@@ -175,7 +179,7 @@ Singleton {
             root.setView(name);
         }
 
-        // "apps" or "actions"; other values are ignored.
+        // "apps", "actions" or "commands"; other values are ignored.
         function tab(id: string): void {
             root.setTab(id);
         }

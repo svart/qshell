@@ -216,6 +216,9 @@ Singleton {
     readonly property color launcherBackground: glassPanel
     readonly property color launcherBorder: glassBorder
     readonly property color launcherSelection: accentSoft
+    // A command's glyph (stroke icon) sits on this tile.
+    readonly property color launcherGlyphTile: tile
+    readonly property color launcherGlyphBorder: groupBorder
     readonly property color launcherKeyFill: groupFill
     readonly property color launcherKeyBorder: groupBorder
     // Wallpaper: default image (as swaybg had it); `qs ipc call wallpaper

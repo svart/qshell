@@ -22,6 +22,9 @@ it is done; the commit is the record.
   starts the app; Escape clears, then closes; a pointer move selects, a
   click starts, a press outside closes; with fcitx5, typing in the field
   works; windows behind the card look blurred (niri layer rule).
+- [ ] Launcher Commands: Enter runs each command (light/dark, DND, Keep
+  Awake, power modes, Lock, Sleep); Restart and Shut down need a second
+  Enter; Wallpaper opens Settings on the Wallpaper page.
 - [ ] Settings, Wallpaper page: thumbnails with rounded corners (an
   offscreen preview cannot draw them); a click sets the wallpaper and
   moves the check; a picture added to the folder shows up.

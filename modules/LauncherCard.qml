@@ -1,5 +1,5 @@
-// The launcher's card: search field, tabs (Applications, Actions; Alt+H/L
-// or Alt+Left/Right), results as a list or as a grid of big icons (the
+// The launcher's card: search field, tabs (Applications, Actions,
+// Commands; Alt+H/L or Alt+Left/Right), results as a list or as a grid of big icons (the
 // switch in the footer, Ctrl+1 / Ctrl+2; saved), key hints.
 // State: services/Launcher.qml. A plain Item, shown by modules/Launcher.qml
 // (the layer window) and renderable in an offscreen preview. Type to
@@ -35,17 +35,36 @@ Rectangle {
     // Tab labels (tabs and their kinds: services/Launcher.qml).
     readonly property var tabLabels: ({
             apps: "Applications",
-            actions: "Actions"
+            actions: "Actions",
+            commands: "Commands"
         })
     readonly property var placeholders: ({
             apps: "Search applications",
-            actions: "Search actions"
+            actions: "Search actions",
+            commands: "Search commands"
         })
     // Per item kind: the verb for Enter.
     readonly property var kindVerbs: ({
             app: "Open",
-            action: "Run"
+            action: "Run",
+            command: "Run"
         })
+    // Usage key of the result waiting for its second Enter or click (an
+    // item marked confirm: Restart, Shut down); "" for none.
+    property string armed: ""
+
+    // Runs a result. One marked confirm runs on the second Enter or click;
+    // the first arms it (its row asks to press again).
+    function run(result) {
+        if (!result)
+            return;
+        if (result.item.confirm && armed !== result.usageKey) {
+            armed = result.usageKey;
+            return;
+        }
+        armed = "";
+        Services.Launcher.activate(result);
+    }
 
     // Pointer position in the window at its last event; x < 0 = none yet
     // since opening.
@@ -90,16 +109,58 @@ Rectangle {
         if (!open)
             return;
         selected = 0;
+        armed = "";
         pointer = Qt.point(-1, -1);
         appear.restart();
         Qt.callLater(() => field.forceActiveFocus());
     }
     onResultsChanged: {
         selected = 0;
+        armed = "";
         resultView.positionViewAtBeginning();
     }
-    onSelectedChanged: resultView.positionViewAtIndex(selected, ListView.Contain)
+    onSelectedChanged: {
+        armed = "";
+        resultView.positionViewAtIndex(selected, ListView.Contain);
+    }
     onGridChanged: Qt.callLater(() => resultView.positionViewAtIndex(selected, ListView.Contain))
+
+    // An item's icon: a theme or file icon (`source`), or for a command a
+    // stroke glyph from lib/iconpaths.js on a tile.
+    component ItemIcon: Item {
+        id: itemIcon
+
+        property string glyph: ""
+        property string source: ""
+        property int size: 0
+
+        implicitWidth: size
+        implicitHeight: size
+
+        // Sized from the start, with no source before: an SVG requested at
+        // size 0 renders at its natural size ("buffer size is too big").
+        IconImage {
+            implicitSize: itemIcon.size
+            visible: itemIcon.glyph === ""
+            source: itemIcon.size > 0 ? itemIcon.source : ""
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            visible: itemIcon.glyph !== ""
+            radius: Math.round(itemIcon.size * 0.24)
+            color: Theme.launcherGlyphTile
+            border.width: 1
+            border.color: Theme.launcherGlyphBorder
+
+            Icon {
+                anchors.centerIn: parent
+                name: itemIcon.glyph
+                size: Math.round(itemIcon.size * 0.55)
+                color: Theme.text
+            }
+        }
+    }
 
     component Key: Rectangle {
         property alias text: keyLabel.text
@@ -225,7 +286,7 @@ Rectangle {
                     else if (ctrl && k === Qt.Key_2)
                         Services.Launcher.setView("grid");
                     else if (k === Qt.Key_Return || k === Qt.Key_Enter)
-                        Services.Launcher.activate(root.current);
+                        root.run(root.current);
                     else if (k === Qt.Key_Escape) {
                         // Through the service: assigning field.text
                         // would break the field's binding to the query.
@@ -354,9 +415,10 @@ Rectangle {
                         anchors.rightMargin: Theme.launcherRowPadding
                         spacing: Theme.launcherRowSpacing
 
-                        IconImage {
-                            implicitSize: Theme.launcherRowIconSize
-                            source: root.iconSource(row.item.icon, Theme.launcherRowIconSize)
+                        ItemIcon {
+                            size: Theme.launcherRowIconSize
+                            glyph: row.item.glyph ?? ""
+                            source: glyph === "" ? root.iconSource(row.item.icon, Theme.launcherRowIconSize) : ""
                         }
 
                         UiText {
@@ -369,8 +431,9 @@ Rectangle {
 
                         UiText {
                             Layout.fillWidth: true
-                            text: row.item.subtitle
-                            color: Theme.textSecondary
+                            readonly property bool armed: root.armed === row.modelData.usageKey
+                            text: armed ? "Press Enter again to confirm" : row.item.subtitle
+                            color: armed ? Theme.warning : Theme.textSecondary
                             font.pixelSize: Theme.launcherSubtitleSize
                             elide: Text.ElideRight
                         }
@@ -381,7 +444,7 @@ Rectangle {
                         anchors.fill: parent
                         hoverEnabled: true
                         onPositionChanged: mouse => root.pointerSelect(rowArea, mouse, row.index)
-                        onClicked: Services.Launcher.activate(row.modelData)
+                        onClicked: root.run(row.modelData)
                     }
                 }
             }
@@ -429,10 +492,11 @@ Rectangle {
                         width: parent.width - 2 * Theme.launcherGridCellPadding
                         spacing: Theme.launcherGridGap
 
-                        IconImage {
+                        ItemIcon {
                             Layout.alignment: Qt.AlignHCenter
-                            implicitSize: Theme.launcherGridIconSize
-                            source: root.iconSource(cell.item.icon, Theme.launcherGridIconSize)
+                            size: Theme.launcherGridIconSize
+                            glyph: cell.item.glyph ?? ""
+                            source: glyph === "" ? root.iconSource(cell.item.icon, Theme.launcherGridIconSize) : ""
                         }
 
                         UiText {
@@ -446,10 +510,11 @@ Rectangle {
 
                         UiText {
                             Layout.fillWidth: true
-                            opacity: cell.item.kind !== "app" ? 1 : 0
+                            readonly property bool armed: root.armed === cell.modelData.usageKey
+                            opacity: cell.item.kind !== "app" || armed ? 1 : 0
                             horizontalAlignment: Text.AlignHCenter
-                            text: cell.item.subtitle
-                            color: Theme.textSecondary
+                            text: armed ? "Enter again to confirm" : cell.item.subtitle
+                            color: armed ? Theme.warning : Theme.textSecondary
                             font.pixelSize: Theme.launcherKindSize
                             elide: Text.ElideRight
                         }
@@ -460,7 +525,7 @@ Rectangle {
                         anchors.fill: parent
                         hoverEnabled: true
                         onPositionChanged: mouse => root.pointerSelect(cellArea, mouse, cell.index)
-                        onClicked: Services.Launcher.activate(cell.modelData)
+                        onClicked: root.run(cell.modelData)
                     }
                 }
             }
@@ -553,7 +618,7 @@ Rectangle {
             Hint {
                 visible: root.current !== null
                 key: "↵"
-                text: root.kindVerbs[root.current?.item.kind] ?? "Open"
+                text: root.armed !== "" ? "Confirm" : root.kindVerbs[root.current?.item.kind] ?? "Open"
             }
 
             Hint {

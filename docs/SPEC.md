@@ -121,8 +121,8 @@ with no password for local `wheel` users.
   center tile and IPC write it, so apps that follow the system (Firefox,
   GTK4/libadwaita, Qt through the portal) switch with the shell, and a
   change from elsewhere shows in the shell.
-- **Settings window:** a normal window, opened from the control center
-  or IPC (on a given page); every change is saved
+- **Settings window:** a normal window, opened from the control center,
+  the launcher's Commands or IPC (on a given page); every change is saved
   at once to `$XDG_CONFIG_HOME/qshell/config.json`, which can also be
   edited by hand. A Wallpaper page chooses from the default wallpaper's
   folder.
@@ -143,13 +143,16 @@ with no password for local `wheel` users.
 - Opens on the focused screen from IPC (`launcher toggle`, bound to
   `Mod+D` in niri); a frosted card in the upper third, one search field,
   the results under it. The field never moves while the list changes.
-- Tabs under the field, one set of item kinds each: Applications and
-  Actions now (files, projects later). Each tab ranks on its own; while
+- Tabs under the field, one set of item kinds each: Applications,
+  Actions and Commands now (files, projects later). Each tab ranks on its own; while
   searching, every tab shows its number of matches. Alt+H / Alt+Left and
   Alt+L / Alt+Right switch tabs; the launcher opens on Applications.
 - A provider gives items (title, subtitle, icon, search terms, kind) and
   runs the chosen one; ranking, usage history and the look are shared, so
   a new provider needs no UI change beyond its tab.
+- Commands provider: the control center's actions (light/dark, Do Not
+  Disturb, Keep Awake, power mode, lock, sleep, restart, shut down) and
+  the settings pages; Restart and Shut down need a second Enter.
 - Applications provider: desktop entries (`DesktopEntries`) in
   Applications, their actions (Firefox "New Private Window") in Actions,
   found by their own name or their app's.

@@ -160,7 +160,7 @@ Pages:
 | OSD [`modules/Osd.qml`] | volume, brightness or microphone mute, top right of the focused screen, for 1.5 s; only when called over IPC (key binds); never takes input |
 | Polkit dialog [`modules/PolkitDialog.qml`] | centered over a dimmed screen; Enter authenticates, Escape cancels; clicks outside do nothing |
 | Wallpaper [`modules/Wallpaper.qml`] | on every screen, cropped to fill; a blurred, dimmed copy in niri's overview backdrop; a press closes an open menu or dropdown |
-| Settings window [`modules/SettingsWindow.qml`] | a normal window (niri floats it by title); pages on the left; every change is saved to `config.json` at once; Escape closes; opens from the control center's gear and IPC `settings` |
+| Settings window [`modules/SettingsWindow.qml`] | a normal window (niri floats it by title); pages on the left; every change is saved to `config.json` at once; Escape closes; opens from the control center's gear, the launcher's Commands, IPC `settings` |
 
 ### Settings pages
 
@@ -217,7 +217,9 @@ restarts).
 
 | Part | Shows |
 |---|---|
-| Tabs | Applications, Actions (an app's extra entries: Firefox "New Private Window"); the current one filled; while searching, each with its number of matches |
+| Tabs | Applications, Actions (an app's extra entries: Firefox "New Private Window"), Commands (below); the current one filled; while searching, each with its number of matches |
+| Commands | Light mode, Dark mode ("On now" for the current), Do Not Disturb and Keep Awake (the title says what Enter does: "Turn on …"), Notification center, Clear notifications, Power saver, Balanced power, Performance (on AC only; with the power helper), Lock screen, Sleep, Restart, Shut down, Settings and one command per settings page (Wallpaper opens the Wallpaper page); each with a stroke icon on a tile |
+| Confirm | Restart and Shut down run on the second Enter or click; the first one turns their subtitle into "Press Enter again to confirm" and the footer verb into Confirm; another selection, typing or closing cancels |
 | List view: row | icon, title (matched letters bold), subtitle (an app's generic name or comment; an action's app); 9 rows, more scroll |
 | Icons view: cell | big icon, title under it (matched letters bold); for anything but an app also the subtitle (an action's app); 6 per row, 4 rows, more scroll (macOS Launchpad) |
 | Icons | the best installed file for the size shown on that screen: an SVG, else the smallest PNG at least that big (scaled down, never up); the theme's lookup only when no file is found |
