@@ -154,23 +154,35 @@ Singleton {
     // Launcher: a frosted card in the upper third of the focused screen
     // (its top edge fixed, so the field never moves while the list grows);
     // search field, results, a footer with key hints. Selection in
-    // accentSoft, matched letters bold.
-    readonly property int launcherWidth: 680
+    // accentSoft, matched letters bold. Every size is a base value times
+    // launcherScale: change the scale to resize the whole card.
+    readonly property real launcherScale: 1.5
+    readonly property int launcherWidth: Math.round(680 * launcherScale)
     readonly property real launcherTop: 0.22
-    readonly property int launcherRadius: 18
-    readonly property int launcherPadding: 8
-    readonly property int launcherFieldHeight: 58
-    readonly property int launcherFieldFontSize: 20
-    readonly property int launcherFieldIconSize: 20
-    readonly property int launcherRowHeight: 46
-    readonly property int launcherRowRadius: 10
-    readonly property int launcherRowIconSize: 30
-    readonly property int launcherTitleSize: 15
-    readonly property int launcherSubtitleSize: 13
-    readonly property int launcherKindSize: 12
+    readonly property int launcherRadius: Math.round(18 * launcherScale)
+    readonly property int launcherPadding: Math.round(8 * launcherScale)
+    // Left and right inset of the field and the footer.
+    readonly property int launcherSideMargin: Math.round(18 * launcherScale)
+    readonly property int launcherFieldHeight: Math.round(58 * launcherScale)
+    readonly property int launcherFieldFontSize: Math.round(20 * launcherScale)
+    readonly property int launcherFieldIconSize: Math.round(20 * launcherScale)
+    readonly property int launcherFieldSpacing: Math.round(12 * launcherScale)
+    readonly property int launcherRowHeight: Math.round(46 * launcherScale)
+    readonly property int launcherRowRadius: Math.round(10 * launcherScale)
+    readonly property int launcherRowIconSize: Math.round(30 * launcherScale)
+    readonly property int launcherRowPadding: Math.round(10 * launcherScale)
+    readonly property int launcherRowSpacing: Math.round(12 * launcherScale)
+    readonly property int launcherTitleSize: Math.round(15 * launcherScale)
+    readonly property int launcherSubtitleSize: Math.round(13 * launcherScale)
+    readonly property int launcherKindSize: Math.round(12 * launcherScale)
     readonly property int launcherMaxRows: 8
-    readonly property int launcherFooterHeight: 34
-    readonly property int launcherKeySize: 11
+    readonly property int launcherFooterHeight: Math.round(34 * launcherScale)
+    readonly property int launcherHintSpacing: Math.round(16 * launcherScale)
+    readonly property int launcherKeySize: Math.round(11 * launcherScale)
+    readonly property int launcherKeyGap: Math.round(6 * launcherScale)
+    readonly property int launcherKeyRadius: Math.round(4 * launcherScale)
+    readonly property int launcherKeyPaddingX: Math.round(5 * launcherScale)
+    readonly property int launcherKeyPaddingY: Math.round(2 * launcherScale)
     readonly property int launcherAppear: 120
     readonly property color launcherBackground: glassPanel
     readonly property color launcherBorder: glassBorder

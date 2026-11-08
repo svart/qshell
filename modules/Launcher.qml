@@ -33,6 +33,19 @@ FocusedPanelWindow {
             action: "Run"
         })
 
+    // Pointer position in the window at its last event; x < 0 = none yet
+    // since opening.
+    property point pointer: Qt.point(-1, -1)
+
+    // True when the pointer really moved since its last event. The first
+    // event after opening is the pointer entering the new surface (the
+    // card appeared under it), not a move.
+    function pointerMovedTo(p) {
+        const moved = pointer.x >= 0 && (p.x !== pointer.x || p.y !== pointer.y);
+        pointer = p;
+        return moved;
+    }
+
     function move(step) {
         if (results.length > 0)
             selected = Math.max(0, Math.min(results.length - 1, selected + step));
@@ -60,6 +73,7 @@ FocusedPanelWindow {
         if (!open)
             return;
         selected = 0;
+        pointer = Qt.point(-1, -1);
         appear.restart();
         Qt.callLater(() => field.forceActiveFocus());
     }
@@ -79,9 +93,9 @@ FocusedPanelWindow {
     component Key: Rectangle {
         property alias text: keyLabel.text
 
-        implicitWidth: Math.max(implicitHeight, keyLabel.implicitWidth + 10)
-        implicitHeight: keyLabel.implicitHeight + 4
-        radius: 4
+        implicitWidth: Math.max(implicitHeight, keyLabel.implicitWidth + 2 * Theme.launcherKeyPaddingX)
+        implicitHeight: keyLabel.implicitHeight + 2 * Theme.launcherKeyPaddingY
+        radius: Theme.launcherKeyRadius
         color: Theme.launcherKeyFill
         border.width: 1
         border.color: Theme.launcherKeyBorder
@@ -98,7 +112,7 @@ FocusedPanelWindow {
         property alias key: hintKey.text
         property alias text: hintLabel.text
 
-        spacing: 6
+        spacing: Theme.launcherKeyGap
 
         Key {
             id: hintKey
@@ -161,9 +175,9 @@ FocusedPanelWindow {
             RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Theme.launcherFieldHeight
-                Layout.leftMargin: 18
-                Layout.rightMargin: 18
-                spacing: 12
+                Layout.leftMargin: Theme.launcherSideMargin
+                Layout.rightMargin: Theme.launcherSideMargin
+                spacing: Theme.launcherFieldSpacing
 
                 Icon {
                     name: "search"
@@ -259,9 +273,9 @@ FocusedPanelWindow {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 12
-                        spacing: 12
+                        anchors.leftMargin: Theme.launcherRowPadding
+                        anchors.rightMargin: Theme.launcherRowPadding
+                        spacing: Theme.launcherRowSpacing
 
                         IconImage {
                             implicitSize: Theme.launcherRowIconSize
@@ -294,9 +308,13 @@ FocusedPanelWindow {
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true
-                        // Only a real pointer move selects: rows scrolling
-                        // under a still pointer leave the selection alone.
-                        onPositionChanged: root.selected = row.index
+                        // Only a real pointer move selects: the card
+                        // appearing, or rows scrolling, under a still
+                        // pointer leave the selection alone.
+                        onPositionChanged: mouse => {
+                            if (root.pointerMovedTo(mapToItem(null, mouse.x, mouse.y)))
+                                root.selected = row.index;
+                        }
                         onClicked: Services.Launcher.activate(row.modelData)
                     }
                 }
@@ -322,9 +340,9 @@ FocusedPanelWindow {
             RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Theme.launcherFooterHeight
-                Layout.leftMargin: 18
-                Layout.rightMargin: 14
-                spacing: 16
+                Layout.leftMargin: Theme.launcherSideMargin
+                Layout.rightMargin: Theme.launcherSideMargin
+                spacing: Theme.launcherHintSpacing
 
                 Item {
                     Layout.fillWidth: true
