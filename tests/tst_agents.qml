@@ -70,12 +70,14 @@ TestCase {
         compare(g.sessions[0].path, "~/work/my-projects/qshell");
         compare(g.sessions[0].dir, "qshell");
         compare(g.sessions[1].processes, 2, "session and its child");
+        compare(g.sessions[1].pids, [130804, 130900], "every process, to kill");
         compare(g.sessions[2].kind, "headless");
 
         compare(g.daemons.map(e => e.name), ["Codex", "OpenCode", "DeepSeek Harness"]);
         compare(g.daemons[0].name, "Codex");
         compare(g.daemons[0].role, "app server");
         compare(g.daemons[0].processes, 2, "server and helper are one daemon");
+        compare(g.daemons[0].pids, [115322, 115388]);
         compare(g.daemons[0].seconds, 3953, "the oldest process");
         compare(g.daemons[1].name, "OpenCode");
         compare(g.daemons[1].path, "/tmp/x y");

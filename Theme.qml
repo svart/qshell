@@ -96,6 +96,12 @@ Singleton {
     readonly property int systemPanelWidth: 400
     readonly property int agentsPanelWidth: 400
     readonly property int agentsRowIconSize: 16
+    // Kill button at the end of an agent row; its confirmation is a card
+    // over the dimmed dropdown sheet.
+    readonly property int agentsKillButtonSize: 26
+    readonly property int agentsKillIconSize: 14
+    readonly property color agentsConfirmScrim: dark ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(0, 0, 0, 0.22)
+    readonly property color agentsConfirmCard: dark ? Qt.rgba(44 / 255, 44 / 255, 50 / 255, 0.97) : Qt.rgba(250 / 255, 250 / 255, 252 / 255, 0.97)
     // An auto-scaled graph puts its highest value at this part of its height.
     readonly property real graphPeak: 0.95
     readonly property int graphHeight: 48

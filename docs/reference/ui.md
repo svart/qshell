@@ -89,6 +89,11 @@ icon) stays a floating card.
   helper, one row per directory), OpenCode server (`opencode serve`,
   `opencode web`) and DeepSeek Harness web server (`dsh web`), with their
   process count.
+- × at the end of each row (red on hover): a card over the dimmed sheet
+  asks "Are you sure you want to kill <agent> in <directory>?", with the
+  path and pids. "Yes, kill" sends SIGTERM to every process of the row
+  (the session or daemon and its own child processes) and reads the list
+  again; "Cancel" or Escape closes the card, a second Escape the dropdown.
 - Updated every 5 s and on open.
 
 ### Window menu [`modules/WindowMenu.qml`]

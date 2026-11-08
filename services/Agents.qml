@@ -2,7 +2,8 @@
 // Harness), with their working directories, every 5 s: `ps` finds the
 // processes by name (dsh among the Node processes, by its script), the
 // directory is the /proc/<pid>/cwd link. Daemons (Codex app server,
-// OpenCode server, dsh web) are listed apart from sessions.
+// OpenCode server, dsh web) are listed apart from sessions. kill() ends
+// an entry's processes with SIGTERM.
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -19,6 +20,22 @@ Singleton {
     // Read again now (the dropdown opens).
     function refresh() {
         ps.running = true;
+    }
+
+    // SIGTERM to an entry's processes (entry.pids), then read again soon.
+    // Only positive pids: kill takes a negative one as a process group.
+    function kill(pids) {
+        const valid = pids.filter(p => Number.isInteger(p) && p > 1).map(String);
+        if (valid.length === 0)
+            return;
+        Quickshell.execDetached(["kill", "-s", "TERM", "--"].concat(valid));
+        afterKill.restart();
+    }
+
+    Timer {
+        id: afterKill
+        interval: 500
+        onTriggered: ps.running = true
     }
 
     Process {

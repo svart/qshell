@@ -42,6 +42,7 @@ matching value or control does not work.
 | `ip` | `iproute2` | `Services.Network` (change events) |
 | `df` | `coreutils` | `Services.Disk` |
 | `ps`, `readlink`, `sh` | `procps-ng`, `coreutils`, `bash` | `Services.Agents` (agent processes and their directories) |
+| `kill` | `util-linux` | `Services.Agents` (the × in the AI agents dropdown: SIGTERM) |
 | `find`, `sh` | `findutils`, `bash` | `Services.IconFiles` (icon files for the launcher) |
 | `date`, `sh` | `coreutils`, `bash` | `Services.Time` (zone offsets; reads `tzdata`'s `/usr/share/zoneinfo`) |
 | `grep` | `grep` | `Services.Temperature` (finds the zone at start) |

@@ -8,6 +8,11 @@
 // placed by lib/dropdown.js). The sheet has no top border; the bar's
 // bottom line is its top edge. `hanging: false`: a card panelGap below
 // the anchor (the window menu).
+//
+// `overlay`: items over the whole sheet, for a question (AgentsPanel's
+// kill confirmation); the sheet grows to `overlayHeight` when the content
+// is shorter. While `modal`, Escape emits modalCancelled instead of
+// closing the dropdown.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -25,6 +30,11 @@ PopupWindow {
     property bool hanging: true
     default property alias content: column.data
     property alias spacing: column.spacing
+    property alias overlay: overlayLayer.data
+    property real overlayHeight: 0
+    property bool modal: false
+
+    signal modalCancelled
 
     // The bar window of the anchor; the linter types it as QObject.
     readonly property var barWindow: anchorItem ? anchorItem.QsWindow.window : null
@@ -82,7 +92,7 @@ PopupWindow {
         id: card
 
         width: parent.width
-        height: column.implicitHeight + 2 * Theme.panelPadding
+        height: Math.max(column.implicitHeight, root.overlayHeight) + 2 * Theme.panelPadding
 
         Rectangle {
             anchors.fill: parent
@@ -115,7 +125,12 @@ PopupWindow {
         Item {
             anchors.fill: parent
             focus: root.visible
-            Keys.onEscapePressed: root.dismiss()
+            Keys.onEscapePressed: {
+                if (root.modal)
+                    root.modalCancelled();
+                else
+                    root.dismiss();
+            }
         }
 
         ColumnLayout {
@@ -125,6 +140,11 @@ PopupWindow {
             y: Theme.panelPadding
             width: parent.width - 2 * Theme.panelPadding
             spacing: 12
+        }
+
+        Item {
+            id: overlayLayer
+            anchors.fill: parent
         }
     }
 }

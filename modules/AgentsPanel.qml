@@ -2,7 +2,8 @@
 // DeepSeek Harness) under its mark, with one row per session: its
 // directory, the full path and terminal, how long it runs. Daemons (Codex
 // app server, OpenCode server, dsh web) under "Background daemons", apart
-// from sessions.
+// from sessions. The × at the end of a row asks over the dimmed sheet,
+// then sends SIGTERM to the row's processes.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -17,8 +18,28 @@ Dropdown {
     readonly property var sections: AgentsLib.sections(Services.Agents.sessions)
     readonly property int count: Services.Agents.sessions.length + Services.Agents.daemons.length
 
+    // The row to kill while its confirmation shows: { question, detail, pids }.
+    property var pending: null
+
+    // Ask before killing `entry` (a session or daemon), named `what`.
+    function ask(entry, what) {
+        const n = entry.pids.length;
+        pending = {
+            question: "Are you sure you want to kill " + what + "?",
+            detail: entry.path + " · " + (n === 1 ? "pid " + entry.pids[0] : n + " processes: " + entry.pids.join(", ")) + "\nIt gets SIGTERM; work it has not saved may be lost.",
+            pids: entry.pids
+        };
+    }
+
     panelWidth: Theme.agentsPanelWidth
     spacing: 10
+    modal: pending !== null
+    overlayHeight: pending ? confirm.implicitHeight : 0
+    onModalCancelled: pending = null
+    onVisibleChanged: {
+        if (!visible)
+            pending = null;
+    }
 
     component Card: Rectangle {
         default property alias content: cardColumn.data
@@ -69,8 +90,59 @@ Dropdown {
         }
     }
 
+    // A round × that turns red on hover.
+    component KillButton: MouseArea {
+        id: killButton
+
+        implicitWidth: Theme.agentsKillButtonSize
+        implicitHeight: Theme.agentsKillButtonSize
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: killButton.pressed ? Theme.pressed : killButton.containsMouse ? Theme.hover : "transparent"
+        }
+
+        Icon {
+            anchors.centerIn: parent
+            name: "x"
+            size: Theme.agentsKillIconSize
+            color: killButton.containsMouse ? Theme.critical : Theme.textSecondary
+        }
+    }
+
+    // A button of the confirmation; `danger` is red.
+    component DialogButton: MouseArea {
+        id: dialogButton
+
+        property string label: ""
+        property bool danger: false
+
+        implicitWidth: Math.max(96, buttonText.implicitWidth + 28)
+        implicitHeight: buttonText.implicitHeight + 14
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 8
+            color: dialogButton.danger ? (dialogButton.containsMouse ? Qt.darker(Theme.critical, 1.12) : Theme.critical) : dialogButton.containsMouse ? Theme.pressed : Theme.hover
+        }
+
+        UiText {
+            id: buttonText
+            anchors.centerIn: parent
+            text: dialogButton.label
+            color: dialogButton.danger ? "#ffffff" : Theme.text
+            font.pixelSize: Theme.panelSmallSize
+            font.weight: dialogButton.danger ? Font.DemiBold : Font.Medium
+        }
+    }
+
     // One session or daemon: icon, title and running time; under them a
-    // detail line across the full width.
+    // detail line; the kill button on the right across both lines.
     component AgentRow: GridLayout {
         id: agentRow
 
@@ -79,8 +151,10 @@ Dropdown {
         property string detail: ""
         property string time: ""
 
+        signal killRequested
+
         Layout.fillWidth: true
-        columns: 3
+        columns: 4
         columnSpacing: 10
         rowSpacing: 1
 
@@ -103,6 +177,14 @@ Dropdown {
             color: Theme.textSecondary
             font.pixelSize: Theme.panelSmallSize
             tabular: true
+        }
+
+        KillButton {
+            Layout.row: 0
+            Layout.column: 3
+            Layout.rowSpan: 2
+            Layout.alignment: Qt.AlignVCenter
+            onClicked: agentRow.killRequested()
         }
 
         UiText {
@@ -148,6 +230,7 @@ Dropdown {
                     title: modelData.dir
                     detail: modelData.path + " · " + (modelData.tty || "no terminal")
                     time: AgentsLib.duration(modelData.seconds)
+                    onKillRequested: root.ask(modelData, modelData.name + " in " + modelData.dir)
                 }
             }
         }
@@ -176,6 +259,90 @@ Dropdown {
                 title: modelData.name + " " + modelData.role
                 detail: modelData.path + (modelData.processes > 1 ? " · " + modelData.processes + " processes" : "")
                 time: AgentsLib.duration(modelData.seconds)
+                onKillRequested: root.ask(modelData, modelData.name + " " + modelData.role + " in " + modelData.dir)
+            }
+        }
+    }
+
+    // The confirmation: a card over the dimmed sheet. The dim takes every
+    // click and hover from the rows under it; Escape cancels (Dropdown).
+    overlay: MouseArea {
+        anchors.fill: parent
+        visible: root.pending !== null
+        hoverEnabled: true
+        acceptedButtons: Qt.AllButtons
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.leftMargin: 1
+            anchors.rightMargin: 1
+            anchors.bottomMargin: 1
+            topLeftRadius: root.hanging ? 0 : Theme.panelRadius - 1
+            topRightRadius: root.hanging ? 0 : Theme.panelRadius - 1
+            bottomLeftRadius: Theme.panelRadius - 1
+            bottomRightRadius: Theme.panelRadius - 1
+            color: Theme.agentsConfirmScrim
+        }
+
+        Rectangle {
+            id: confirm
+
+            anchors.centerIn: parent
+            width: parent.width - 2 * Theme.panelPadding
+            implicitHeight: confirmColumn.implicitHeight + 32
+            height: implicitHeight
+            radius: 14
+            color: Theme.agentsConfirmCard
+            border.width: 1
+            border.color: Theme.glassBorder
+
+            ColumnLayout {
+                id: confirmColumn
+
+                x: 16
+                y: 16
+                width: parent.width - 32
+                spacing: 6
+
+                UiText {
+                    Layout.fillWidth: true
+                    text: root.pending ? root.pending.question : ""
+                    font.pixelSize: Theme.panelTextSize
+                    font.weight: Font.DemiBold
+                    wrapMode: Text.Wrap
+                }
+
+                UiText {
+                    Layout.fillWidth: true
+                    text: root.pending ? root.pending.detail : ""
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.panelSmallSize
+                    wrapMode: Text.Wrap
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                    spacing: 8
+
+                    Item {
+                        Layout.fillWidth: true
+                    }
+
+                    DialogButton {
+                        label: "Cancel"
+                        onClicked: root.pending = null
+                    }
+
+                    DialogButton {
+                        label: "Yes, kill"
+                        danger: true
+                        onClicked: {
+                            Services.Agents.kill(root.pending.pids);
+                            root.pending = null;
+                        }
+                    }
+                }
             }
         }
     }

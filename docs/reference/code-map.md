@@ -34,7 +34,7 @@ imported as `import qs.services as Services`.
 | Service | Source | Updates | Actions | Logic in |
 |---|---|---|---|---|
 | `Audio` | PipeWire (native) | events | volume, mute, default sink (`pactl`), mic mute | `lib/audio.js` |
-| `Agents` | `ps -C claude,codex,opencode,node,node-MainThread` (dsh by its script), `/proc/<pid>/cwd` | every 5 s; on dropdown open | — | `lib/agents.js` |
+| `Agents` | `ps -C claude,codex,opencode,node,node-MainThread` (dsh by its script), `/proc/<pid>/cwd` | every 5 s; on dropdown open | `kill(pids)`: SIGTERM | `lib/agents.js` |
 | `Backlight` | sysfs | `udevadm monitor` events | set percent (`brightnessctl`) | — |
 | `Battery` | UPower (native); thresholds from `Config` | events | full charge / restore limit (power helper) | `lib/battery.js` |
 | `Bluetooth` | BlueZ (native `Quickshell.Bluetooth`) | events | power, scan, connect, pair | `lib/bluetooth.js` |
