@@ -137,26 +137,18 @@ FocusedPanelWindow {
         border.width: 1
         border.color: Theme.launcherBorder
 
-        ParallelAnimation {
+        // Fade only: no scale. The blur region (BackgroundEffect above)
+        // follows the card's geometry, not a scale transform, so a card
+        // scaled while opening left an unblurred strip at its edges.
+        NumberAnimation {
             id: appear
 
-            NumberAnimation {
-                target: card
-                property: "opacity"
-                from: 0
-                to: 1
-                duration: Theme.launcherAppear
-                easing.type: Easing.OutCubic
-            }
-
-            NumberAnimation {
-                target: card
-                property: "scale"
-                from: 0.98
-                to: 1
-                duration: Theme.launcherAppear
-                easing.type: Easing.OutCubic
-            }
+            target: card
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: Theme.launcherAppear
+            easing.type: Easing.OutCubic
         }
 
         // Presses on the card itself (padding, field) do not close it.

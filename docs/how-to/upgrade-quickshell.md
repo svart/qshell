@@ -126,6 +126,7 @@ Bump the tested version in `README.md` ("Tested with"),
 | apps started with `niri msg action spawn`, not `DesktopEntry.execute()` or `execDetached` (those stay in `qshell.service`'s cgroup, and a restart kills them) | `services/LauncherApps.qml`, SPEC Launcher | `execute()` or `execDetached` starts in its own `app-*.scope` | optional: start natively |
 | terminal apps wrapped in `alacritty -e`; no file arguments | `services/LauncherApps.qml`, `lib/apps.js`, SPEC Known limits | `execute()` honours `Terminal=` and takes arguments | use it |
 | own matching and usage ranking | `lib/launcher.js` | a fuzzy finder (`FzyFinder` was an open PR) or usage sorting in `DesktopEntries` | compare on real queries; keep ours unless it is better (ours has tiers, layout swap, usage) |
+| the card only fades in, no zoom: a blur `Region { item }` follows the item's geometry, not a `scale` change, so a scaled card left an unblurred strip at its edges | `modules/Launcher.qml` (`appear`) | the region updates when the item's transform changes | a zoom-in may come back |
 | items rebuilt 100 ms after the last change (`values` changes once per entry while scanning) | `services/LauncherApps.qml` | one change signal per scan | drop the timer |
 | `keywords`, `categories` copied with `Array.from` (type info says `QString`) | `lib/apps.js` | type info says a list | optional |
 
