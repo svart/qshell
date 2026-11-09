@@ -66,6 +66,9 @@ Singleton {
     readonly property int barValueIconSize: 19
     readonly property int barAppIconSize: 24
     readonly property int barAppSpacing: 11
+    // Least space between the clock and its neighbours when a narrow
+    // screen moves it off center.
+    readonly property int barClockGap: 12
     // Focused window: a short light line under its app icon (dark on the
     // light theme, where a white line would not show).
     readonly property color barFocusLine: dark ? Qt.rgba(1, 1, 1, 0.85) : Qt.rgba(0, 0, 0, 0.65)

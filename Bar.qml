@@ -67,17 +67,22 @@ PanelWindow {
     }
 
     Workspaces {
+        id: workspaces
         anchors.left: parent.left
         anchors.leftMargin: 4
         anchors.verticalCenter: parent.verticalCenter
         screen: bar.screen
     }
 
+    // Centered; on a narrow screen moved left so the right part does not
+    // cover it, but never over the workspaces.
     ClockButton {
-        anchors.centerIn: parent
+        anchors.verticalCenter: parent.verticalCenter
+        x: Math.max(workspaces.x + workspaces.width + Theme.barClockGap, Math.min((bar.width - width) / 2, rightPart.x - width - Theme.barClockGap))
     }
 
     RowLayout {
+        id: rightPart
         anchors.right: parent.right
         anchors.rightMargin: 4
         anchors.verticalCenter: parent.verticalCenter
