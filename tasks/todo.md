@@ -14,10 +14,11 @@ it is done; the commit is the record.
 - [ ] Task 32: with an external monitor plugged in, notification popups,
   the OSD, the notification center and a polkit dialog appear on the
   screen with the focused window.
-- [ ] AI agents dropdown: the × on a row turns red on hover; a click dims
-  the sheet and asks "Are you sure…"; Cancel and Escape close only the
-  card; "Yes, kill" ends that session (try a throwaway `claude` in a
-  terminal) and its row goes away; the card reads well in light mode.
+- [ ] AI agents dropdown: Escape on the "Are you sure…" card closes only
+  the card. (Checked with deskctl in a nested niri, 2026-11-09: the ×
+  turns red on hover, a click dims the sheet and asks, Cancel closes only
+  the card, "Yes, kill" ends the session and its row goes away, the card
+  reads well in light mode. deskctl's keys do not reach a dropdown there.)
 
 ## Small, no task needed
 

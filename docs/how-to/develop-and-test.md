@@ -94,6 +94,10 @@ deskctl nested stop
   niri binds: use `deskctl nested action …` for those.
 - Dropdowns and tooltips draw inside an existing surface
   (`qshell-bar`): `layers` does not list them, a screenshot shows them.
+- deskctl's keys do not reach a dropdown (Escape, typing in a field):
+  the bar's layer takes no keyboard focus, and in the nested niri the
+  dropdown's focus grab gets no keys either. Clicks work. Check keys in a
+  dropdown by hand.
 - The copy's output (QML warnings, `console.log`) is in the `log` that
   `run` prints.
 - To see a different state, force it in the copy (below) or through the
