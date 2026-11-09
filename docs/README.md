@@ -22,8 +22,8 @@ job. Pick the column that matches what you need now.
   layer rules for blur and the overview backdrop.
 - [How to develop and test a change](how-to/develop-and-test.md): dev
   instance, full instance, an isolated scratch copy, checks without a
-  keyboard (IPC, previews to images), the lock screen in a nested niri,
-  generated files, checks, logs.
+  keyboard (deskctl in a nested niri, IPC, previews to images), the lock
+  screen in a nested niri, generated files, checks, logs.
 - [How to add a widget](how-to/add-a-widget.md): the checklist for a new
   data source and its visual.
 - [How to add an IPC command](how-to/add-an-ipc-command.md)

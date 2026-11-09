@@ -30,14 +30,16 @@ Guidance for agents working in this repository.
   Start background processes with `& echo $! > pid`, stop with
   `kill $(cat pid)`; never `pkill -f` a pattern that is in your own
   command line (it kills your shell).
-- No keyboard or mouse input here. Check through IPC, `niri msg -j
-  layers|windows`, and previews that save themselves with
-  `grabToImage` (niri may tile a new window off screen). Force states in
-  the copy only. Put what needs hands (typing, clicks, lid, second
-  monitor) under "Waiting for a user check" in `tasks/todo.md`.
+- Typing, clicks and screenshots: drive a scratch copy in a nested niri
+  with deskctl (skill `deskctl`), never the user's session:
+  `docs/how-to/develop-and-test.md#check-without-a-keyboard-or-mouse`.
+  IPC, `niri msg -j layers|windows` and `grabToImage` previews still
+  help. Force states in the copy only. Put what needs hands (lid, second
+  monitor, hardware keys) under "Waiting for a user check" in
+  `tasks/todo.md`.
 - Lock screen: never start the real `qshell-lock.service` in a test (it
-  locks the session). Use a nested niri, a test PAM service and test
-  units; reset `faillock --user "$USER" --reset` after a wrong-password
+  locks the session). Use a nested niri (deskctl), a test PAM service and
+  test units; reset `faillock --user "$USER" --reset` after a wrong-password
   test. Steps: `docs/how-to/develop-and-test.md#test-the-lock-screen-in-a-nested-niri`.
 - Generated swaylock/swayidle files and units: check them without running
   them (`WAYLAND_DISPLAY=no-such-display … -C <file>`,

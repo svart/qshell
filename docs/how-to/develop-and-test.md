@@ -66,8 +66,42 @@ between your edits, and a missing import breaks that reload.
 
 ## Check without a keyboard or mouse
 
-An agent has no input tools here (no `wtype`, `ydotool`). What still
-works:
+An agent cannot use the user's keyboard and mouse, and must not drive
+the user's desktop for a test. It drives a **nested niri** instead, with
+[deskctl](../../../deskctl/README.md) (`~/work/my-projects/deskctl`;
+Claude Code loads its `deskctl` skill): a niri as a window on its own
+workspace, with screenshots, clicks, typing and key combos that never
+reach the user's session.
+
+```sh
+s=$(mktemp -d)
+rsync -a --exclude .git ./ $s/copy/
+deskctl nested start                          # waits for its sockets
+cd $s/copy && QSHELL_NOTIFICATIONS=0 QSHELL_POLKIT=0 QSHELL_OSD=0 \
+  QSHELL_WALLPAPER=0 QSHELL_IDLE=0 QSHELL_LAUNCHER=0 QSHELL_NIRI_THEME=0 \
+  XDG_STATE_HOME=$s/state QSHELL_CONFIG=$s/config.json \
+  deskctl nested run -- qs -p .               # prints {"pid", "log"}
+deskctl nested layers                         # qshell-bar is there
+deskctl nested shot --scale 0.5 $s/all.png    # prints the pixel → logical mapping
+deskctl nested click --at 1170,18             # logical = region.x + pixel / scale
+deskctl nested type 'text'; deskctl nested key ctrl+a Return
+deskctl nested shot --region 1100,0,1138x200 $s/detail.png
+deskctl nested stop
+```
+
+- The nested output is about the screen's size (2238×1362 here) and has
+  no niri binds. Keys from deskctl reach the focused client only, never
+  niri binds: use `deskctl nested action …` for those.
+- Dropdowns and tooltips draw inside an existing surface
+  (`qshell-bar`): `layers` does not list them, a screenshot shows them.
+- The copy's output (QML warnings, `console.log`) is in the `log` that
+  `run` prints.
+- To see a different state, force it in the copy (below) or through the
+  real source: `deskctl nested run -- <app>` for windows, IPC for the rest.
+- The bar of the daily shell shows a purple pointer while a nested niri
+  runs, and a red one while anything drives the user's session.
+
+Other ways to check, without a nested niri:
 
 - **IPC.** Open, toggle and show through `qs -c qshell ipc call …`
   (`settings open`, `keepawake toggle`, `osd volume`). A feature that
@@ -75,13 +109,11 @@ works:
 - **Placement.** `niri msg -j layers` gives each layer surface's
   namespace and output; `niri msg -j windows` gives a window's title,
   app id and whether it floats.
-- **A preview rendered to an image.** niri may tile a new window off the
-  visible area, so `grim` misses it. Let the preview save itself and quit.
-  Run it with `QT_QPA_PLATFORM=offscreen`: nothing opens on the screen and
-  nothing takes the keyboard (a surface with exclusive keyboard focus, such
-  as the launcher, catches whatever the user types meanwhile). `qs` warns
-  that Wayland is present; for a plain Item that is fine.
-  `modules/LauncherCard.qml` and `modules/LockView.qml` are Items for this:
+- **A preview rendered to an image**, for one `Item` without a shell
+  around it. Run it with `QT_QPA_PLATFORM=offscreen`: nothing opens on
+  the screen and nothing takes the keyboard. `qs` warns that Wayland is
+  present; for a plain Item that is fine. `modules/LauncherCard.qml` and
+  `modules/LockView.qml` are Items for this:
 
   ```qml
   // <copy>/preview.qml, run with: qs -p <copy>/preview.qml
@@ -109,28 +141,35 @@ works:
   initial `text:` in a field) or set singleton properties from a `Timer`
   in the preview file (`Services.CapsLock.on = true`). Never in the repo.
 
-Typing, clicks, the lid and a second monitor stay for the user: list them
-under "Waiting for a user check" in `tasks/todo.md`.
+The lid, a second monitor and real hardware keys (volume, brightness)
+stay for the user: list them under "Waiting for a user check" in
+`tasks/todo.md`.
 
 ## Test the lock screen in a nested niri
 
 Never start the real `qshell-lock.service` in a test: it locks the
-session. Run a nested niri instead; it opens as a window and has its own
-Wayland and IPC sockets.
+session. Lock a nested niri instead (deskctl, above). Write each KDL child
+node on its own line: niri 26.04 does not parse `a { b }` on one line.
 
 ```sh
 cat > $s/nested.kdl <<'EOF'
-input { keyboard { xkb { layout "us,ru" } } }
-hotkey-overlay { skip-at-startup }
+input {
+    keyboard {
+        xkb {
+            layout "us,ru"
+        }
+    }
+}
+hotkey-overlay {
+    skip-at-startup
+}
 EOF
-niri -c $s/nested.kdl > $s/nested.log 2>&1 &
-echo $! > $s/nested.pid
-ls $XDG_RUNTIME_DIR | grep "niri.wayland-.*\.$(cat $s/nested.pid)\.sock"   # → niri.wayland-2.<pid>.sock
-WAYLAND_DISPLAY=wayland-2 NIRI_SOCKET=$XDG_RUNTIME_DIR/niri.wayland-2.<pid>.sock \
-    qs -p $s/copy/lock.qml &
+deskctl nested start --config $s/nested.kdl   # prints pid, WAYLAND_DISPLAY, NIRI_SOCKET
+deskctl nested run -- qs -p $s/copy/lock.qml
+deskctl nested type 'password'; deskctl nested key Return
 ```
 
-- **Evidence** is in the nested log: `locking session`, `unlocking
+- **Evidence** is in the nested log (`$XDG_RUNTIME_DIR/deskctl/nested.log`): `locking session`, `unlocking
   session`, `locking session (replacing existing dead lock)` (a new
   locker after a crash). `$XDG_RUNTIME_DIR/qshell-lock.secure` appears
   when the lock is in place. niri ignores screenshot requests while
@@ -145,10 +184,10 @@ WAYLAND_DISPLAY=wayland-2 NIRI_SOCKET=$XDG_RUNTIME_DIR/niri.wayland-2.<pid>.sock
   after: `faillock --user "$USER" --reset`.
 - **The systemd side** (wait for the lock, `OnFailure=` fallback): copy
   both units into `~/.config/systemd/user` under test names, add
-  `Environment=WAYLAND_DISPLAY=wayland-2 NIRI_SOCKET=…`, point
-  `ExecStart` at the copy, `systemctl --user daemon-reload`, test. Then
-  remove them, `reset-failed`, `daemon-reload`, and stop the nested niri
-  by its PID.
+  `Environment=WAYLAND_DISPLAY=… NIRI_SOCKET=…` (from `deskctl nested
+  status`), point `ExecStart` at the copy, `systemctl --user
+  daemon-reload`, test. Then remove them, `reset-failed`, `daemon-reload`,
+  and `deskctl nested stop`.
 
 ## Check generated files without running them
 

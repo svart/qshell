@@ -64,6 +64,14 @@ The agent marks (Anthropic, OpenAI, OpenCode, DeepSeek) in
 [Simple Icons](https://simpleicons.org) (CC0; the marks stay their
 owners' trademarks).
 
+## Testing tools
+
+- **deskctl** (`~/work/my-projects/deskctl`, not packaged): drives a
+  nested niri for checks that need clicks, typing and screenshots
+  ([How to develop and test](../how-to/develop-and-test.md#check-without-a-keyboard-or-mouse)).
+  Uses `niri` and `grim`. qshell does not run it; `Services.Automation`
+  only reads the files it writes.
+
 ## Qt tooling
 
 - Use the Qt 6 tools in `/usr/lib/qt6/bin`. `/usr/bin/qmllint` and
