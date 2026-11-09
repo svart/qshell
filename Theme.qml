@@ -66,6 +66,11 @@ Singleton {
     readonly property int barValueIconSize: 19
     readonly property int barAppIconSize: 24
     readonly property int barAppSpacing: 11
+    // Focused window: a short light line under its app icon (dark on the
+    // light theme, where a white line would not show).
+    readonly property color barFocusLine: dark ? Qt.rgba(1, 1, 1, 0.85) : Qt.rgba(0, 0, 0, 0.65)
+    readonly property int barFocusLineWidth: 16
+    readonly property int barFocusLineHeight: 2
     // Low battery on battery power: the bar's battery icon and percent
     // blink on a white (20-11 %) or red (10 % and below) background.
     readonly property color batteryWarningBackground: "#ffffff"

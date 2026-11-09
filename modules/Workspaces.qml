@@ -1,6 +1,6 @@
 // Workspaces as groups of their windows' app icons (niri column order,
 // floating last), only workspaces with windows. The active group is tinted
-// with an accent outline; the focused window has a dot. Click focuses a
+// with an accent outline; the focused window has a line under its icon. Click focuses a
 // window, right click opens its window menu; scroll switches workspaces.
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -100,15 +100,16 @@ Item {
                                 opacity: app.containsMouse || app.modelData.focused ? 1 : 0.85
                             }
 
+                            // Under the icon, inside the group pill.
                             Rectangle {
                                 visible: app.modelData.focused
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                anchors.bottom: parent.bottom
-                                anchors.bottomMargin: (Theme.barHeight - Theme.barButtonHeight) / 2
-                                width: 5
-                                height: 5
-                                radius: 2.5
-                                color: Theme.accent
+                                anchors.top: parent.verticalCenter
+                                anchors.topMargin: Theme.barAppIconSize / 2
+                                width: Theme.barFocusLineWidth
+                                height: Theme.barFocusLineHeight
+                                radius: height / 2
+                                color: Theme.barFocusLine
                             }
 
                             Tooltip {

@@ -16,7 +16,7 @@ One frosted strip along the top of every screen (`Bar.qml`).
 
 | Element | Shows | Left click | Other input |
 |---|---|---|---|
-| Workspaces [`modules/Workspaces.qml`] | one group per workspace that has windows, its app icons in niri column order, floating windows last; active group with accent outline; focused window with a dot | focus that window | right click: window menu; scroll: next / previous workspace |
+| Workspaces [`modules/Workspaces.qml`] | one group per workspace that has windows, its app icons in niri column order, floating windows last; active group with accent outline; focused window with a light line under its icon | focus that window | right click: window menu; scroll: next / previous workspace |
 | Clock [`modules/ClockButton.qml`] | `ddd d MMM` and `HH:mm` of the bar zone (settings, Clock page; local by default); the city after the time when it is not local | calendar dropdown | — |
 | Tray [`modules/Tray.qml`] | tray items except passive ones (and blueman's while Bluetooth is on) | menu for menu-only items, else activate | right click: menu; middle click: secondary action; scroll: sent to the item |
 | Layout pill [`modules/LayoutPill.qml`] | short keyboard layout name (`EN`) | next layout | — |
