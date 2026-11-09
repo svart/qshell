@@ -69,6 +69,14 @@ Singleton {
     // Focused window: a short light line under its app icon (dark on the
     // light theme, where a white line would not show).
     readonly property color barFocusLine: dark ? Qt.rgba(1, 1, 1, 0.85) : Qt.rgba(0, 0, 0, 0.65)
+    // Automation indicator (deskctl): red while the session is driven,
+    // purple while only nested desktops run (Apple system red and purple),
+    // the normal text color for "forbidden". The session counts as driven
+    // this long after deskctl's last command on it.
+    readonly property color automationSession: critical
+    readonly property color automationNested: dark ? "#bf5af2" : "#8944ab"
+    readonly property color automationForbidden: text
+    readonly property int automationActiveMs: 60000
     readonly property int barFocusLineWidth: 16
     readonly property int barFocusLineHeight: 2
     // Low battery on battery power: the bar's battery icon and percent

@@ -1,6 +1,6 @@
 // The bar on one screen: one full-width frosted strip along the top edge.
-// Left: workspace groups; center: clock; right: tray, layout, AI agents,
-// system values, status, notifications.
+// Left: workspace groups; center: clock; right: tray, layout, automation,
+// AI agents, system values, status, notifications.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -95,6 +95,8 @@ PanelWindow {
             Layout.leftMargin: 4
             Layout.rightMargin: 2
         }
+
+        AutomationIndicator {}
 
         AgentsButton {}
 

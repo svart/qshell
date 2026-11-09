@@ -56,6 +56,17 @@ If the shell is down, the IPC call fails and wofi opens instead (like the
 lock bind's swaylock fallback). Drop the `|| wofi …` part if wofi is not
 installed.
 
+## Bind the automation stop key
+
+deskctl (`~/work/my-projects/deskctl`) drives the desktop for coding agents. While
+`$XDG_RUNTIME_DIR/deskctl/stop` exists it refuses all input on the
+session, and the bar's automation indicator shows a crossed-out
+pointer. One key toggles the file:
+
+```kdl
+Mod+Shift+Escape allow-inhibiting=false hotkey-overlay-title="Forbid/allow automation" { spawn "sh" "-c" r#"f="$XDG_RUNTIME_DIR/deskctl/stop"; if [ -e "$f" ]; then rm -f "$f"; else mkdir -p "${f%/*}" && : > "$f"; fi"#; }
+```
+
 ## Theme the window switcher
 
 niri's recent-windows switcher (Alt+Tab, Mod+Tab) keeps its live window

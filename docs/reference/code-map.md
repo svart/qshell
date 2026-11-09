@@ -35,6 +35,7 @@ imported as `import qs.services as Services`.
 |---|---|---|---|---|
 | `Audio` | PipeWire (native) | events | volume, mute, default sink (`pactl`), mic mute | `lib/audio.js` |
 | `Agents` | `ps -C claude,codex,opencode,node,node-MainThread` (dsh by its script), `/proc/<pid>/cwd` | every 5 s; on dropdown open | `kill(pids)`: SIGTERM | `lib/agents.js` |
+| `Automation` | deskctl's `$XDG_RUNTIME_DIR/deskctl/stop` (exists) and `session.last` (Unix ms) via `FileView`; nested desktops from `Niri` (windows with app_id `niri`) | every second; niri events | — | `lib/automation.js` |
 | `Backlight` | sysfs | `udevadm monitor` events | set percent (`brightnessctl`) | — |
 | `Battery` | UPower (native); thresholds from `Config` | events | full charge / restore limit (power helper) | `lib/battery.js` |
 | `Bluetooth` | BlueZ (native `Quickshell.Bluetooth`) | events | power, scan, connect, pair | `lib/bluetooth.js` |
@@ -76,6 +77,7 @@ imported as `import qs.services as Services`.
 | `ClockButton`, `CalendarPanel` | bar center, dropdown | Time |
 | `Tray` | bar right | SystemTray (native), `components/Menu.qml` |
 | `LayoutPill` | bar right | Niri, Xkb |
+| `AutomationIndicator` | bar right | Automation |
 | `AgentsButton`, `AgentsPanel` | bar right, dropdown | Agents |
 | `SystemValues`, `SystemPanel` | bar right, dropdown | Cpu, Memory, Temperature, Disk; panel also Network, NetSpeed, DiskSpeed |
 | `StatusButton`, `ControlCenter` | bar right, dropdown | Network, Wifi, Bluetooth, Audio, Backlight, Battery, PowerProfile, Media, Session, Notifications |

@@ -59,6 +59,13 @@ battery and AC times differ, each line first checks
 already idle applies to the later timeouts. Then `before-sleep` (if on)
 and `lock` (for `loginctl lock-session`), both the lock command.
 
+## Files qshell reads from other programs
+
+| File | Written by | Read by |
+|---|---|---|
+| `$XDG_RUNTIME_DIR/deskctl/stop` | the `Mod+Shift+Escape` bind ([Configure niri](../how-to/configure-niri.md)); while it exists, deskctl refuses input on the session | `services/Automation.qml`, every second: the bar's automation indicator shows "forbidden" |
+| `$XDG_RUNTIME_DIR/deskctl/session.last` | deskctl, at the start and end of each command on the session (Unix ms) | `services/Automation.qml`, every second: "driving this session" for `Theme.automationActiveMs` (60 s) after it |
+
 ## Lock screen
 
 Lock command (swayidle, the Lock button, the niri bind):
