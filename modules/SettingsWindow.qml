@@ -47,6 +47,11 @@ Singleton {
             label: "Thresholds"
         },
         {
+            key: "appearance",
+            icon: "contrast",
+            label: "Appearance"
+        },
+        {
             key: "wallpaper",
             icon: "image",
             label: "Wallpaper"
@@ -337,6 +342,52 @@ Singleton {
                     color: Theme.textSecondary
                 }
             }
+        }
+    }
+
+    // Title and the value on one line, a 0-100 slider under them; every
+    // move goes to `key` in Config.
+    component SliderRow: ColumnLayout {
+        id: sliderRow
+
+        property string key: ""
+        property string title: ""
+        property string description: ""
+        property string icon: ""
+        readonly property int value: ConfigLib.get(Config.values, key)
+
+        Layout.fillWidth: true
+        spacing: 8
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 16
+
+            UiText {
+                Layout.fillWidth: true
+                text: sliderRow.title
+                font.pixelSize: Theme.settingsTextSize
+            }
+
+            UiText {
+                text: sliderRow.value + " %"
+                font.pixelSize: Theme.settingsSmallSize
+                font.weight: Font.Medium
+                color: Theme.textSecondary
+            }
+        }
+
+        Note {
+            visible: sliderRow.description !== ""
+            text: sliderRow.description
+        }
+
+        Slider {
+            Layout.fillWidth: true
+            icon: sliderRow.icon
+            accessibleName: sliderRow.title
+            value: sliderRow.value
+            onMoved: v => Config.set(sliderRow.key, Math.round(v))
         }
     }
 
@@ -814,6 +865,30 @@ Singleton {
 
                                         WallpaperThumb {}
                                     }
+                                }
+                            }
+                        }
+
+                        // ---- Appearance ----
+                        ColumnLayout {
+                            visible: root.page === "appearance"
+                            Layout.fillWidth: true
+                            spacing: 8
+
+                            PageTitle {
+                                text: "Appearance"
+                            }
+
+                            SectionTitle {
+                                text: "GLASS"
+                            }
+
+                            Group {
+                                SliderRow {
+                                    key: "appearance.opacity"
+                                    icon: "contrast"
+                                    title: "Opacity"
+                                    description: "The bar, dropdowns, menus, tooltips, notifications and the launcher. 0 % is clear glass, 100 % solid; 50 % is the default."
                                 }
                             }
                         }

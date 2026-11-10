@@ -145,12 +145,13 @@ For niri `layer-rule` matches.
 tray, menus, tooltips, palette (accent, glass, text, warning, critical),
 bar, dropdowns, swipe, notifications, notification center, polkit, OSD,
 wallpaper (default image, backdrop blur and dim), popup timeouts. Colors
-switch on `Appearance.dark`. See
+switch on `Appearance.dark`; the glass alphas follow the
+`appearance.opacity` setting (`lib/appearance.js` `glassAlpha`). See
 [How to change the look](../how-to/change-the-look.md).
 
 Fixed in code, not in `Theme.qml`: the window-menu shortcut labels
-(`modules/WindowMenu.qml`). The extra time zones and the thresholds are
-settings (`config.json`).
+(`modules/WindowMenu.qml`). The extra time zones, the thresholds and the
+glass opacity are settings (`config.json`).
 
 ## Time zone data
 

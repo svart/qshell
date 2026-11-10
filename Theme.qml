@@ -2,6 +2,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import "lib/appearance.js" as AppearanceLib
 
 Singleton {
     // Tray.
@@ -36,9 +37,12 @@ Singleton {
     readonly property color accentText: "#ffffff"
     readonly property color accentSoft: dark ? Qt.rgba(43 / 255, 120 / 255, 228 / 255, 0.24) : Qt.rgba(0, 98 / 255, 204 / 255, 0.14)
     readonly property color accentOutline: dark ? Qt.rgba(43 / 255, 120 / 255, 228 / 255, 0.65) : Qt.rgba(0, 98 / 255, 204 / 255, 0.45)
-    // Translucent glass: the compositor blurs what is behind.
-    readonly property color glassBar: dark ? Qt.rgba(30 / 255, 30 / 255, 34 / 255, 0.55) : Qt.rgba(248 / 255, 248 / 255, 250 / 255, 0.42)
-    readonly property color glassPanel: dark ? Qt.rgba(30 / 255, 30 / 255, 34 / 255, 0.62) : Qt.rgba(248 / 255, 248 / 255, 250 / 255, 0.48)
+    // Translucent glass: the compositor blurs what is behind. These alphas
+    // are the default; the Appearance setting (config.json) moves them
+    // toward clear or solid.
+    readonly property int glassLevel: Config.values.appearance.opacity
+    readonly property color glassBar: glass(dark ? Qt.rgba(30 / 255, 30 / 255, 34 / 255, 0.55) : Qt.rgba(248 / 255, 248 / 255, 250 / 255, 0.42), glassLevel)
+    readonly property color glassPanel: glass(dark ? Qt.rgba(30 / 255, 30 / 255, 34 / 255, 0.62) : Qt.rgba(248 / 255, 248 / 255, 250 / 255, 0.48), glassLevel)
     readonly property color glassBorder: dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
     readonly property color tile: dark ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.55)
     readonly property color text: dark ? "#ffffff" : "#1d1d1f"
@@ -103,7 +107,8 @@ Singleton {
     readonly property int panelEdgeMargin: 4
     // The tab is drawn on the bar, over glassBar: this fill adds up to
     // glassPanel there, so tab and panel read as one sheet.
-    readonly property color panelTab: Qt.rgba(glassPanel.r, glassPanel.g, glassPanel.b, (glassPanel.a - glassBar.a) / (1 - glassBar.a))
+    // A solid bar needs no extra fill (and would divide by zero).
+    readonly property color panelTab: Qt.rgba(glassPanel.r, glassPanel.g, glassPanel.b, glassBar.a >= 1 ? 0 : (glassPanel.a - glassBar.a) / (1 - glassBar.a))
     readonly property int panelTitleSize: 18
     readonly property int panelTextSize: 15
     readonly property int panelSmallSize: 13
@@ -314,4 +319,8 @@ Singleton {
     readonly property int lockFieldHeight: 52
     readonly property int lockFontSize: 22
     readonly property color lockField: dark ? Qt.rgba(30 / 255, 30 / 255, 34 / 255, 0.72) : Qt.rgba(248 / 255, 248 / 255, 250 / 255, 0.82)
+
+    function glass(c: color, level: int): color {
+        return Qt.rgba(c.r, c.g, c.b, AppearanceLib.glassAlpha(c.a, level));
+    }
 }

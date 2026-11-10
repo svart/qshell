@@ -39,7 +39,7 @@ For a `make run` instance use `qs -p <repo> ipc …`.
 | `media` | `playPause`, `next`, `previous` | act on the player the Control Center shows (playing, else paused with a track); returns false if there is none or it cannot | `services/Media.qml` |
 | `keepawake` | `toggle`, `get` | Keep Awake on/off (returns the new state) | `services/KeepAwake.qml` |
 | `settings` | `open`, `close`, `toggle` | the settings window | `services/Settings.qml` |
-| | `page <idle\|clock\|thresholds\|wallpaper>` | open the window on that page (an unknown one: where it was; `wallpaper` only with the wallpaper feature on) | |
+| | `page <idle\|clock\|thresholds\|appearance\|wallpaper>` | open the window on that page (an unknown one: where it was; `wallpaper` only with the wallpaper feature on) | |
 | `powerprofile` | `refresh` | re-read the platform profile now | `services/PowerProfile.qml` |
 | `launcher` | `toggle`, `open`, `close` | the launcher, on the focused screen; `open` starts with an empty query | `services/Launcher.qml` |
 | | `search <text>` | open with this query (on Applications); return the shown tab's first 10 results, one per line: kind, title, subtitle (tab-separated) | |

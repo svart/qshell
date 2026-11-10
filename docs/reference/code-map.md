@@ -10,7 +10,7 @@ this page helps you find the file. Layer rules:
 |---|---|---|
 | `shell.qml` | entry point: one `Bar` per screen, optional surfaces behind `Features` | modules |
 | `Bar.qml` | the bar on one screen; places the modules | modules, components |
-| `Theme.qml` | every color, font, size, duration | `Appearance` |
+| `Theme.qml` | every color, font, size, duration | `Appearance`, `Config` (glass opacity) |
 | `Appearance.qml` | light/dark: mirrors and writes the system `color-scheme`; IPC `appearance` | `lib/` |
 | `Features.qml` | on/off switches from `QSHELL_*` variables | — |
 | `Config.qml` | user settings from `config.json`: merged values, `set()` | `lib/` |
@@ -105,5 +105,5 @@ imported as `import qs.services as Services`.
 Shared helpers not tied to one service: `format.js` (templates,
 thresholds), `scroll.js` (wheel deltas to steps), `menu.js` (tray menu
 layout), `dropdown.js` (dropdown placement and outlines), `calendar.js` (month grid, ISO weeks), `iconpaths.js` (stroke
-icons), `appearance.js` (light/dark parsing), `icons.js` (app icon files
+icons), `appearance.js` (light/dark parsing, glass opacity), `icons.js` (app icon files
 picked for quality).

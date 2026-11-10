@@ -22,6 +22,7 @@ TestCase {
         compare(r.values.thresholds.disk.critical, 90);
         compare(r.values.thresholds.battery.warning, 20);
         compare(r.values.thresholds.battery.critical, 10);
+        compare(r.values.appearance.opacity, 50);
     }
 
     function test_fileValuesWin() {
@@ -168,6 +169,26 @@ TestCase {
         const defaults = Config.merge({}).values.thresholds[data.section];
         compare(r.values.thresholds[data.section].warning, defaults.warning);
         compare(r.values.thresholds[data.section].critical, defaults.critical);
+        compare(r.problems.length, 1);
+    }
+
+    function test_opacity() {
+        compare(Config.merge({ appearance: { opacity: 0 } }).values.appearance.opacity, 0);
+        compare(Config.merge({ appearance: { opacity: 100 } }).values.appearance.opacity, 100);
+    }
+
+    function test_badOpacity_data() {
+        return [
+            { tag: "negative", raw: { appearance: { opacity: -1 } } },
+            { tag: "over 100", raw: { appearance: { opacity: 101 } } },
+            { tag: "fraction", raw: { appearance: { opacity: 40.5 } } },
+            { tag: "string", raw: { appearance: { opacity: "50" } } }
+        ];
+    }
+
+    function test_badOpacity(data) {
+        const r = Config.merge(data.raw);
+        compare(r.values.appearance.opacity, 50);
         compare(r.problems.length, 1);
     }
 

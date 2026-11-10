@@ -190,6 +190,9 @@ Pages:
   blink on white and on red at (on battery power). Presets, or a value set
   by hand in `config.json`; a preset that would put the warning past the
   critical value is disabled.
+- **Appearance**: an Opacity slider for the glass (bar, dropdowns, menus,
+  tooltips, notifications, launcher): 0 % clear, 100 % solid, 50 % the
+  default look; the change shows at once.
 - **Wallpaper** (with the wallpaper feature on): every picture (jpg,
   png, webp) in the default wallpaper's folder (`~/Pictures/walls`) as a
   16:9 thumbnail, 3 per row, by name; new files show up by themselves. The

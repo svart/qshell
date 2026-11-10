@@ -59,7 +59,7 @@ Task 32 (popups on the focused output) comes after.
 | Kind | Where |
 |---|---|
 | Feature switches for the dev instance | `QSHELL_*` environment variables (`Features.qml`) |
-| Look | `Theme.qml` (a restyle is a code change) |
+| Look | `Theme.qml` (a restyle is a code change); the glass opacity is the one look setting in `config.json` |
 | Quick toggles (light/dark, Do Not Disturb, wallpaper) | `$XDG_STATE_HOME/qshell/*.json` |
 | Settings: changed in the settings window, or by hand | `$XDG_CONFIG_HOME/qshell/config.json` |
 

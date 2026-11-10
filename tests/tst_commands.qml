@@ -18,7 +18,7 @@ TestCase {
     }
 
     function test_allWhenEverythingIsAvailable() {
-        compare(keys(Commands.commandItems(state())), ["light", "dark", "dnd", "notifications", "clear-notifications", "awake", "power-saver", "power-balanced", "power-performance", "lock", "sleep", "restart", "shutdown", "settings", "settings-idle", "settings-clock", "settings-thresholds", "settings-wallpaper"]);
+        compare(keys(Commands.commandItems(state())), ["light", "dark", "dnd", "notifications", "clear-notifications", "awake", "power-saver", "power-balanced", "power-performance", "lock", "sleep", "restart", "shutdown", "settings", "settings-idle", "settings-clock", "settings-thresholds", "settings-appearance", "settings-wallpaper"]);
     }
 
     function test_itemShape() {
