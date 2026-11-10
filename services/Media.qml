@@ -1,9 +1,11 @@
 // The media player to show: the one playing, else the first paused one
-// with a track (MPRIS; playerctld and the players themselves).
+// with a track (MPRIS; playerctld and the players themselves). `artUrl`:
+// its track art, kept while the player re-sends the same track without it.
 pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Mpris
+import "../lib/media.js" as MediaLib
 
 Singleton {
     id: root
@@ -12,4 +14,25 @@ Singleton {
     readonly property var model: Mpris.players
     readonly property var players: model.values.filter(p => !p.dbusName.endsWith("playerctld"))
     readonly property var player: players.find(p => p.isPlaying) ?? players.find(p => p.playbackState === MprisPlaybackState.Paused && p.trackTitle !== "") ?? null
+
+    readonly property string artUrl: MediaLib.artUrl(liveArtUrl, trackKey, keptKey, keptArtUrl)
+
+    readonly property string trackKey: player ? MediaLib.trackKey(player.dbusName, player.trackTitle, player.trackArtist, player.trackAlbum) : ""
+    readonly property string liveArtUrl: player?.trackArtUrl ?? ""
+    // The URL stays the same, so the Image keeps the picture it loaded,
+    // even if the file behind it is gone. Firefox bug FF-1:
+    // docs/reference/third-party-bugs.md.
+    property string keptKey: ""
+    property string keptArtUrl: ""
+
+    // Later: one metadata update changes title and art one signal at a time.
+    onTrackKeyChanged: Qt.callLater(keepArt)
+    onLiveArtUrlChanged: Qt.callLater(keepArt)
+
+    function keepArt() {
+        if (liveArtUrl === "")
+            return;
+        keptKey = trackKey;
+        keptArtUrl = liveArtUrl;
+    }
 }

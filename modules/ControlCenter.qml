@@ -425,9 +425,11 @@ Dropdown {
                 color: Theme.hover
 
                 Image {
+                    id: art
+
                     anchors.fill: parent
                     visible: status === Image.Ready
-                    source: media.player?.trackArtUrl ?? ""
+                    source: Services.Media.artUrl
                     sourceSize.width: 96
                     sourceSize.height: 96
                     fillMode: Image.PreserveAspectCrop
@@ -436,7 +438,7 @@ Dropdown {
 
                 Icon {
                     anchors.centerIn: parent
-                    visible: !(media.player?.trackArtUrl)
+                    visible: art.status !== Image.Ready
                     name: "media"
                     size: 20
                     color: Theme.textSecondary

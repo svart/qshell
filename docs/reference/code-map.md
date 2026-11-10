@@ -42,7 +42,7 @@ imported as `import qs.services as Services`.
 | `Cpu` | `/proc/stat` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
 | `Disk` | `df` for `/` and `/home`; thresholds from `Config` | every 60 s | — | `lib/disk.js` |
 | `DiskSpeed` | `/proc/diskstats`, whole physical disks | every 2 s, 2-min history | — | `lib/disk.js`, `lib/graph.js` |
-| `Media` | MPRIS (native) | events | — (picks the player to show) | — |
+| `Media` | MPRIS (native) | events | — (picks the player to show; keeps its track art while the player re-sends the same track without it) | `lib/media.js` |
 | `Memory` | `/proc/meminfo` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
 | `Network` | `/proc/net/*`, `iw dev <if> link` | `ip monitor` events | — | `lib/net.js` |
 | `NetSpeed` | `/proc/net/dev` for `Network.iface` | every 2 s, 2-min history | — | `lib/net.js`, `lib/graph.js` |
