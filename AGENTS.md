@@ -48,6 +48,9 @@ Guidance for agents working in this repository.
 - A workaround for a Quickshell gap gets a row in
   `docs/how-to/upgrade-quickshell.md` (and loses it when removed). After a
   `quickshell` update, follow that page.
+- A bug in another project (Firefox, Quickshell, Qt, niri…) gets an
+  entry in `docs/reference/third-party-bugs.md`: what happens, a
+  reproduction, the workaround, how to check it is fixed.
 - Use Qt 6 tools from `/usr/lib/qt6/bin`; `/usr/bin/qmllint` and
   `/usr/bin/qmlformat` are Qt 5 and pass everything.
 - `FileView.reload()` is asynchronous: read `text()` in `onLoaded`.

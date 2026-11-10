@@ -39,6 +39,10 @@ For each row: check the condition in the new release. If it holds, make a
 task in `tasks/todo.md` to remove or simplify the workaround. Do not
 remove workarounds in the upgrade commit itself.
 
+Then re-check the Quickshell and Qt entries in
+[Third-party bugs](../reference/third-party-bugs.md#re-check): it has the
+reproduction and the upstream status of each defect.
+
 ## 4. Record the new version
 
 Bump the tested version in `README.md` ("Tested with"),

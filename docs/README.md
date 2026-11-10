@@ -46,6 +46,9 @@ job. Pick the column that matches what you need now.
   with its data source and update method.
 - [Dependencies](reference/dependencies.md): runtime tools, who needs
   them, tested versions, Qt tooling facts.
+- [Third-party bugs](reference/third-party-bugs.md): defects found in
+  Firefox, Quickshell, Qt and others, the workaround in qshell, how to
+  re-check them and report them upstream.
 
 ## Explanation
 
@@ -78,6 +81,7 @@ a change lands, update the page that describes the changed fact:
 | a new external command or package | [reference/dependencies.md](reference/dependencies.md), README install line |
 | a layer namespace or a niri action | [how-to/configure-niri.md](how-to/configure-niri.md) |
 | a workaround for a Quickshell gap (added or removed) | [how-to/upgrade-quickshell.md](how-to/upgrade-quickshell.md#checklist) |
+| a bug found in another project, or its upstream status | [reference/third-party-bugs.md](reference/third-party-bugs.md) |
 | the layering rules or a cross-cutting mechanism | [explanation/architecture.md](explanation/architecture.md) |
 | a requirement, the scope, or a known limit | [SPEC.md](SPEC.md) |
 

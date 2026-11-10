@@ -1,0 +1,434 @@
+# Third-party bugs
+
+Defects in other projects that qshell found during development, and what
+qshell does about them. Use this page to re-check them from time to time,
+and as the source text for upstream reports.
+
+What belongs here: behavior that differs from the project's own docs, its
+spec, or a reasonable expectation. What does not belong here:
+
+- A missing Quickshell feature: it goes in the checklist of
+  [How to check a new Quickshell release](../how-to/upgrade-quickshell.md#checklist).
+  A Quickshell bug that has a workaround goes in both places: here with
+  the reproduction, there with the code to remove.
+- A rule of a protocol (for example, a layer surface cannot move to
+  another output, and a grabbing popup needs an input event).
+
+## Summary
+
+| ID | Project | Bug | Status | Last checked |
+|---|---|---|---|---|
+| [FF-1](#ff-1) | Firefox | MPRIS loses the track art when a page sends the same track again | not reported | 2026-11-10 |
+| [QS-1](#qs-1) | Quickshell | saving only a `.js` file does not reload | not reported | 2026-11-08 |
+| [QS-2](#qs-2) | Quickshell | hot reload cannot add a type | to confirm | 2026-11-05 |
+| [QS-3](#qs-3) | Quickshell | `SystemClock.date` is undefined during a reload | not reported | 2026-11-08 |
+| [QS-4](#qs-4) | Quickshell | `FileView.watchChanges` does not watch a file that a save creates | not reported | 2026-11-08 |
+| [QS-5](#qs-5) | Quickshell | `FileView` emits `loaded` after its own writes | to confirm | 2026-11-08 |
+| [QS-6](#qs-6) | Quickshell | type info (`.qmltypes`) is wrong or incomplete | not reported | 2026-11-08 |
+| [QS-7](#qs-7) | Quickshell | a blur `Region { item }` ignores the item's `scale` | not reported | 2026-11-08 |
+| [QS-8](#qs-8) | Quickshell | apps started by `execute()`/`execDetached` die with the shell's service | to confirm | 2026-11-08 |
+| [QS-9](#qs-9) | Quickshell | the lock's unlock is lost if the process quits right away | not reported | 2026-11-08 |
+| [QS-10](#qs-10) | Quickshell | `ClippingRectangle` draws nothing on the offscreen platform | not reported | 2026-11-08 |
+| [QS-11](#qs-11) | Quickshell or Qt | `iconPath` scales up a smaller raster icon | to confirm | 2026-11-08 |
+| [QS-12](#qs-12) | Quickshell or Qt | `forceActiveFocus()` in `onVisibleChanged` has no effect | to confirm | 2026-11-02 |
+| [QT-1](#qt-1) | Qt | qmllint ignores the file's own qmldir when given a relative path | not reported | 2026-11-02 |
+| [QT-2](#qt-2) | Qt | `qmltestrunner` waits about 20 s at start on Wayland | not reported | 2026-11-02 |
+| [QT-3](#qt-3) | Qt | popups are not in the accessibility tree | not reported | 2026-11-10 |
+| [QT-4](#qt-4) | Qt | QML's `toLocaleString` ignores `timeZone`; no `Intl` | to confirm | 2026-11-02 |
+
+Status values: `not reported`; `to confirm` (it may be intended:
+confirm before you report); `reported` (with the link); `fixed in <version>`
+(remove the workaround, then the entry); `not a bug` (with the reason,
+then remove the entry).
+
+"Last checked" is the date the bug was last seen. For entries made from
+older notes it is the date of the note.
+
+## How to use this page
+
+### Re-check
+
+Do this after an update of a project in the list (`pacman -Q firefox
+quickshell qt6-base qt6-declarative`), and about once a month.
+
+1. For each entry that is not fixed, do the steps in **Check**.
+2. Still there: set "Last checked" to today, and the version in **Seen**.
+3. Fixed: set the status to `fixed in <version>` and add a task in
+   `tasks/todo.md` to remove the workaround. Do not remove the workaround
+   in the same commit as the update. Remove the entry when the workaround
+   is gone (and the checklist row in
+   [upgrade-quickshell.md](../how-to/upgrade-quickshell.md#checklist)).
+
+### Report upstream
+
+1. Search the tracker for the bug first. If a report exists, put its link
+   in the status (`reported: <link>`) and add what is new to that report.
+2. Make the reproduction smaller than qshell if you can: a throwaway
+   `shell.qml` run with `qs -p <file>` for Quickshell, a `.qml` file run
+   with `/usr/lib/qt6/bin/qml` for Qt.
+3. Write the report from **What happens**, **Expected**, **Reproduce** and
+   the versions in **Seen**. Do not paste personal data (paths under
+   `$HOME`, track titles, account names).
+4. Set the status to `reported: <link>`.
+
+Trackers:
+
+- Firefox: <https://bugzilla.mozilla.org>
+- Quickshell: <https://git.outfoxxed.me/quickshell/quickshell> (its README
+  says where issues go)
+- Qt: <https://bugreports.qt.io> (project QTBUG)
+
+### Add an entry
+
+Give it the next free ID for the project (`FF-`, `QS-`, `QT-`, or a new
+prefix); never use an ID again. Add a row to the summary, and a section
+with the same fields as the others. Link to the code of the workaround;
+do not paste it.
+
+## Firefox
+
+### FF-1
+
+**MPRIS loses the track art when a page sends the same track again.**
+
+- **Seen:** Firefox 159.0.1, music.yandex.ru, 2026-11-10.
+- **Status:** not reported.
+- **What happens:** the page plays a track and Firefox publishes
+  `mpris:artUrl`. After pause and play, the page sends the same track's
+  metadata again (Media Session API). Firefox then publishes the metadata
+  without `mpris:artUrl`, and does not add it again. Title, artist and
+  album stay.
+- **Expected:** the art stays, or comes back when Firefox has it again.
+- **Reproduce:** play a track on music.yandex.ru. Read the metadata:
+  `busctl --user get-property org.mpris.MediaPlayer2.firefox.instance_<…>
+  /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player Metadata`
+  (`busctl --user list | grep mpris` gives the name). It has
+  `mpris:artUrl`. Pause and play in the page, then read it again: no
+  `mpris:artUrl`.
+- **Not known:** whether other sites do the same, and whether Firefox
+  deletes its local copy of the image at that moment (no `firefox-mpris`
+  folder was found after the art went away).
+- **Workaround:** [`services/Media.qml`](../../services/Media.qml) keeps
+  the last art URL of the same track; [`lib/media.js`](../../lib/media.js)
+  chooses which one to show.
+- **Check:** do the steps in **Reproduce**. Fixed when the second read
+  still has `mpris:artUrl`.
+- **When fixed:** `Services.Media.artUrl` can become
+  `player?.trackArtUrl`; delete `lib/media.js` and its test.
+
+## Quickshell
+
+The versions are Quickshell 0.3.2 with Qt 6.12, unless an entry says
+otherwise.
+
+### QS-1
+
+**Saving only a `.js` file does not reload the shell.**
+
+- **Seen:** 0.3.2, 2026-11-08.
+- **Status:** not reported.
+- **What happens:** with file watching on, a change to a `lib/*.js` file
+  that QML imports does not reload the configuration. A change to a QML
+  file does.
+- **Expected:** a change to any imported file reloads.
+- **Reproduce:** run a `shell.qml` that imports `./a.js` and shows a value
+  from it. Change the value in `a.js` and save.
+- **Workaround:** restart the instance, or save a QML file that imports
+  the `.js` file
+  ([develop-and-test.md](../how-to/develop-and-test.md#facts-that-cost-time-once)).
+- **Check:** do the steps in **Reproduce**.
+- **When fixed:** remove the note from develop-and-test.md and the row in
+  upgrade-quickshell.md.
+
+### QS-2
+
+**Hot reload cannot add a type.**
+
+- **Seen:** 0.3.2, 2026-11-05.
+- **Status:** to confirm (the reload may be designed to keep the old type
+  registry).
+- **What happens:** after a reload, a new QML file or a new inline
+  `component` used by another file gives `X is not a type`. A restart
+  works.
+- **Expected:** a reload sees new files and inline components.
+- **Reproduce:** run a `shell.qml`; while it runs, add `Foo.qml` next to
+  it and use `Foo {}` in `shell.qml`.
+- **Workaround:** `systemctl --user restart qshell` (AGENTS.md,
+  develop-and-test.md, troubleshoot.md).
+- **Check:** do the steps in **Reproduce**.
+- **When fixed:** remove the notes.
+
+### QS-3
+
+**`SystemClock.date` is undefined during a reload.**
+
+- **Seen:** 0.3.2, 2026-11-08.
+- **Status:** not reported.
+- **What happens:** for a short time during a configuration reload,
+  bindings that read `SystemClock.date` get `undefined` (type errors in
+  the log).
+- **Expected:** `date` is always a valid date.
+- **Reproduce:** bind `text: clock.date.getFullYear()` to a
+  `SystemClock { id: clock }`, save the file a few times, and read the
+  log.
+- **Workaround:** `clock.date ?? new Date()` in
+  [`services/Time.qml`](../../services/Time.qml).
+- **Check:** remove the fallback in a scratch copy, reload a few times,
+  and read the log.
+- **When fixed:** remove the fallback.
+
+### QS-4
+
+**`FileView.watchChanges` does not watch a file that a save creates.**
+
+- **Seen:** 0.3.2, 2026-11-08.
+- **Status:** not reported.
+- **What happens:** with `watchChanges: true` on a path that does not
+  exist, `FileView` sets no watch. After `setText()` creates the file,
+  there is still no watch: changes from other programs are not seen.
+- **Expected:** the watch starts when the file comes to exist, or at the
+  latest after `FileView`'s own save.
+- **Reproduce:** a `FileView` on a missing path with `watchChanges: true`
+  and `onFileChanged: console.log("changed")`. Call `setText("a")`, then
+  `echo b > <path>` from a shell: nothing is logged.
+- **Workaround:** `onSaved` turns `watchChanges` off and on again in
+  [`Config.qml`](../../Config.qml).
+- **Check:** do the steps in **Reproduce**.
+- **When fixed:** delete the re-arm.
+
+### QS-5
+
+**`FileView` emits `loaded` after its own writes.**
+
+- **Seen:** 0.3.2, 2026-11-08.
+- **Status:** to confirm (it may be intended).
+- **What happens:** after `setText()`, `loaded` fires again, so code that
+  reads the file in `onLoaded` takes back what it just wrote.
+- **Expected:** `loaded` after a read from disk only, or a way to tell
+  the two apart.
+- **Reproduce:** a `FileView` with
+  `onLoaded: console.log("loaded")`; call `setText("x")`.
+- **Workaround:** "first load only" guards in
+  [`services/Notifications.qml`](../../services/Notifications.qml),
+  [`services/Launcher.qml`](../../services/Launcher.qml),
+  [`services/Idle.qml`](../../services/Idle.qml).
+- **Check:** do the steps in **Reproduce**.
+- **When fixed:** simplify the guards.
+
+### QS-6
+
+**Type info (`.qmltypes`) is wrong or incomplete.**
+
+- **Seen:** 0.3.2 with Qt 6.12 qmllint, 2026-11-02 to 2026-11-08.
+- **Status:** not reported. One report with the whole list is likely
+  best.
+- **What happens:** `qmllint` warns on correct code, because the type
+  info in `/usr/lib/qt6/qml/Quickshell/**/*.qmltypes` says:
+  - `PanelWindow` is not creatable (warning `uncreatable-type`);
+  - `DesktopEntry.keywords` and `categories` are `QString` (at run time
+    they are lists);
+  - `ObjectModel` has no `values`;
+  - `PopupAnchor` and its `margins` group are not resolved;
+  - the attached `QsWindow.window` has no concrete type;
+  - the Bluetooth and polkit types (`BluetoothAdapter`, `AuthFlow`) are
+    not resolved;
+  - Quickshell's screen type has no `devicePixelRatio`.
+- **Expected:** lint passes on code that runs.
+- **Reproduce:** `make lint` after you remove the flag or one of the
+  `qmllint disable` pragmas named in the
+  [Tooling and lint](../how-to/upgrade-quickshell.md#tooling-and-lint)
+  rows.
+- **Workaround:** `--uncreatable-type disable` in
+  [`scripts/lint.sh`](../../scripts/lint.sh), `qmllint disable` pragmas,
+  `var` properties, `Array.from` in [`lib/apps.js`](../../lib/apps.js).
+- **Check:** grep the new `.qmltypes` for each item, for example
+  `grep -n 'name: "PanelWindow"' -A5 -r /usr/lib/qt6/qml/Quickshell`.
+- **When fixed:** the "If fixed" column of each row.
+
+### QS-7
+
+**A blur `Region { item }` ignores the item's `scale`.**
+
+- **Seen:** 0.3.2 on niri 26.04, 2026-11-08.
+- **Status:** not reported.
+- **What happens:** a blur region that follows an item uses the item's
+  geometry without its transform. While the launcher card zoomed in
+  (`scale` animation), the blur was larger than the card, and a strip at
+  its edges was not under the card.
+- **Expected:** the region follows the item as drawn.
+- **Reproduce:** a `PanelWindow` with a blur region on an item, and a
+  `scale` animation on that item, with a niri layer rule that blurs the
+  namespace.
+- **Workaround:** the card only fades in, with no zoom
+  ([`modules/Launcher.qml`](../../modules/Launcher.qml), `appear`).
+- **Check:** add the zoom back in a scratch copy and look at the edges
+  (deskctl screenshot in a nested niri).
+- **When fixed:** the zoom may come back.
+
+### QS-8
+
+**Apps started by `DesktopEntry.execute()` or `execDetached` die with
+the shell's service.**
+
+- **Seen:** 0.3.2, 2026-11-08.
+- **Status:** to confirm (it may be intended; then ask for an option to
+  start in a new `app-*.scope`).
+- **What happens:** the new process stays in `qshell.service`'s cgroup.
+  `systemctl --user restart qshell` (or a crash with `Restart=`) kills
+  every app started from the launcher.
+- **Expected:** a launched app runs in its own scope, as niri's `spawn`
+  does.
+- **Reproduce:** call `execute()` on a `DesktopEntry`, then
+  `systemctl --user status qshell`: the app is in the cgroup list.
+- **Workaround:** apps start with `niri msg action spawn`
+  ([`services/LauncherApps.qml`](../../services/LauncherApps.qml)).
+- **Check:** do the steps in **Reproduce**.
+- **When fixed:** starting natively becomes possible (optional).
+
+### QS-9
+
+**The lock's unlock is lost if the process quits right away.**
+
+- **Seen:** 0.3.2 on niri 26.04, 2026-11-08.
+- **Status:** not reported.
+- **What happens:** `locked = false` on `WlSessionLock` followed at once
+  by `Qt.quit()` can exit before the unlock reaches the compositor.
+- **Expected:** the unlock is sent before the process exits, or a signal
+  says it was sent.
+- **Reproduce:** in a nested niri only
+  ([lock screen test](../how-to/develop-and-test.md#test-the-lock-screen-in-a-nested-niri)):
+  remove the timer and unlock.
+- **Workaround:** a 200 ms timer before `Qt.quit()` in
+  [`lock.qml`](../../lock.qml) (`quitTimer`).
+- **Check:** do the steps in **Reproduce**.
+- **When fixed:** quit at once, or on the signal.
+
+### QS-10
+
+**`ClippingRectangle` draws nothing on the offscreen platform.**
+
+- **Seen:** 0.3.2, 2026-11-08.
+- **Status:** not reported.
+- **What happens:** with `QT_QPA_PLATFORM=offscreen`, a `grabToImage`
+  preview shows nothing of a `ClippingRectangle` or its children. Plain
+  items render.
+- **Expected:** the same picture as on screen.
+- **Reproduce:** grab a `ClippingRectangle` with a coloured child to an
+  image under `QT_QPA_PLATFORM=offscreen`.
+- **Workaround:** in a scratch copy, use `Item { clip: true }` for
+  previews
+  ([develop-and-test.md](../how-to/develop-and-test.md#facts-that-cost-time-once)).
+- **Check:** do the steps in **Reproduce**.
+- **When fixed:** remove the note.
+
+### QS-11
+
+**`iconPath` scales up a smaller raster icon.**
+
+- **Seen:** 0.3.2, Qt 6.12, 2026-11-08.
+- **Status:** to confirm which project: the lookup is Qt's icon theme
+  code behind `Quickshell.iconPath`.
+- **What happens:** for a requested size, the lookup gives the nearest
+  installed size, also a smaller raster, which is then scaled up and
+  blurred, while an SVG or a larger raster is installed.
+- **Expected:** an SVG, or a raster at least as large as the request.
+- **Reproduce:** an app with 32 px and 256 px PNG icons and no SVG, asked
+  for at 96 px: the 32 px file is chosen.
+- **Workaround:** [`services/IconFiles.qml`](../../services/IconFiles.qml)
+  and [`lib/icons.js`](../../lib/icons.js) pick the file.
+- **Check:** compare `Quickshell.iconPath(<name>, 96)` with the file
+  `lib/icons.js` picks.
+- **When fixed:** drop `IconFiles`, use `iconPath`.
+
+### QS-12
+
+**`forceActiveFocus()` in `onVisibleChanged` has no effect.**
+
+- **Seen:** 0.3.2, 2026-11-02.
+- **Status:** to confirm which project (Quickshell's window, or Qt's
+  focus on a new surface).
+- **What happens:** when a surface becomes visible, `forceActiveFocus()`
+  on a field inside it does not give the field focus. One event loop
+  later it does.
+- **Expected:** focus works in `onVisibleChanged`.
+- **Reproduce:** a keyboard-focus `PanelWindow` with a `TextInput`, and
+  `onVisibleChanged: if (visible) input.forceActiveFocus()`; show it and
+  type.
+- **Workaround:** `Qt.callLater` in
+  [`modules/PolkitDialog.qml`](../../modules/PolkitDialog.qml) and
+  [`modules/Launcher.qml`](../../modules/Launcher.qml).
+- **Check:** remove `Qt.callLater` in a scratch copy and type (deskctl in
+  a nested niri).
+- **When fixed:** call it directly.
+
+## Qt
+
+### QT-1
+
+**qmllint ignores the file's own qmldir when given a relative path.**
+
+- **Seen:** Qt 6 qmllint, 2026-11-02 (now Qt 6.12).
+- **Status:** not reported.
+- **What happens:** `qmllint dir/File.qml` does not read `dir/qmldir`, so
+  types of the same module are unresolved. With an absolute path it
+  works.
+- **Expected:** the same result for both paths.
+- **Reproduce:** a folder with a `qmldir` (`module m`, two types), one
+  type that uses the other; lint it with a relative path, then with an
+  absolute path.
+- **Workaround:** [`scripts/lint.sh`](../../scripts/lint.sh) passes
+  absolute paths.
+- **Check:** do the steps in **Reproduce**.
+- **When fixed:** optional; the script may pass relative paths.
+
+### QT-2
+
+**`qmltestrunner` waits about 20 s at start on Wayland.**
+
+- **Seen:** Qt 6, 2026-11-02 (now Qt 6.12).
+- **Status:** not reported.
+- **What happens:** under a Wayland session, `qmltestrunner` sometimes
+  waits about 20 s before the first test runs.
+- **Expected:** it starts at once, as with `QT_QPA_PLATFORM=offscreen`.
+- **Reproduce:** `time /usr/lib/qt6/bin/qmltestrunner -input tests` in a
+  niri session, a few times.
+- **Workaround:** `make test` runs offscreen ([`Makefile`](../../Makefile)).
+- **Check:** do the steps in **Reproduce**.
+- **When fixed:** nothing to remove; offscreen stays (no display needed).
+
+### QT-3
+
+**Popups are not in the accessibility tree.**
+
+- **Seen:** Qt 6.12 on niri 26.04, 2026-11-10.
+- **Status:** not reported.
+- **What happens:** the contents of an open `xdg_popup` window (Quickshell
+  `PopupWindow`) are not exported over AT-SPI. Screen readers and deskctl
+  cannot reach dropdowns and menus.
+- **Expected:** the popup and its items appear in the tree while it is
+  open.
+- **Reproduce:** open a dropdown, then list the app's tree with deskctl
+  (skill `deskctl`): no items of the dropdown.
+- **Workaround:** none yet; a task in `tasks/todo.md` moves dropdowns to
+  layer surfaces ([ui.md](ui.md#accessibility)).
+- **Check:** do the steps in **Reproduce**.
+- **When fixed:** the move to layer surfaces may not be needed.
+
+### QT-4
+
+**QML's `toLocaleString` ignores `timeZone`; there is no `Intl`.**
+
+- **Seen:** Qt 6, 2026-11-02 (now Qt 6.12).
+- **Status:** to confirm (a known limit of the JavaScript engine; search
+  QTBUG for an existing report).
+- **What happens:** `new Date().toLocaleString("en", { timeZone:
+  "Asia/Tokyo" })` gives local time, and `Intl` is undefined.
+- **Expected:** the time in the given zone, as in browsers.
+- **Reproduce:** print both in a `.qml` file run with
+  `/usr/lib/qt6/bin/qml`.
+- **Workaround:** zone offsets from `TZ=<zone> date +%z`
+  ([`services/Time.qml`](../../services/Time.qml),
+  [`lib/tz.js`](../../lib/tz.js),
+  [decisions.md](../explanation/decisions.md#time-zones-as-fixed-offsets)).
+- **Check:** do the steps in **Reproduce**.
+- **When fixed:** zone times can come from the engine.
