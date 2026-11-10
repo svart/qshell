@@ -36,6 +36,7 @@ For a `make run` instance use `qs -p <repo> ipc …`.
 | | `toggle` | switch between dark and light | |
 | `wallpaper` | `set <path>` | check, apply and save an absolute or `~/` path; returns a status line | `services/Wallpaper.qml` |
 | | `get` | return the current path | |
+| `media` | `playPause`, `next`, `previous` | act on the player the Control Center shows (playing, else paused with a track); returns false if there is none or it cannot | `services/Media.qml` |
 | `keepawake` | `toggle`, `get` | Keep Awake on/off (returns the new state) | `services/KeepAwake.qml` |
 | `settings` | `open`, `close`, `toggle` | the settings window | `services/Settings.qml` |
 | | `page <idle\|clock\|thresholds\|wallpaper>` | open the window on that page (an unknown one: where it was; `wallpaper` only with the wallpaper feature on) | |

@@ -16,6 +16,9 @@ ShellRoot {
     readonly property bool idleSetup: Features.idle && Services.Idle.swayidleChecked
     // niri theme file (Features.qml: off with QSHELL_NIRI_THEME=0).
     readonly property bool niriTheme: Features.niriTheme && Services.NiriTheme.checked
+    // Media IPC (media keys, headphone buttons): the Control Center that
+    // also uses Media is created only when opened.
+    readonly property bool mediaIpc: Services.Media.players.length >= 0
 
     // Notifications (Features.qml: off with QSHELL_NOTIFICATIONS=0).
     LazyLoader {

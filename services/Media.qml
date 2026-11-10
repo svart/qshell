@@ -1,9 +1,12 @@
 // The media player to show: the one playing, else the first paused one
 // with a track (MPRIS; playerctld and the players themselves). `artUrl`:
 // its track art, kept while the player re-sends the same track without it.
+// Media keys and headphone buttons (niri binds) control this player:
+//   qs -c qshell ipc call media playPause
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Mpris
 import "../lib/media.js" as MediaLib
 
@@ -34,5 +37,34 @@ Singleton {
             return;
         keptKey = trackKey;
         keptArtUrl = liveArtUrl;
+    }
+
+    // Each returns false when there is no player or it cannot do this.
+    IpcHandler {
+        target: "media"
+
+        function playPause(): bool {
+            const p = root.player;
+            if (!p?.canTogglePlaying)
+                return false;
+            p.togglePlaying();
+            return true;
+        }
+
+        function next(): bool {
+            const p = root.player;
+            if (!p?.canGoNext)
+                return false;
+            p.next();
+            return true;
+        }
+
+        function previous(): bool {
+            const p = root.player;
+            if (!p?.canGoPrevious)
+                return false;
+            p.previous();
+            return true;
+        }
     }
 }
