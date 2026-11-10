@@ -1,6 +1,8 @@
 // A thick slider with its icon inside, as in macOS' control center.
 // `value` 0-100 comes from the owner; moved(value) on drag, click and
-// scroll (2 % per wheel step).
+// scroll (2 % per wheel step). For accessibility a slider named
+// accessibleName with increase/decrease actions (5 %); its value is read
+// only (writing it over AT-SPI would replace the owner's binding).
 import QtQuick
 import qs
 import "../lib/scroll.js" as Scroll
@@ -10,12 +12,21 @@ Item {
 
     property real value: 0
     property string icon: ""
+    property string accessibleName: ""
+    // Read by Qt's accessibility value interface.
+    readonly property real minimumValue: 0
+    readonly property real maximumValue: 100
+    readonly property real stepSize: 5
     signal moved(real value)
 
     property int scrollRest: 0
     readonly property color fillColor: Theme.dark ? "#ffffff" : Theme.accent
 
     implicitHeight: 30
+    Accessible.role: Accessible.Slider
+    Accessible.name: accessibleName
+    Accessible.onIncreaseAction: root.moved(Math.min(100, root.value + stepSize))
+    Accessible.onDecreaseAction: root.moved(Math.max(0, root.value - stepSize))
 
     function valueAt(x) {
         return Math.max(0, Math.min(100, x / width * 100));

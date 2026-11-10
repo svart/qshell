@@ -16,6 +16,23 @@ Singleton {
     // The menu that the current press closed. The press may become a click
     // on the same tray icon, which must not reopen it (click = toggle).
     property var closedByPress: null
+    // True while an accessibility press (AT-SPI, no input event) runs.
+    property bool viaAccessibility: false
+
+    // Run fn as an accessibility press on a bar item, in the order of a
+    // real click: press() first (closes the open menu, so pressing its
+    // button again closes it), then fn. A menu fn opens takes no focus
+    // grab, since the compositor closes a grabbing popup at once without
+    // an input event. Such a menu closes from its button or another menu.
+    function accessiblePress(fn) {
+        viaAccessibility = true;
+        try {
+            press();
+            fn();
+        } finally {
+            viaAccessibility = false;
+        }
+    }
 
     function close() {
         if (current)
@@ -39,6 +56,7 @@ Singleton {
         }
         close();
         current = menu;
+        menu.grabFocus = !viaAccessibility;
         menu.visible = true;
     }
 

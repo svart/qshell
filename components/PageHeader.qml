@@ -20,6 +20,9 @@ RowLayout {
         implicitHeight: 30
         hoverEnabled: true
         onClicked: root.back()
+        Accessible.role: Accessible.Button
+        Accessible.name: "Back"
+        Accessible.onPressAction: root.back()
 
         Rectangle {
             anchors.fill: parent

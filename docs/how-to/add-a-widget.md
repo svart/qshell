@@ -51,6 +51,11 @@ existing services do it.
 - For a bar button use `components/BarButton.qml`; for a dropdown use
   `components/Dropdown.qml` and open it with `Menus.toggle(…)` from the
   click handler.
+- Give everything clickable an accessibility role, name and press action
+  (`Accessible.role`, `Accessible.name`, `Accessible.onPressAction`; on a
+  `BarButton` set `accessibleName`). A press action on a bar item that
+  opens a menu goes through `Menus.accessiblePress(…)`.
+  [UI reference: Accessibility](../reference/ui.md#accessibility).
 
 ## 5. Place it
 

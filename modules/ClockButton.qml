@@ -11,6 +11,7 @@ BarButton {
     padding: 11
     spacing: 8
     open: calendar.visible
+    accessibleName: "Clock"
     onClicked: Menus.toggle(calendar)
 
     CalendarPanel {

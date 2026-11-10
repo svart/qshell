@@ -246,6 +246,9 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             onClicked: button.clicked()
+            Accessible.role: Accessible.Button
+            Accessible.name: label.text
+            Accessible.onPressAction: button.clicked()
         }
     }
 
@@ -270,6 +273,11 @@ Item {
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
             cursorShape: root.defaultAction ? Qt.PointingHandCursor : Qt.ArrowCursor
+            // The whole card; its press runs the default action.
+            Accessible.role: Accessible.Button
+            Accessible.name: root.view.summary || root.view.appName
+            Accessible.description: Notify.sanitizeBody(root.view.body)
+            Accessible.onPressAction: if (root.defaultAction) root.run(root.defaultAction)
             onClicked: mouse => {
                 if (mouse.button === Qt.MiddleButton)
                     root.dismiss();
@@ -391,6 +399,9 @@ Item {
                             anchors.fill: parent
                             hoverEnabled: true
                             onClicked: root.dismiss()
+                            Accessible.role: Accessible.Button
+                            Accessible.name: "Dismiss"
+                            Accessible.onPressAction: root.dismiss()
                         }
                     }
                 }

@@ -265,6 +265,26 @@ Order: match quality, then use (each launch counts, halving every
 Apps start in their own systemd scope (they outlive a shell restart);
 `Terminal=true` apps run in `alacritty -e`.
 
+## Accessibility
+
+Every clickable element of the bar, the settings window, the launcher,
+the notification center and the polkit dialog has an accessibility role,
+a name and a press action (AT-SPI; screen readers and
+`deskctl nested a11y` use them). Examples: buttons `Clock`, `AI agents`,
+`System`, `Status`, `Notifications`, `Keyboard layout`; a workspace icon
+named by its window title; settings page tabs, check boxes for switches,
+combo boxes for the timing lists, radio buttons for choices; the
+launcher's `Search` field, tabs and rows.
+
+- Dropdowns and menus are popups, and Qt leaves popups out of the
+  accessibility tree: their contents cannot be reached this way.
+- Pressing a bar button through AT-SPI opens its dropdown without a
+  focus grab (a grabbing popup opened without an input event is closed
+  by the compositor at once). That dropdown takes no keys and stays open
+  until its button is pressed again or another menu opens.
+- Sliders show their value (0–100) and step 5 % with the increase and
+  decrease actions; their value cannot be written over AT-SPI.
+
 ## Light and dark
 
 The system color scheme (`org.gnome.desktop.interface color-scheme`):

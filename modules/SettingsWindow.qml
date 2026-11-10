@@ -102,6 +102,11 @@ Singleton {
         height: Math.round(width * 9 / 16)
         hoverEnabled: true
         onClicked: Services.Wallpaper.set(filePath)
+        Accessible.role: Accessible.Button
+        Accessible.name: filePath.split("/").pop()
+        Accessible.checkable: true
+        Accessible.checked: current
+        Accessible.onPressAction: Services.Wallpaper.set(filePath)
 
         ClippingRectangle {
             anchors.fill: parent
@@ -216,6 +221,7 @@ Singleton {
         }
 
         Switch {
+            accessibleName: switchRow.title
             checked: ConfigLib.get(Config.values, switchRow.key) === true
             onToggled: Config.set(switchRow.key, !checked)
         }
@@ -250,6 +256,7 @@ Singleton {
             implicitHeight: Theme.settingsRowHeight
             fontSize: Theme.settingsSmallSize
             options: choiceRow.options
+            accessibleName: choiceRow.title
             current: choiceRow.current
             onSelected: key => choiceRow.selected(key)
         }
@@ -297,6 +304,10 @@ Singleton {
             implicitHeight: Theme.settingsRowHeight
             hoverEnabled: true
             onClicked: root.choice = dropdownRow.isOpen ? null : dropdownRow
+            Accessible.role: Accessible.ComboBox
+            Accessible.name: dropdownRow.title
+            Accessible.description: dropdownRow.currentOption ? dropdownRow.currentOption.label : ""
+            Accessible.onPressAction: root.choice = dropdownRow.isOpen ? null : dropdownRow
 
             Rectangle {
                 anchors.fill: parent
@@ -387,10 +398,14 @@ Singleton {
         id: iconButton
 
         property string icon: ""
+        property string accessibleName: ""
 
         implicitWidth: 32
         implicitHeight: 32
         hoverEnabled: true
+        Accessible.role: Accessible.Button
+        Accessible.name: accessibleName
+        Accessible.onPressAction: iconButton.clicked(null)
 
         Rectangle {
             anchors.fill: parent
@@ -419,6 +434,9 @@ Singleton {
         enabled: usable
         hoverEnabled: true
         opacity: usable ? 1 : 0.45
+        Accessible.role: Accessible.Button
+        Accessible.name: label
+        Accessible.onPressAction: if (usable) dialogButton.clicked(null)
 
         Rectangle {
             anchors.fill: parent
@@ -460,6 +478,10 @@ Singleton {
             implicitHeight: zoneText.implicitHeight
             enabled: zoneRow.known
             onClicked: root.setBarZone(zoneRow.zone.id)
+            Accessible.role: Accessible.Button
+            Accessible.name: zoneRow.zone.city || zoneRow.zone.id || ""
+            Accessible.description: zoneRow.detail
+            Accessible.onPressAction: if (zoneRow.known) root.setBarZone(zoneRow.zone.id)
 
             RowLayout {
                 anchors.fill: parent
@@ -493,6 +515,7 @@ Singleton {
         IconButton {
             visible: !zoneRow.local
             icon: "trash"
+            accessibleName: "Remove " + (zoneRow.zone.city || zoneRow.zone.id)
             onClicked: root.removeZone(zoneRow.zone.id)
         }
     }
@@ -534,6 +557,11 @@ Singleton {
         implicitHeight: Theme.settingsRowHeight
         hoverEnabled: true
         onClicked: Services.Settings.page = modelData.key
+        Accessible.role: Accessible.PageTab
+        Accessible.name: modelData.label
+        Accessible.checkable: true
+        Accessible.checked: current
+        Accessible.onPressAction: Services.Settings.page = modelData.key
 
         Rectangle {
             anchors.fill: parent
@@ -726,6 +754,9 @@ Singleton {
                                     implicitHeight: Math.round(32 * Theme.settingsFontScale)
                                     hoverEnabled: true
                                     onClicked: root.adding = true
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: "Add a time zone"
+                                    Accessible.onPressAction: root.adding = true
 
                                     RowLayout {
                                         anchors.fill: parent
@@ -942,6 +973,14 @@ Singleton {
                                     choiceLayer.row.selected(modelData.key);
                                     root.choice = null;
                                 }
+                                Accessible.role: Accessible.RadioButton
+                                Accessible.name: modelData.label
+                                Accessible.checkable: true
+                                Accessible.checked: isCurrent
+                                Accessible.onPressAction: {
+                                    choiceLayer.row.selected(modelData.key);
+                                    root.choice = null;
+                                }
 
                                 Rectangle {
                                     anchors.fill: parent
@@ -1113,6 +1152,10 @@ Singleton {
                                 implicitHeight: Math.round(46 * Theme.settingsFontScale)
                                 hoverEnabled: true
                                 onClicked: root.pick = modelData.id
+                                Accessible.role: Accessible.ListItem
+                                Accessible.name: modelData.city
+                                Accessible.description: modelData.id
+                                Accessible.onPressAction: root.pick = modelData.id
                                 onDoubleClicked: root.addZone(modelData.id)
 
                                 Rectangle {

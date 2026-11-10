@@ -4,7 +4,9 @@
 // draws the dropdown's tab under it instead (components/DropdownTab.qml).
 // The click area spans the bar's full height, the pill only
 // barButtonHeight: a click at the very top or bottom edge still counts.
-// Accepts left clicks; set acceptedButtons for more.
+// Accepts left clicks; set acceptedButtons for more. For accessibility
+// (AT-SPI) it is a button named accessibleName; its press action emits
+// clicked(null): handlers that read the mouse treat null as a left click.
 import QtQuick
 import QtQuick.Layouts
 import qs
@@ -17,11 +19,15 @@ MouseArea {
     property alias spacing: row.spacing
     property bool active: false
     property bool open: false
+    property string accessibleName: ""
 
     implicitWidth: row.implicitWidth + 2 * padding
     implicitHeight: Theme.barHeight
     Layout.alignment: Qt.AlignVCenter
     hoverEnabled: true
+    Accessible.role: Accessible.Button
+    Accessible.name: accessibleName
+    Accessible.onPressAction: Menus.accessiblePress(() => root.clicked(null))
 
     Rectangle {
         anchors.left: parent.left

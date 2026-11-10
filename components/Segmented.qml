@@ -1,4 +1,5 @@
 // A segmented control: options [{ key, label, enabled }], one selected.
+// For accessibility a group named accessibleName of radio buttons.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -11,12 +12,15 @@ Rectangle {
     property string current: ""
     property bool usable: true
     property int fontSize: Theme.panelSmallSize
+    property string accessibleName: ""
     signal selected(string key)
 
     implicitHeight: 36
     radius: 10
     color: Theme.hover
     opacity: usable ? 1 : 0.55
+    Accessible.role: Accessible.Grouping
+    Accessible.name: accessibleName
 
     RowLayout {
         anchors.fill: parent
@@ -38,6 +42,11 @@ Rectangle {
                 hoverEnabled: usable
                 enabled: usable
                 onClicked: root.selected(modelData.key)
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: modelData.label
+                Accessible.checkable: true
+                Accessible.checked: isCurrent
+                Accessible.onPressAction: if (usable) root.selected(modelData.key)
 
                 Rectangle {
                     anchors.fill: parent

@@ -15,6 +15,8 @@ BarButton {
     padding: 8
     spacing: 4
     open: panel.visible
+    accessibleName: "AI agents"
+    Accessible.description: count > 0 ? count + " running" : "none running"
     onClicked: {
         Services.Agents.refresh();
         Menus.toggle(panel);

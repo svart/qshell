@@ -208,6 +208,9 @@ Scope {
                                     anchors.margins: -6
                                     hoverEnabled: true
                                     onClicked: Services.Notifications.clearApp(group.modelData.app)
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: "Clear " + group.modelData.app
+                                    Accessible.onPressAction: Services.Notifications.clearApp(group.modelData.app)
                                 }
                             }
                         }
@@ -267,6 +270,11 @@ Scope {
             anchors.fill: parent
             hoverEnabled: true
             onClicked: pill.clicked()
+            Accessible.role: Accessible.Button
+            Accessible.name: pillLabel.text
+            Accessible.checkable: true
+            Accessible.checked: pill.active
+            Accessible.onPressAction: pill.clicked()
         }
     }
 }

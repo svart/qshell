@@ -42,6 +42,9 @@ RowLayout {
             Layout.fillHeight: true
             acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
             hoverEnabled: true
+            Accessible.role: Accessible.Button
+            Accessible.name: tipTitle || modelData.id
+            Accessible.onPressAction: Menus.accessiblePress(() => modelData.onlyMenu ? openMenu() : modelData.activate())
 
             onClicked: mouse => {
                 if (mouse.button === Qt.MiddleButton)

@@ -83,6 +83,10 @@ Item {
                             implicitHeight: Theme.barHeight
                             hoverEnabled: true
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            Accessible.role: Accessible.Button
+                            Accessible.name: modelData.title || modelData.appId || "window"
+                            Accessible.description: modelData.appId + (modelData.focused ? ", focused" : "")
+                            Accessible.onPressAction: Services.Niri.focusWindow(modelData.id)
                             onClicked: mouse => {
                                 if (mouse.button === Qt.LeftButton) {
                                     Services.Niri.focusWindow(modelData.id);

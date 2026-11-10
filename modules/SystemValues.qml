@@ -18,6 +18,7 @@ BarButton {
 
     spacing: 14
     open: panel.visible
+    accessibleName: "System"
     onClicked: Menus.toggle(panel)
 
     SystemPanel {

@@ -245,6 +245,8 @@ Rectangle {
             TextInput {
                 id: field
 
+                Accessible.name: "Search"
+
                 Layout.fillWidth: true
                 text: Services.Launcher.query
                 color: Theme.text
@@ -335,6 +337,12 @@ Rectangle {
                     implicitHeight: Theme.launcherTabHeight
                     hoverEnabled: true
                     onClicked: Services.Launcher.setTab(modelData.id)
+                    Accessible.role: Accessible.PageTab
+                    Accessible.name: root.tabLabels[modelData.id] ?? modelData.id
+                    Accessible.description: count + " results"
+                    Accessible.checkable: true
+                    Accessible.checked: isCurrent
+                    Accessible.onPressAction: Services.Launcher.setTab(modelData.id)
 
                     Rectangle {
                         anchors.fill: parent
@@ -445,6 +453,10 @@ Rectangle {
                         hoverEnabled: true
                         onPositionChanged: mouse => root.pointerSelect(rowArea, mouse, row.index)
                         onClicked: root.run(row.modelData)
+                        Accessible.role: Accessible.Button
+                        Accessible.name: row.item.title
+                        Accessible.description: row.item.subtitle
+                        Accessible.onPressAction: root.run(row.modelData)
                     }
                 }
             }
@@ -526,6 +538,10 @@ Rectangle {
                         hoverEnabled: true
                         onPositionChanged: mouse => root.pointerSelect(cellArea, mouse, cell.index)
                         onClicked: root.run(cell.modelData)
+                        Accessible.role: Accessible.Button
+                        Accessible.name: cell.item.title
+                        Accessible.description: cell.item.subtitle
+                        Accessible.onPressAction: root.run(cell.modelData)
                     }
                 }
             }
@@ -593,6 +609,11 @@ Rectangle {
                             height: parent.height
                             hoverEnabled: true
                             onClicked: Services.Launcher.setView(modelData.view)
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.name: modelData.view === "grid" ? "Icons view" : "List view"
+                            Accessible.checkable: true
+                            Accessible.checked: isCurrent
+                            Accessible.onPressAction: Services.Launcher.setView(modelData.view)
 
                             Rectangle {
                                 anchors.fill: parent

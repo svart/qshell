@@ -100,6 +100,11 @@ deskctl nested stop
   dropdown by hand.
 - The copy's output (QML warnings, `console.log`) is in the `log` that
   `run` prints.
+- Find and press qshell's own controls by name instead of by pixels:
+  `deskctl nested a11y find --app <qs pid> --role button --name Clock`,
+  then `deskctl nested a11y act <id>`; `set-text` fills the launcher's
+  `Search` field. Dropdown contents are not in the tree (popups); use
+  screenshots and clicks there.
 - To see a different state, force it in the copy (below) or through the
   real source: `deskctl nested run -- <app>` for windows, IPC for the rest.
 - The bar of the daily shell shows a purple pointer while a nested niri

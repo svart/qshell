@@ -12,11 +12,26 @@ Item {
     id: root
 
     readonly property string mode: Services.Automation.state
+    readonly property string summary: {
+        const n = Services.Automation.nested;
+        const nested = n === 0 ? "" : n === 1 ? "1 nested desktop runs" : n + " nested desktops run";
+        switch (mode) {
+        case "forbidden":
+            return "Automation is forbidden on this desktop (Mod+Shift+Escape allows it)";
+        case "session":
+            return "Automation is driving this desktop" + (nested ? "  ·  " + nested : "");
+        default:
+            return nested;
+        }
+    }
 
     visible: mode !== ""
     implicitWidth: icon.width + 12
     implicitHeight: Theme.barHeight
     Layout.alignment: Qt.AlignVCenter
+    Accessible.role: Accessible.Indicator
+    Accessible.name: "Automation"
+    Accessible.description: summary
 
     HoverHandler {
         id: hover
@@ -35,18 +50,7 @@ Item {
         hovered: hover.hovered
 
         TooltipText {
-            text: {
-                const n = Services.Automation.nested;
-                const nested = n === 0 ? "" : n === 1 ? "1 nested desktop runs" : n + " nested desktops run";
-                switch (root.mode) {
-                case "forbidden":
-                    return "Automation is forbidden on this desktop (Mod+Shift+Escape allows it)";
-                case "session":
-                    return "Automation is driving this desktop" + (nested ? "  ·  " + nested : "");
-                default:
-                    return nested;
-                }
-            }
+            text: root.summary
         }
     }
 }

@@ -1,4 +1,5 @@
 // An on/off switch (accent when on). Emits toggled(); the owner flips state.
+// For accessibility a check box named accessibleName.
 import QtQuick
 import qs
 
@@ -6,12 +7,19 @@ Rectangle {
     id: root
 
     property bool checked: false
+    property string accessibleName: ""
     signal toggled
 
     implicitWidth: 42
     implicitHeight: 24
     radius: height / 2
     color: checked ? Theme.accent : Theme.pressed
+    Accessible.role: Accessible.CheckBox
+    Accessible.name: accessibleName
+    Accessible.checkable: true
+    Accessible.checked: checked
+    Accessible.onToggleAction: root.toggled()
+    Accessible.onPressAction: root.toggled()
 
     Rectangle {
         x: root.checked ? root.width - width - 2 : 2

@@ -20,6 +20,10 @@ MouseArea {
 
     implicitHeight: 62
     hoverEnabled: true
+    Accessible.role: Accessible.Button
+    Accessible.name: title
+    Accessible.description: subtitle
+    Accessible.onPressAction: root.clicked(null)
 
     // The round icon; a click on it toggles.
     component IconButton: MouseArea {
@@ -62,6 +66,12 @@ MouseArea {
             iconName: root.icon
             isOn: root.on
             onClicked: root.toggled()
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: root.title + " on"
+            Accessible.checkable: true
+            Accessible.checked: root.on
+            Accessible.onToggleAction: root.toggled()
+            Accessible.onPressAction: root.toggled()
         }
 
         ColumnLayout {

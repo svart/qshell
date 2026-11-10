@@ -14,8 +14,11 @@ BarButton {
     padding: 7
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     active: Services.Notifications.centerOpen
+    accessibleName: "Notifications"
+    Accessible.description: unread > 0 ? unread + " unread" : ""
+    // mouse is null for an accessibility press: a left click.
     onClicked: mouse => {
-        if (mouse.button === Qt.RightButton)
+        if (mouse && mouse.button === Qt.RightButton)
             Services.Notifications.dnd = !Services.Notifications.dnd;
         else if (Services.Notifications.centerOpen)
             Services.Notifications.closeCenter();

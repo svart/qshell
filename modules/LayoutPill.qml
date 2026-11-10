@@ -14,6 +14,10 @@ MouseArea {
     Layout.alignment: Qt.AlignVCenter
     hoverEnabled: true
     onClicked: Services.Niri.action(["switch-layout", "next"])
+    Accessible.role: Accessible.Button
+    Accessible.name: "Keyboard layout"
+    Accessible.description: Services.Niri.keyboardLayout
+    Accessible.onPressAction: Services.Niri.action(["switch-layout", "next"])
 
     Rectangle {
         anchors.left: parent.left

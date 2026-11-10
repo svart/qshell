@@ -122,6 +122,9 @@ FocusedPanelWindow {
             anchors.fill: parent
             hoverEnabled: true
             onClicked: button.clicked()
+            Accessible.role: Accessible.Button
+            Accessible.name: label.text
+            Accessible.onPressAction: if (button.enabled) button.clicked()
         }
     }
 
