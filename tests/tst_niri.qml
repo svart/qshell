@@ -100,6 +100,15 @@ TestCase {
         verify(g[1].windows[0].urgent);
     }
 
+    function test_focusTimestamp() {
+        const ts = { secs: 42, nanos: 7 };
+        const s = Niri.reduce(sample(), { WindowFocusTimestampChanged: { id: 54, focus_timestamp: ts } });
+        compare(s.windows[54].focus_timestamp, ts);
+        compare(s.windows[54].app_id, "emacs", "other fields kept");
+        const s0 = sample();
+        compare(Niri.reduce(s0, { WindowFocusTimestampChanged: { id: 999, focus_timestamp: ts } }), s0, "unknown window");
+    }
+
     function test_unknownEventKeepsState() {
         const s0 = sample();
         compare(Niri.reduce(s0, { OverviewOpenedOrClosed: { is_open: true } }), s0);

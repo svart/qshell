@@ -1,7 +1,8 @@
 // One notification as a macOS-style banner: app icon (or the app's image
 // with a small app-icon badge), bold title, age, body; on hover a close
 // button, action buttons and the reply field appear.
-// Click runs the default action; middle click or x dismisses. As a popup:
+// Click focuses the app's window (if it has one) and runs the default
+// action (if any); middle click or x dismisses. As a popup:
 // right click hides it (the notification stays in the center), and it
 // times out (paused while hovered or while typing a reply). In the center
 // (inCenter) there is no timer. A sideways swipe (touchpad scroll, tilt
@@ -39,6 +40,9 @@ Item {
     property string appIcon: ""
     readonly property int timeout: Notify.popupTimeout(view.expireTimeout, view.urgency, Theme.notificationTimeouts)
     readonly property var defaultAction: Notify.defaultAction(view.actions)
+    // niri window of the sending app, or -1.
+    readonly property int appWindow: Notify.appWindow(view, Object.values(Services.Niri.state.windows))
+    readonly property bool clickable: defaultAction !== null || appWindow >= 0
     readonly property string image: Notify.iconUrl(view.image)
     readonly property bool hovered: hover.hovered
     readonly property bool expanded: hovered || reply.activeFocus
@@ -67,7 +71,8 @@ Item {
                 body: archived.body,
                 appName: archived.appName,
                 image: archived.image,
-                urgency: archived.urgency
+                urgency: archived.urgency,
+                appIcon: archived.appIcon
             });
             appIcon = archived.appIcon;
             return;
@@ -76,6 +81,12 @@ Item {
             return;
         view = Notify.snapshot(notification);
         appIcon = Services.Notifications.iconFor(notification);
+    }
+
+    // A click on the card. Also for an archived entry (focus only).
+    function activate() {
+        if (clickable)
+            Services.Notifications.activate(notification, defaultAction?.action ?? null, appWindow);
     }
 
     // Runs an action (snapshot entry) if the notification still exists.
@@ -272,19 +283,19 @@ Item {
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
-            cursorShape: root.defaultAction ? Qt.PointingHandCursor : Qt.ArrowCursor
+            cursorShape: root.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
             // The whole card; its press runs the default action.
             Accessible.role: Accessible.Button
             Accessible.name: root.view.summary || root.view.appName
             Accessible.description: Notify.sanitizeBody(root.view.body)
-            Accessible.onPressAction: if (root.defaultAction) root.run(root.defaultAction)
+            Accessible.onPressAction: root.activate()
             onClicked: mouse => {
                 if (mouse.button === Qt.MiddleButton)
                     root.dismiss();
                 else if (mouse.button === Qt.RightButton && !root.inCenter)
                     root.timedOut();
-                else if (root.defaultAction)
-                    root.run(root.defaultAction);
+                else
+                    root.activate();
             }
 
             // Mouse drag sideways. Here (not on root) so it sees the press

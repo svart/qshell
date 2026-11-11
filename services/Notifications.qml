@@ -122,6 +122,23 @@ Singleton {
             notification.dismiss();
     }
 
+    // A click on a card: focuses the app's window (windowId >= 0; on niri
+    // an app cannot raise its own window without an activation token, and
+    // Quickshell sends none), runs the default action (if any) and closes
+    // the center. A live notification is done after that unless resident.
+    // notification is null for an archived entry.
+    function activate(notification, action, windowId) {
+        if (windowId >= 0)
+            Niri.focusWindow(windowId);
+        closeCenter();
+        if (!notification)
+            return;
+        if (action)
+            invoke(notification, action);
+        else if (!notification.resident && notification.tracked)
+            notification.dismiss();
+    }
+
     function clearAll() {
         for (const n of tracked.values.slice())
             n.dismiss();

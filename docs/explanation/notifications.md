@@ -48,6 +48,28 @@ window therefore maps with no keyboard focus and switches to on-demand
 300 ms later, once per map (`modules/NotificationPopups.qml`). The
 switch does not move focus; a click in the reply field does.
 
+## A click brings the app to the front
+
+A click on a card should show the app that sent it. The app cannot do
+that alone on niri. A window that is already mapped gets focus only
+with an xdg-activation token, and the token has to come from the
+notification server: it must ask niri for one with the click's input
+event and send it to the app (`ActivationToken`) before `ActionInvoked`.
+Quickshell 0.3.2 lists that signal but never sends it. Without a token,
+niri ignores the app's request: no focus, no urgent mark. An app hidden
+in the tray is the exception: it maps a new window, and niri focuses new
+windows.
+
+So qshell focuses the window itself, through niri IPC
+(`Services.Notifications.activate`). It finds the window by the
+notification's `desktop-entry` hint, then its icon name, then its app
+name, each compared with niri's `app_id` (`appWindow` in
+`lib/notify.js`). Of several windows it takes the one used last
+(niri's `focus_timestamp`). This also makes a click useful for
+notifications without a default action, and for history entries after
+a restart. It was checked with a test app that logs every signal
+(`~/work/temp/notiprobe`, its `docs/test-matrix.md`).
+
 ## A swiped card keeps the pointer
 
 A two-finger touchpad swipe sends scroll events to the surface under

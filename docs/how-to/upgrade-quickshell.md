@@ -74,6 +74,7 @@ Bump the tested version in `README.md` ("Tested with"),
 
 | Workaround | Where | Check in the new release | If fixed |
 |---|---|---|---|
+| a notification click focuses the app's window from qshell: Quickshell sends no `ActivationToken`, so the app cannot raise itself | `services/Notifications.qml` (`activate`), `lib/notify.js` (`appWindow`) | `dbus-monitor` shows `ActivationToken` before `ActionInvoked` on a click | keep the focus (it also serves apps without a default action); see [notifications](../explanation/notifications.md#a-click-brings-the-app-to-the-front) |
 | focused screen taken from niri's focused output | `components/FocusedPanelWindow.qml`, `services/Niri.qml` (`focusedScreen`) | a focused-screen property, or a niri module | use it |
 | `shownOn` latch: a visible `PanelWindow` that changes `screen` gets a new surface | `components/FocusedPanelWindow.qml` | a mapped layer surface can move between outputs | bind `screen` directly |
 | a full-screen transparent layer catches clicks outside | `modules/NotificationCenter.qml` (backdrop), `modules/Launcher.qml` (window covers the screen) | a compositor-neutral focus grab or "pressed outside" signal (only `HyprlandFocusGrab` exists) | drop the backdrop layers |

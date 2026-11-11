@@ -145,7 +145,7 @@ Pages:
 
 | Input on a card | Popup | Card in the center |
 |---|---|---|
-| click | default action | default action |
+| click | focus the app's window, if it has one; default action, if any | same, and the center closes |
 | middle click or × | dismiss | dismiss |
 | right click | hide (stays in the center) | — |
 | swipe sideways (touchpad, tilt wheel, mouse drag) | dismiss | dismiss |
@@ -157,6 +157,7 @@ Pages:
 - Header: Do Not Disturb, Clear all.
 - Grouped by app, newest group first; × on a group clears it.
 - Entries restored after a restart are read-only: no actions, no reply.
+  A click still focuses the app's window.
 - Closes on Escape, the bell, or a click outside.
 
 ## Other surfaces

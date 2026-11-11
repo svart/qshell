@@ -110,6 +110,56 @@ TestCase {
         compare(v.summary, "");
         compare(v.actions.length, 0);
         compare(v.urgency, 1);
+        compare(v.desktopEntry, "");
+        compare(v.appIcon, "");
+    }
+
+    function test_snapshot_app() {
+        const v = Notify.snapshot({ summary: "", body: "", appName: "Telegram Desktop", appIcon: "org.telegram.desktop", desktopEntry: "org.telegram.desktop", image: "", urgency: 1, expireTimeout: -1, hasInlineReply: false, inlineReplyPlaceholder: "", actions: [] });
+        compare(v.desktopEntry, "org.telegram.desktop");
+        compare(v.appIcon, "org.telegram.desktop");
+    }
+
+    // Windows as niri sends them (only the fields appWindow reads).
+    function windows() {
+        const t = (secs, nanos) => ({ secs: secs, nanos: nanos });
+        return [
+            { id: 2, app_id: "Alacritty", is_focused: true, focus_timestamp: t(300, 0) },
+            { id: 5, app_id: "org.telegram.desktop", is_focused: false, focus_timestamp: t(100, 0) },
+            { id: 9, app_id: "firefox", is_focused: false, focus_timestamp: t(200, 0) },
+            { id: 11, app_id: "firefox", is_focused: false, focus_timestamp: t(200, 5) },
+            { id: 13, app_id: "foot", is_focused: false },
+            { id: 12, app_id: "foot", is_focused: false, focus_timestamp: null },
+            { id: 14, app_id: null, is_focused: false }
+        ];
+    }
+
+    function test_appWindow_data() {
+        const n = (desktopEntry, appIcon, appName) => ({ desktopEntry: desktopEntry, appIcon: appIcon, appName: appName });
+        return [
+            { tag: "desktop-entry hint", n: n("org.telegram.desktop", "", "Telegram Desktop"), expected: 5 },
+            { tag: "hint ignores case and .desktop", n: n("Org.Telegram.Desktop.desktop", "", ""), expected: 5 },
+            { tag: "icon name when no hint", n: n("", "org.telegram.desktop", "Telegram Desktop"), expected: 5 },
+            { tag: "icon from an image://icon URL (archived)", n: n("", "image://icon/org.telegram.desktop", "Telegram Desktop"), expected: 5 },
+            { tag: "icon path is not a name", n: n("", "/usr/share/icons/foot.png", "nothing"), expected: -1 },
+            { tag: "app name last", n: n("", "", "Firefox"), expected: 11 },
+            { tag: "hint without a window falls back", n: n("org.mozilla.firefox", "", "firefox"), expected: 11 },
+            { tag: "focused last wins", n: n("firefox", "", ""), expected: 11 },
+            { tag: "no timestamps: lowest id", n: n("foot", "", ""), expected: 12 },
+            { tag: "focused window wins", n: n("alacritty", "", ""), expected: 2 },
+            { tag: "no match", n: n("nope", "nope", "Nope"), expected: -1 },
+            { tag: "nothing given never matches a window without app_id", n: n("", "", ""), expected: -1 },
+        ];
+    }
+
+    function test_appWindow(data) {
+        compare(Notify.appWindow(data.n, windows()), data.expected);
+    }
+
+    function test_appWindow_focusedAmongSeveral() {
+        const w = windows();
+        w[2].is_focused = true; // firefox 9, older timestamp
+        compare(Notify.appWindow({ desktopEntry: "firefox", appIcon: "", appName: "" }, w), 9);
     }
 
     // Swipe end: past the fraction of the width the card leaves that way.
