@@ -1,0 +1,37 @@
+import QtQuick
+import QtQuick.Window
+
+Window {
+    id: main
+    title: "Raw main"
+    visible: true
+    width: 480; height: 320
+    Rectangle {
+        width: 120; height: 40
+        Accessible.role: Accessible.Button
+        Accessible.name: "Main button"
+    }
+    Window {
+        title: "Raw popup"
+        flags: Qt.Popup
+        visible: true
+        width: 200; height: 100
+        Rectangle {
+            width: 120; height: 40
+            Accessible.role: Accessible.Button
+            Accessible.name: "Popup button"
+            Accessible.onPressAction: console.log("POPUP ACTION")
+        }
+    }
+    Window {
+        title: "Raw tooltip"
+        flags: Qt.ToolTip
+        visible: true
+        width: 200; height: 100
+        Rectangle {
+            width: 120; height: 40
+            Accessible.role: Accessible.Button
+            Accessible.name: "Tooltip button"
+        }
+    }
+}

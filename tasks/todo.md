@@ -11,12 +11,12 @@ it is done; the commit is the record.
 
 ## Next
 
-- [ ] Dropdowns in the accessibility tree (separate spec first): make
-  dropdowns layer-shell surfaces instead of popups, so Qt exports their
-  contents (it leaves popups out) and a keyboard-interactive layer may
-  take Escape. Needs: placement under the bar button, closing on a click
-  outside and on Escape, the tab look. Start with a spike in a scratch
-  copy. Context: [ui.md](../docs/reference/ui.md#accessibility).
+- [ ] Dropdown accessibility, keeping `PopupWindow`: add roles, names and
+  actions to the contents; address [QT-3](../docs/reference/third-party-bugs.md#qt-3)
+  and investigate keyboard activation after an AT-SPI press. Preserve
+  the look, button toggles, outside-click closing and one-click activation
+  of another window. Root causes, evidence and fix locations:
+  [investigation](../docs/explanation/dropdown-accessibility/README.md).
 
 ## Waiting for a user check
 
@@ -27,7 +27,10 @@ it is done; the commit is the record.
   the card. (Checked with deskctl in a nested niri, 2026-11-09: the ×
   turns red on hover, a click dims the sheet and asks, Cancel closes only
   the card, "Yes, kill" ends the session and its row goes away, the card
-  reads well in light mode. deskctl's keys do not reach a dropdown there.)
+  reads well in light mode. deskctl's keys do not reach a dropdown there;
+  the [keyboard investigation](../docs/explanation/dropdown-accessibility/README.md#keyboard-input)
+  separates niri's parent-layer focus policy from
+  [SM-1](../docs/reference/third-party-bugs.md#sm-1).)
 
 ## Small, no task needed
 

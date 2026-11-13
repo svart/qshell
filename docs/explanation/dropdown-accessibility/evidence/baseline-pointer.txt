@@ -1,0 +1,2 @@
+ DEBUG qml: POPUP VISIBLE true GRAB true
+[14:46:41.360287] {Default Queue}  -> xdg_popup#48.grab(wl_seat#15, 92)

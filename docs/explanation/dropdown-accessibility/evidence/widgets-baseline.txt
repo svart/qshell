@@ -1,0 +1,7 @@
+QApplication [widgets] children=1
+  QMainWindow [Widget main] children=1
+    QMenuBar [] children=1
+      QAction [File] children=1
+        QMenu [] children=1
+          QAction [Open] children=0
+MENU parent=QAction applicationIndex=-1

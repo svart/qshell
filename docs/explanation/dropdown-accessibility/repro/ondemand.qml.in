@@ -1,0 +1,51 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+
+ShellRoot {
+    PanelWindow {
+        id: bar
+        anchors { top: true; left: true; right: true }
+        implicitHeight: 50
+        color: "#222222"
+        WlrLayershell.namespace: "popup-root-cause-probe"
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+        Row {
+            Rectangle {
+                width: 180; height: 50; color: "#336699"
+                Accessible.role: Accessible.Button
+                Accessible.name: "Open grabbing popup"
+                Accessible.onPressAction: { popup.grabFocus = true; popup.visible = true; }
+                Text { anchors.centerIn: parent; text: "Grab popup"; color: "white" }
+                MouseArea { anchors.fill: parent; onClicked: { popup.grabFocus = true; popup.visible = true; } }
+            }
+            Rectangle {
+                width: 180; height: 50; color: "#663399"
+                Accessible.role: Accessible.Button
+                Accessible.name: "Open non-grabbing popup"
+                Accessible.onPressAction: { popup.grabFocus = false; popup.visible = true; }
+                Text { anchors.centerIn: parent; text: "No grab popup"; color: "white" }
+                MouseArea { anchors.fill: parent; onClicked: { popup.grabFocus = false; popup.visible = true; } }
+            }
+        }
+        PopupWindow {
+            id: popup
+            anchor.window: bar
+            anchor.rect: Qt.rect(0, 50, 1, 1)
+            implicitWidth: 250; implicitHeight: 130
+            color: "#445566"
+            onVisibleChanged: console.log("POPUP VISIBLE", visible, "GRAB", grabFocus)
+            Rectangle {
+                anchors.centerIn: parent
+                width: 180; height: 50; color: "#668899"
+                focus: true
+                Accessible.role: Accessible.Button
+                Accessible.name: "Popup action button"
+                Accessible.onPressAction: console.log("POPUP ACTION PRESSED")
+                Keys.onEscapePressed: { console.log("POPUP ESCAPE"); popup.visible = false; }
+                Text { anchors.centerIn: parent; text: "Popup action" }
+                MouseArea { anchors.fill: parent; onClicked: console.log("POPUP ACTION CLICKED") }
+            }
+        }
+    }
+}

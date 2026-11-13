@@ -58,6 +58,9 @@ job. Pick the column that matches what you need now.
   outside the shell, iwd, the power helper, testing.
 - [Notifications](explanation/notifications.md): lifecycle, popups vs the
   center, history and privacy.
+- [Dropdown accessibility investigation](explanation/dropdown-accessibility/README.md):
+  Qt popup-tree filtering, qshell control semantics, activation constraints
+  and virtual-keyboard routing; reproductions and evidence.
 
 ## Project
 

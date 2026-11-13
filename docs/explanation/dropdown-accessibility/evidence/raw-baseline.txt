@@ -1,0 +1,15 @@
+APPLICATION TREE
+ QGuiApplication Popup root cause probe children= 2
+   QQuickWindowQmlImpl Raw main children= 1
+     QQuickRectangle Main button children= 0
+   QQuickWindowQmlImpl Raw tooltip children= 1
+     QQuickRectangle Tooltip button children= 0
+DIRECT WINDOW "Raw main" QFlags<Qt::WindowType>(Window) visible= true root= true parentIsApplication= true indexInApplication= 0
+ QQuickWindowQmlImpl Raw main children= 1
+   QQuickRectangle Main button children= 0
+DIRECT WINDOW "Raw popup" QFlags<Qt::WindowType>(Popup) visible= true root= true parentIsApplication= true indexInApplication= -1
+ QQuickWindowQmlImpl Raw popup children= 1
+   QQuickRectangle Popup button children= 0
+DIRECT WINDOW "Raw tooltip" QFlags<Qt::WindowType>(ToolTip) visible= true root= true parentIsApplication= true indexInApplication= 1
+ QQuickWindowQmlImpl Raw tooltip children= 1
+   QQuickRectangle Tooltip button children= 0

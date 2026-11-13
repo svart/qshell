@@ -1,0 +1,3 @@
+[14:40:00.044979] {Default Queue} wl_keyboard#23.keymap(1, fd 17, 35758)
+ DEBUG qml: POPUP VISIBLE true GRAB true
+[14:40:17.645984] {Default Queue}  -> xdg_popup#48.grab(wl_seat#15, 29)

@@ -284,12 +284,17 @@ named by its window title; settings page tabs, check boxes for switches,
 combo boxes for the timing lists, radio buttons for choices; the
 launcher's `Search` field, tabs and rows.
 
-- Dropdowns and menus are popups, and Qt leaves popups out of the
-  accessibility tree: their contents cannot be reached this way.
+- With a focus grab, dropdowns and menus use `Qt::Popup`, which Qt omits
+  from the application's accessibility tree ([QT-3](third-party-bugs.md#qt-3)).
+  Non-grabbing Quickshell popups use `Qt::ToolTip` and can be exposed;
+  qshell's custom dropdown controls still need roles, names and actions.
 - Pressing a bar button through AT-SPI opens its dropdown without a
-  focus grab (a grabbing popup opened without an input event is closed
-  by the compositor at once). That dropdown takes no keys and stays open
-  until its button is pressed again or another menu opens.
+  focus grab. In a fresh process without prior input, Qt Wayland rejects
+  a grabbing popup before sending a grab request to the compositor.
+  The non-grabbing dropdown takes no keys and stays open until its button
+  is pressed again or another menu opens. See the
+  [investigation](../explanation/dropdown-accessibility/README.md) for
+  the separate tree, activation and keyboard-routing problems.
 - Sliders show their value (0–100) and step 5 % with the increase and
   decrease actions; their value cannot be written over AT-SPI.
 

@@ -94,17 +94,24 @@ deskctl nested stop
   niri binds: use `deskctl nested action …` for those.
 - Dropdowns and tooltips draw inside an existing surface
   (`qshell-bar`): `layers` does not list them, a screenshot shows them.
-- deskctl's keys do not reach a dropdown (Escape, typing in a field):
-  the bar's layer takes no keyboard focus, and in the nested niri the
-  dropdown's focus grab gets no keys either. Clicks work. Check keys in a
-  dropdown by hand.
+- deskctl's keys do not reach the current dropdowns (Escape, typing in
+  a field). niri withholds a keyboard grab when the parent layer cannot
+  receive keyboard focus. Even with a focusable test bar, virtual keys
+  bypass popup-grab handling in niri 26.04's pinned Smithay
+  ([SM-1](../reference/third-party-bugs.md#sm-1)). Clicks work. Keep
+  physical-key behavior separate from this automation limit; see the
+  [keyboard investigation](../explanation/dropdown-accessibility/README.md#keyboard-input).
 - The copy's output (QML warnings, `console.log`) is in the `log` that
   `run` prints.
 - Find and press qshell's own controls by name instead of by pixels:
   `deskctl nested a11y find --app <qs pid> --role button --name Clock`,
   then `deskctl nested a11y act <id>`; `set-text` fills the launcher's
-  `Search` field. Dropdown contents are not in the tree (popups); use
-  screenshots and clicks there.
+  `Search` field. Grabbing popups are missing from the tree
+  ([QT-3](../reference/third-party-bugs.md#qt-3)); non-grabbing popups can
+  be exposed, but qshell's dropdown controls still lack accessible
+  roles/actions. Use screenshots and clicks for those controls until
+  fixed. Reproductions and evidence:
+  [dropdown accessibility investigation](../explanation/dropdown-accessibility/README.md).
 - To see a different state, force it in the copy (below) or through the
   real source: `deskctl nested run -- <app>` for windows, IPC for the rest.
 - The bar of the daily shell shows a purple pointer while a nested niri

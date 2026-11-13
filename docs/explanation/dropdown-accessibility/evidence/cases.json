@@ -1,0 +1,641 @@
+{
+  "baseline-pointer": {
+    "pid": 389331,
+    "tree": {
+      "apps": [
+        {
+          "actions": [],
+          "bounds": null,
+          "children": [
+            {
+              "actions": [],
+              "bounds": {
+                "h": 50,
+                "w": 2238,
+                "x": 0,
+                "y": 0
+              },
+              "children": [
+                {
+                  "actions": [
+                    "Press",
+                    "Set Focus",
+                    "Press"
+                  ],
+                  "bounds": {
+                    "h": 50,
+                    "w": 180,
+                    "x": 0,
+                    "y": 0
+                  },
+                  "children": [],
+                  "id": ":1.85/org/a11y/atspi/accessible/2147483648",
+                  "name": "Open grabbing popup",
+                  "role": "button",
+                  "states": [
+                    "enabled",
+                    "focusable",
+                    "sensitive",
+                    "showing",
+                    "visible"
+                  ],
+                  "text": null,
+                  "value": null
+                },
+                {
+                  "actions": [
+                    "Press",
+                    "Set Focus",
+                    "Press"
+                  ],
+                  "bounds": {
+                    "h": 50,
+                    "w": 180,
+                    "x": 180,
+                    "y": 0
+                  },
+                  "children": [],
+                  "id": ":1.85/org/a11y/atspi/accessible/2147483649",
+                  "name": "Open non-grabbing popup",
+                  "role": "button",
+                  "states": [
+                    "enabled",
+                    "focusable",
+                    "sensitive",
+                    "showing",
+                    "visible"
+                  ],
+                  "text": null,
+                  "value": null
+                }
+              ],
+              "id": ":1.85/org/a11y/atspi/accessible/2147483652",
+              "name": "",
+              "role": "frame",
+              "states": [
+                "enabled",
+                "sensitive",
+                "showing",
+                "visible"
+              ],
+              "text": null,
+              "value": null
+            }
+          ],
+          "id": ":1.85/org/a11y/atspi/accessible/root",
+          "name": "quickshell",
+          "pid": 389331,
+          "role": "application",
+          "states": [
+            "enabled",
+            "sensitive",
+            "showing",
+            "visible"
+          ],
+          "text": null,
+          "toolkit": "Qt",
+          "value": null
+        }
+      ],
+      "truncated": false
+    },
+    "found": [],
+    "after_escape": [],
+    "messages": [
+      " DEBUG qml: POPUP VISIBLE true GRAB true"
+    ],
+    "protocol": [
+      "[14:46:41.360287] {Default Queue}  -> xdg_popup#48.grab(wl_seat#15, 92)"
+    ]
+  },
+  "baseline-atspi-nograb": {
+    "pid": 389451,
+    "tree": {
+      "apps": [
+        {
+          "actions": [],
+          "bounds": null,
+          "children": [
+            {
+              "actions": [],
+              "bounds": {
+                "h": 50,
+                "w": 2238,
+                "x": 0,
+                "y": 0
+              },
+              "children": [
+                {
+                  "actions": [
+                    "Press",
+                    "Set Focus",
+                    "Press"
+                  ],
+                  "bounds": {
+                    "h": 50,
+                    "w": 180,
+                    "x": 0,
+                    "y": 0
+                  },
+                  "children": [],
+                  "id": ":1.92/org/a11y/atspi/accessible/2147483648",
+                  "name": "Open grabbing popup",
+                  "role": "button",
+                  "states": [
+                    "enabled",
+                    "focusable",
+                    "sensitive",
+                    "showing",
+                    "visible"
+                  ],
+                  "text": null,
+                  "value": null
+                },
+                {
+                  "actions": [
+                    "Press",
+                    "Set Focus",
+                    "Press"
+                  ],
+                  "bounds": {
+                    "h": 50,
+                    "w": 180,
+                    "x": 180,
+                    "y": 0
+                  },
+                  "children": [],
+                  "id": ":1.92/org/a11y/atspi/accessible/2147483649",
+                  "name": "Open non-grabbing popup",
+                  "role": "button",
+                  "states": [
+                    "enabled",
+                    "focusable",
+                    "sensitive",
+                    "showing",
+                    "visible"
+                  ],
+                  "text": null,
+                  "value": null
+                }
+              ],
+              "id": ":1.92/org/a11y/atspi/accessible/2147483652",
+              "name": "",
+              "role": "frame",
+              "states": [
+                "enabled",
+                "sensitive",
+                "showing",
+                "visible"
+              ],
+              "text": null,
+              "value": null
+            },
+            {
+              "actions": [],
+              "bounds": {
+                "h": 130,
+                "w": 250,
+                "x": 0,
+                "y": 0
+              },
+              "children": [
+                {
+                  "actions": [
+                    "Press",
+                    "Set Focus",
+                    "Press"
+                  ],
+                  "bounds": {
+                    "h": 50,
+                    "w": 180,
+                    "x": 35,
+                    "y": 40
+                  },
+                  "children": [],
+                  "id": ":1.92/org/a11y/atspi/accessible/2147483650",
+                  "name": "Popup action button",
+                  "role": "button",
+                  "states": [
+                    "enabled",
+                    "focusable",
+                    "sensitive",
+                    "showing",
+                    "visible"
+                  ],
+                  "text": null,
+                  "value": null
+                }
+              ],
+              "id": ":1.92/org/a11y/atspi/accessible/2147483653",
+              "name": "",
+              "role": "frame",
+              "states": [
+                "enabled",
+                "sensitive",
+                "showing",
+                "visible"
+              ],
+              "text": null,
+              "value": null
+            }
+          ],
+          "id": ":1.92/org/a11y/atspi/accessible/root",
+          "name": "quickshell",
+          "pid": 389451,
+          "role": "application",
+          "states": [
+            "enabled",
+            "sensitive",
+            "showing",
+            "visible"
+          ],
+          "text": null,
+          "toolkit": "Qt",
+          "value": null
+        }
+      ],
+      "truncated": false
+    },
+    "found": [
+      {
+        "actions": [
+          "Press",
+          "Set Focus",
+          "Press"
+        ],
+        "bounds": {
+          "h": 50,
+          "w": 180,
+          "x": 35,
+          "y": 40
+        },
+        "id": ":1.92/org/a11y/atspi/accessible/2147483650",
+        "name": "Popup action button",
+        "pid": 389451,
+        "role": "button",
+        "states": [
+          "enabled",
+          "focusable",
+          "sensitive",
+          "showing",
+          "visible"
+        ],
+        "text": null,
+        "value": null
+      }
+    ],
+    "after_escape": [
+      {
+        "actions": [
+          "Press",
+          "Set Focus",
+          "Press"
+        ],
+        "bounds": {
+          "h": 50,
+          "w": 180,
+          "x": 35,
+          "y": 40
+        },
+        "id": ":1.92/org/a11y/atspi/accessible/2147483650",
+        "name": "Popup action button",
+        "pid": 389451,
+        "role": "button",
+        "states": [
+          "enabled",
+          "focusable",
+          "sensitive",
+          "showing",
+          "visible"
+        ],
+        "text": null,
+        "value": null
+      }
+    ],
+    "messages": [
+      " DEBUG qml: POPUP VISIBLE true GRAB false",
+      " DEBUG qml: POPUP ACTION PRESSED"
+    ],
+    "protocol": []
+  },
+  "fixed-pointer": {
+    "pid": 389573,
+    "tree": {
+      "apps": [
+        {
+          "actions": [],
+          "bounds": null,
+          "children": [
+            {
+              "actions": [],
+              "bounds": {
+                "h": 50,
+                "w": 2238,
+                "x": 0,
+                "y": 0
+              },
+              "children": [
+                {
+                  "actions": [
+                    "Press",
+                    "Set Focus",
+                    "Press"
+                  ],
+                  "bounds": {
+                    "h": 50,
+                    "w": 180,
+                    "x": 0,
+                    "y": 0
+                  },
+                  "children": [],
+                  "id": ":1.101/org/a11y/atspi/accessible/2147483648",
+                  "name": "Open grabbing popup",
+                  "role": "button",
+                  "states": [
+                    "enabled",
+                    "focusable",
+                    "sensitive",
+                    "showing",
+                    "visible"
+                  ],
+                  "text": null,
+                  "value": null
+                },
+                {
+                  "actions": [
+                    "Press",
+                    "Set Focus",
+                    "Press"
+                  ],
+                  "bounds": {
+                    "h": 50,
+                    "w": 180,
+                    "x": 180,
+                    "y": 0
+                  },
+                  "children": [],
+                  "id": ":1.101/org/a11y/atspi/accessible/2147483649",
+                  "name": "Open non-grabbing popup",
+                  "role": "button",
+                  "states": [
+                    "enabled",
+                    "focusable",
+                    "sensitive",
+                    "showing",
+                    "visible"
+                  ],
+                  "text": null,
+                  "value": null
+                }
+              ],
+              "id": ":1.101/org/a11y/atspi/accessible/2147483652",
+              "name": "",
+              "role": "frame",
+              "states": [
+                "enabled",
+                "sensitive",
+                "showing",
+                "visible"
+              ],
+              "text": null,
+              "value": null
+            },
+            {
+              "actions": [],
+              "bounds": {
+                "h": 130,
+                "w": 250,
+                "x": 0,
+                "y": 0
+              },
+              "children": [
+                {
+                  "actions": [
+                    "Press",
+                    "Set Focus",
+                    "Press"
+                  ],
+                  "bounds": {
+                    "h": 50,
+                    "w": 180,
+                    "x": 35,
+                    "y": 40
+                  },
+                  "children": [],
+                  "id": ":1.101/org/a11y/atspi/accessible/2147483650",
+                  "name": "Popup action button",
+                  "role": "button",
+                  "states": [
+                    "enabled",
+                    "focusable",
+                    "sensitive",
+                    "showing",
+                    "visible"
+                  ],
+                  "text": null,
+                  "value": null
+                }
+              ],
+              "id": ":1.101/org/a11y/atspi/accessible/2147483653",
+              "name": "",
+              "role": "frame",
+              "states": [
+                "enabled",
+                "sensitive",
+                "showing",
+                "visible"
+              ],
+              "text": null,
+              "value": null
+            }
+          ],
+          "id": ":1.101/org/a11y/atspi/accessible/root",
+          "name": "quickshell",
+          "pid": 389573,
+          "role": "application",
+          "states": [
+            "enabled",
+            "sensitive",
+            "showing",
+            "visible"
+          ],
+          "text": null,
+          "toolkit": "Qt",
+          "value": null
+        }
+      ],
+      "truncated": false
+    },
+    "found": [
+      {
+        "actions": [
+          "Press",
+          "Set Focus",
+          "Press"
+        ],
+        "bounds": {
+          "h": 50,
+          "w": 180,
+          "x": 35,
+          "y": 40
+        },
+        "id": ":1.101/org/a11y/atspi/accessible/2147483650",
+        "name": "Popup action button",
+        "pid": 389573,
+        "role": "button",
+        "states": [
+          "enabled",
+          "focusable",
+          "sensitive",
+          "showing",
+          "visible"
+        ],
+        "text": null,
+        "value": null
+      }
+    ],
+    "after_escape": [
+      {
+        "actions": [
+          "Press",
+          "Set Focus",
+          "Press"
+        ],
+        "bounds": {
+          "h": 50,
+          "w": 180,
+          "x": 35,
+          "y": 40
+        },
+        "id": ":1.101/org/a11y/atspi/accessible/2147483650",
+        "name": "Popup action button",
+        "pid": 389573,
+        "role": "button",
+        "states": [
+          "enabled",
+          "focusable",
+          "sensitive",
+          "showing",
+          "visible"
+        ],
+        "text": null,
+        "value": null
+      }
+    ],
+    "messages": [
+      " DEBUG qml: POPUP VISIBLE true GRAB true",
+      " DEBUG qml: POPUP ACTION PRESSED"
+    ],
+    "protocol": [
+      "[14:46:43.674617] {Default Queue}  -> xdg_popup#48.grab(wl_seat#15, 104)"
+    ]
+  },
+  "fresh-atspi-grab": {
+    "pid": 389689,
+    "tree": {
+      "apps": [
+        {
+          "actions": [],
+          "bounds": null,
+          "children": [
+            {
+              "actions": [],
+              "bounds": {
+                "h": 50,
+                "w": 2238,
+                "x": 0,
+                "y": 0
+              },
+              "children": [
+                {
+                  "actions": [
+                    "Press",
+                    "Set Focus",
+                    "Press"
+                  ],
+                  "bounds": {
+                    "h": 50,
+                    "w": 180,
+                    "x": 0,
+                    "y": 0
+                  },
+                  "children": [],
+                  "id": ":1.109/org/a11y/atspi/accessible/2147483648",
+                  "name": "Open grabbing popup",
+                  "role": "button",
+                  "states": [
+                    "enabled",
+                    "focusable",
+                    "sensitive",
+                    "showing",
+                    "visible"
+                  ],
+                  "text": null,
+                  "value": null
+                },
+                {
+                  "actions": [
+                    "Press",
+                    "Set Focus",
+                    "Press"
+                  ],
+                  "bounds": {
+                    "h": 50,
+                    "w": 180,
+                    "x": 180,
+                    "y": 0
+                  },
+                  "children": [],
+                  "id": ":1.109/org/a11y/atspi/accessible/2147483649",
+                  "name": "Open non-grabbing popup",
+                  "role": "button",
+                  "states": [
+                    "enabled",
+                    "focusable",
+                    "sensitive",
+                    "showing",
+                    "visible"
+                  ],
+                  "text": null,
+                  "value": null
+                }
+              ],
+              "id": ":1.109/org/a11y/atspi/accessible/2147483652",
+              "name": "",
+              "role": "frame",
+              "states": [
+                "enabled",
+                "sensitive",
+                "showing",
+                "visible"
+              ],
+              "text": null,
+              "value": null
+            }
+          ],
+          "id": ":1.109/org/a11y/atspi/accessible/root",
+          "name": "quickshell",
+          "pid": 389689,
+          "role": "application",
+          "states": [
+            "enabled",
+            "sensitive",
+            "showing",
+            "visible"
+          ],
+          "text": null,
+          "toolkit": "Qt",
+          "value": null
+        }
+      ],
+      "truncated": false
+    },
+    "found": [],
+    "after_escape": [],
+    "messages": [
+      " DEBUG qml: POPUP VISIBLE true GRAB true",
+      " DEBUG qml: POPUP VISIBLE false GRAB true"
+    ],
+    "protocol": []
+  }
+}

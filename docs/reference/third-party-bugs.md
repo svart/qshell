@@ -14,6 +14,12 @@ spec, or a reasonable expectation. What does not belong here:
 - A rule of a protocol (for example, a layer surface cannot move to
   another output, and a grabbing popup needs an input event).
 
+The [dropdown accessibility investigation](../explanation/dropdown-accessibility/README.md)
+separates the Qt tree defect and Smithay virtual-input defect below from
+qshell's missing control semantics, Qt Wayland's input prerequisite and
+niri's policy for non-focusable parent layers. Those constraints are
+not additional bug entries.
+
 ## Summary
 
 | ID | Project | Bug | Status | Last checked |
@@ -33,8 +39,9 @@ spec, or a reasonable expectation. What does not belong here:
 | [QS-12](#qs-12) | Quickshell or Qt | `forceActiveFocus()` in `onVisibleChanged` has no effect | to confirm | 2026-11-02 |
 | [QT-1](#qt-1) | Qt | qmllint ignores the file's own qmldir when given a relative path | not reported | 2026-11-02 |
 | [QT-2](#qt-2) | Qt | `qmltestrunner` waits about 20 s at start on Wayland | not reported | 2026-11-02 |
-| [QT-3](#qt-3) | Qt | popups are not in the accessibility tree | not reported | 2026-11-10 |
+| [QT-3](#qt-3) | Qt | application accessibility tree omits Qt Quick `Qt::Popup` roots | not reported | 2026-11-13 |
 | [QT-4](#qt-4) | Qt | QML's `toLocaleString` ignores `timeZone`; no `Intl` | to confirm | 2026-11-02 |
+| [SM-1](#sm-1) | Smithay / niri | virtual-keyboard events bypass popup-grab input handling | not reported | 2026-11-13 |
 
 Status values: `not reported`; `to confirm` (it may be intended:
 confirm before you report); `reported` (with the link); `fixed in <version>`
@@ -77,6 +84,8 @@ Trackers:
 - Quickshell: <https://git.outfoxxed.me/quickshell/quickshell> (its README
   says where issues go)
 - Qt: <https://bugreports.qt.io> (project QTBUG)
+- Smithay: <https://github.com/Smithay/smithay/issues>
+- niri: <https://github.com/niri-wm/niri/issues>
 
 ### Add an entry
 
@@ -398,21 +407,39 @@ the shell's service.**
 
 ### QT-3
 
-**Popups are not in the accessibility tree.**
+**The application accessibility tree omits Qt Quick `Qt::Popup` roots.**
 
-- **Seen:** Qt 6.12 on niri 26.04, 2026-11-10.
+- **Seen:** Qt 6.12.0, Quickshell 0.3.2, niri 26.04, 2026-11-13.
+  Also reproduced with plain Qt Quick on the offscreen platform.
 - **Status:** not reported.
-- **What happens:** the contents of an open `xdg_popup` window (Quickshell
-  `PopupWindow`) are not exported over AT-SPI. Screen readers and deskctl
-  cannot reach dropdowns and menus.
-- **Expected:** the popup and its items appear in the tree while it is
-  open.
-- **Reproduce:** open a dropdown, then list the app's tree with deskctl
-  (skill `deskctl`): no items of the dropdown.
-- **Workaround:** none yet; a task in `tasks/todo.md` moves dropdowns to
-  layer surfaces ([ui.md](ui.md#accessibility)).
-- **Check:** do the steps in **Reproduce**.
-- **When fixed:** the move to layer surfaces may not be needed.
+- **What happens:** `QAccessibleApplication` filters out `Qt::Popup`
+  windows, but `QAccessibleQuickWindow::parent()` identifies the application
+  as their accessible parent. A popup's accessible controls exist when
+  queried directly, but cannot be reached through the application's children
+  or a normal AT-SPI tree walk. Quickshell uses `Qt::Popup` for grabbing
+  popups and `Qt::ToolTip` for non-grabbing ones; the latter can be exposed.
+  This is not a blanket exclusion of Wayland `xdg_popup` surfaces.
+- **Expected:** a popup that identifies the application as its accessible
+  parent is reachable from that application. QWidget submenus already
+  attached below menu items must not be duplicated.
+- **Reproduce:** run the saved plain-Qt
+  [native reproduction](../explanation/dropdown-accessibility/README.md#reproducing-the-tests).
+  The visible popup has an accessible root and button, its parent is the
+  application, but the application's `indexOfChild()` returns `-1` for it.
+  The nested Quickshell case also demonstrates the missing AT-SPI button.
+- **Workaround:** no tree fix deployed. A diagnostic application-root
+  replacement includes popup roots whose accessible parent is the app:
+  the grabbing-popup button then appears and its AT-SPI press works.
+  One QWidget menu control test preserves its hierarchy. Retain popup
+  surfaces; the layer-surface migration plan has been removed.
+- **Check:** repeat both the native and nested cases. Require consistent
+  parent/child traversal and a working AT-SPI button action, with no
+  duplicated QWidget submenu. The diagnostic is not a production patch.
+- **When fixed:** re-check the existing `PopupWindow` path. qshell still
+  needs accessible roles/actions on its custom dropdown controls, and
+  accessibility-triggered keyboard activation remains a separate problem.
+- **Investigation:** [root cause, source references and evidence](../explanation/dropdown-accessibility/README.md#missing-popup-roots-in-qt);
+  [activation without prior input](../explanation/dropdown-accessibility/README.md#accessibility-activation-without-prior-input).
 
 ### QT-4
 
@@ -432,3 +459,39 @@ the shell's service.**
   [decisions.md](../explanation/decisions.md#time-zones-as-fixed-offsets)).
 - **Check:** do the steps in **Reproduce**.
 - **When fixed:** zone times can come from the engine.
+
+## Smithay / niri
+
+### SM-1
+
+**Virtual-keyboard events bypass popup-grab input handling.**
+
+- **Seen:** niri 26.04 with Smithay revision
+  `ff5fa7df392cecfba049ffed55cdaa4e98a8e7ef`, Quickshell 0.3.2 and Qt 6.12.0,
+  2026-11-13, in a nested niri with deskctl.
+- **Status:** not reported; current upstream behavior has not been tested.
+- **What happens:** Smithay's `zwp_virtual_keyboard_v1` key handler sends
+  keys directly to the current focused surface, bypassing
+  `KeyboardGrab::input()`. `PopupKeyboardGrab::input()` is where focus
+  would move to the current popup. With an `OnDemand` test bar, the trace
+  shows keys going to the bar, with no keyboard enter for the grabbing
+  popup and no execution of its Escape handler.
+- **Expected:** virtual keyboard input follows the popup keyboard grab
+  and reaches the popup's controls.
+- **Reproduce:** copy the saved fixtures into a scratch directory as in
+  the [report](../explanation/dropdown-accessibility/README.md#reproducing-the-tests).
+  In a nested niri, launch `ondemand.qml` with `WAYLAND_DEBUG=client`,
+  click "Grab popup", then use `deskctl nested key Escape`. Use only
+  virtual keys so a physical key cannot first move focus to the popup.
+  The popup stays open; key events arrive on the bar's focused surface.
+- **Workaround:** none deployed. Keep physical-key checks separate from
+  deskctl results; physical keys were not tested in this investigation.
+  A bar with no keyboard interactivity also loses the popup keyboard grab
+  by niri policy, so use the focusable fixture to isolate this defect.
+- **Check:** repeat the reproduction after updating niri/Smithay. Escape
+  must reach the popup without a prior physical key, and restore focus
+  correctly when the popup closes.
+- **When fixed:** re-check the waiting AI agents confirmation-card Escape
+  task in [todo.md](../../tasks/todo.md); this alone does not fix the
+  parent layer's focus policy or accessibility-triggered activation.
+- **Investigation:** [keyboard routing, source references and traces](../explanation/dropdown-accessibility/README.md#keyboard-input).

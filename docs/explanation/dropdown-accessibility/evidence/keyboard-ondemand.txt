@@ -1,0 +1,10 @@
+[14:40:17.902697] {Default Queue} wl_keyboard#23.keymap(1, fd 16, 35758)
+[14:40:17.936459] {Default Queue} wl_keyboard#23.enter(35, wl_surface#39, array[4])
+ DEBUG qml: POPUP VISIBLE true GRAB true
+[14:40:42.910592] {Default Queue} wl_keyboard#23.key(43, 41492324, 1, 1)
+[14:40:42.910647] {Default Queue} wl_keyboard#23.key(44, 41492324, 1, 0)
+[14:41:26.466735] {Default Queue} wl_keyboard#23.key(51, 41535903, 1, 1)
+[14:41:26.466767] {Default Queue} wl_keyboard#23.key(52, 41535903, 1, 0)
+ DEBUG qml: POPUP ACTION CLICKED
+[14:42:44.838152] {Default Queue} wl_keyboard#23.key(59, 41614275, 1, 1)
+[14:42:44.838186] {Default Queue} wl_keyboard#23.key(60, 41614275, 1, 0)
