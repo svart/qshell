@@ -207,12 +207,16 @@ Dropdown {
     }
 
     Repeater {
-        model: root.sections
+        // Keep delegates alive across polls; replacing an array model
+        // recreates MouseAreas before the layout settles under the pointer.
+        model: root.sections.length
 
         Card {
             id: section
 
-            required property var modelData
+            required property int index
+            // A removed delegate can evaluate once before Repeater destroys it.
+            readonly property var modelData: root.sections[index] ?? { icon: "", name: "", entries: [] }
 
             SectionTitle {
                 icon: section.modelData.icon
@@ -221,10 +225,11 @@ Dropdown {
             }
 
             Repeater {
-                model: section.modelData.entries
+                model: section.modelData.entries.length
 
                 AgentRow {
-                    required property var modelData
+                    required property int index
+                    readonly property var modelData: section.modelData.entries[index] ?? { kind: "", dir: "", path: "", tty: "", seconds: 0 }
 
                     icon: modelData.kind === "terminal" ? "terminal" : "sparkle"
                     title: modelData.dir
@@ -250,10 +255,11 @@ Dropdown {
         visible: Services.Agents.daemons.length > 0
 
         Repeater {
-            model: Services.Agents.daemons
+            model: Services.Agents.daemons.length
 
             AgentRow {
-                required property var modelData
+                required property int index
+                readonly property var modelData: Services.Agents.daemons[index] ?? { icon: "", name: "", role: "", path: "", processes: 0, seconds: 0 }
 
                 icon: modelData.icon
                 title: modelData.name + " " + modelData.role

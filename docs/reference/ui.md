@@ -95,7 +95,8 @@ icon) stays a floating card.
   path and pids. "Yes, kill" sends SIGTERM to every process of the row
   (the session or daemon and its own child processes) and reads the list
   again; "Cancel" or Escape closes the card, a second Escape the dropdown.
-- Updated every 5 s and on open.
+- Updated every 5 s and on open. Refreshing values keeps the row controls
+  in place, so the × stays highlighted under a stationary pointer.
 
 ### Window menu [`modules/WindowMenu.qml`]
 
