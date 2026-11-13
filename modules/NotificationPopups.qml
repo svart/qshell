@@ -1,5 +1,5 @@
-// Notification popups, stacked at the top right under the bar. Cards slide
-// in from the right; the compositor blurs behind each card, and only the
+// Notification popups, stacked at the top right under the bar. The
+// compositor blurs behind each card, and only the
 // cards take clicks (the gaps between them pass through).
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -79,41 +79,11 @@ FocusedPanelWindow {
         spacing: Theme.notificationSpacing
         model: Services.Notifications.popups
 
-        add: Transition {
-            NumberAnimation {
-                property: "x"
-                from: list.width
-                to: 0
-                duration: Theme.notificationAnimation
-                easing.type: Easing.OutCubic
-            }
-            NumberAnimation {
-                property: "opacity"
-                from: 0
-                to: 1
-                duration: Theme.notificationAnimation
-            }
-        }
-        remove: Transition {
-            NumberAnimation {
-                property: "x"
-                to: list.width
-                duration: Theme.notificationAnimation
-                easing.type: Easing.InCubic
-            }
-            NumberAnimation {
-                property: "opacity"
-                to: 0
-                duration: Theme.notificationAnimation
-            }
-        }
-        displaced: Transition {
-            NumberAnimation {
-                property: "y"
-                duration: Theme.notificationAnimation
-                easing.type: Easing.OutCubic
-            }
-        }
+        // Keep placement under ListView's control. Wrapped text can change
+        // height during an arrival transition, leaving stale positions or
+        // opacity when another card arrives. Remove immediately too, so an
+        // exiting card cannot cover the cards that move into its space.
+        // Swipes finish before removing their card.
 
         delegate: NotificationCard {
             required property int nid

@@ -136,6 +136,9 @@ Pages:
 
 - Top right of the focused screen, under the bar; they move down while
   the OSD shows. They stay on that screen until the last one goes.
+- Cards appear immediately. The stack adjusts immediately when a
+  card grows or leaves, keeping a gap between cards. Dismissal and timeout
+  remove the card immediately; swipes animate it out first.
 - Time out after the app's timeout, or 5 s (low) / 8 s (normal).
   Critical ones stay. A timed-out popup stays in the center.
 - No popups while the center is open or Do Not Disturb is on; critical
