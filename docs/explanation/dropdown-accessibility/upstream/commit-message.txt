@@ -1,0 +1,18 @@
+a11y: Expose popup windows parented to the application
+
+QAccessibleApplication excludes all Qt::Popup windows from its children,
+even when a popup's accessible interface identifies the application as
+its parent. This makes accessible subtrees of Qt Quick popup windows
+unreachable when traversing the application tree.
+
+Include popup roots whose accessible parent is the application. Keep
+popups already parented to menu items out of the application children,
+so QWidget submenus retain their existing hierarchy.
+
+Cover both relationships in the existing widget accessibility tests,
+without introducing a dependency on Qt Quick or requiring popup grabs.
+
+[ChangeLog][QtGui][Accessibility] Popup windows whose accessible parent
+is the application are now included in its accessible children.
+
+Change-Id: Idf86831d0462b8324b79ecb15b317fa3ba0d4486

@@ -1,0 +1,13 @@
+********* Start testing of tst_QAccessibility *********
+Config: Using QtTest library 6.13.0, Qt 6.13.0 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 16.2.1 20260810), arch unknown
+PASS   : tst_QAccessibility::initTestCase()
+FAIL!  : tst_QAccessibility::applicationPopupTest() Compared values are not the same
+   Actual   (app->childCount()): 0
+   Expected (1)                : 1
+   Loc: [/tmp/qt3-upstream/qtbase/tests/auto/other/qaccessibility/tst_qaccessibility.cpp(1035)]
+QWARN  : tst_QAccessibility::applicationPopupTest() 1 accessibility event(s) were not handled in testfunction 'applicationPopupTest':
+QWARN  : tst_QAccessibility::applicationPopupTest()  1: Object: 0x0 Event: 'ObjectDestroyed' Child: -2147483648
+PASS   : tst_QAccessibility::applicationMenuTest()
+PASS   : tst_QAccessibility::cleanupTestCase()
+Totals: 3 passed, 1 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of tst_QAccessibility *********

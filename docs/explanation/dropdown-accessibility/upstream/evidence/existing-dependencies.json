@@ -1,0 +1,16 @@
+{
+  "number": 783318,
+  "subject": "a11y: Expose open popups that are not presented elsewhere",
+  "url": "https://codereview.qt-project.org/c/qt/qtbase/+/783318",
+  "status": "NEW",
+  "dependsOn": [
+    {
+      "id": "I7a9af19657e6e38c61b3b5e386c523c1afa7237c",
+      "number": 783317,
+      "revision": "72176bef046ebf757aca52029f775de11571b3a5",
+      "ref": "refs/changes/17/783317/1",
+      "isCurrentPatchSet": true
+    }
+  ],
+  "neededBy": null
+}

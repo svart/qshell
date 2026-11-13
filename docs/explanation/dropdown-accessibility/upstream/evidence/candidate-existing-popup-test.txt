@@ -1,0 +1,33 @@
+********* Start testing of tst_QAccessibility *********
+Config: Using QtTest library 6.13.0, Qt 6.13.0 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 16.2.1 20260810), arch unknown
+PASS   : tst_QAccessibility::initTestCase()
+QWARN  : tst_QAccessibility::popupTest() This plugin does not support raise()
+QWARN  : tst_QAccessibility::popupTest() This plugin does not support grabbing the keyboard
+QWARN  : tst_QAccessibility::popupTest() This plugin does not support raise()
+QWARN  : tst_QAccessibility::popupTest() This plugin does not support grabbing the keyboard
+FAIL!  : tst_QAccessibility::popupTest() Compared values are not the same
+   Actual   (app->childCount()): 2
+   Expected (1)                : 1
+   Loc: [/tmp/qt3-upstream/existing-validation/tests/auto/other/qaccessibility/tst_qaccessibility.cpp(1828)]
+QWARN  : tst_QAccessibility::popupTest() 18 accessibility event(s) were not handled in testfunction 'popupTest':
+QWARN  : tst_QAccessibility::popupTest()  1: Object: 0x0 Event: 'ObjectShow' Child: -1
+QWARN  : tst_QAccessibility::popupTest()  2: Object: 0x0 Event: 'StateChanged' Child: -1
+QWARN  : tst_QAccessibility::popupTest()  3: Object: 0x0 Event: 'ParentChanged' Child: -1
+QWARN  : tst_QAccessibility::popupTest()  4: Object: 0x0 Event: 'ParentChanged' Child: -1
+QWARN  : tst_QAccessibility::popupTest()  5: Object: 0x0 Event: 'ObjectShow' Child: -1
+QWARN  : tst_QAccessibility::popupTest()  6: Object: 0x0 Event: 'PopupMenuStart' Child: -1
+QWARN  : tst_QAccessibility::popupTest()  7: Object: 0x0 Event: 'ObjectShow' Child: -1
+QWARN  : tst_QAccessibility::popupTest()  8: Object: 0x0 Event: 'PopupMenuStart' Child: -1
+QWARN  : tst_QAccessibility::popupTest()  9: Object: 0x0 Event: 'PopupMenuEnd' Child: -1
+QWARN  : tst_QAccessibility::popupTest()  10: Object: 0x0 Event: 'ObjectHide' Child: -1
+QWARN  : tst_QAccessibility::popupTest()  11: Object: 0x0 Event: 'PopupMenuEnd' Child: -1
+QWARN  : tst_QAccessibility::popupTest()  12: Object: 0x0 Event: 'ObjectHide' Child: -1
+QWARN  : tst_QAccessibility::popupTest()  13: Object: 0x0 Event: 'ObjectDestroyed' Child: -2147483644
+QWARN  : tst_QAccessibility::popupTest()  14: Object: 0x0 Event: 'ObjectDestroyed' Child: -2147483646
+QWARN  : tst_QAccessibility::popupTest()  15: Object: 0x0 Event: 'ObjectDestroyed' Child: -2147483643
+QWARN  : tst_QAccessibility::popupTest()  16: Object: 0x0 Event: 'ObjectDestroyed' Child: -2147483645
+QWARN  : tst_QAccessibility::popupTest()  17: Object: 0x0 Event: 'ObjectDestroyed' Child: -2147483647
+QWARN  : tst_QAccessibility::popupTest()  18: Object: 0x0 Event: 'ObjectHide' Child: -1
+PASS   : tst_QAccessibility::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 10ms
+********* Finished testing of tst_QAccessibility *********

@@ -1,0 +1,16 @@
+Historical build record: original parent-only candidate, now known insufficient.
+QtBase dev base: 0773c28c554b3c4c2242ccf4ccb1b4d42f6c6676
+Version: Qt 6.13.0 development
+Compiler: GCC 16.2.1
+Platform: Linux x86_64, offscreen
+Build: Release, developer build, no install step
+Targets: Widgets Test QOffscreenIntegrationPlugin
+Framework build: succeeded (916 build steps)
+Accessibility suite build: succeeded
+Full suite: 234 passed, 0 failed, 0 skipped, exit 0
+Native framework regression with original implementation: 3 passed, 1 failed, 0 skipped, exit 1
+Native framework regression with patched implementation: 4 passed, 0 failed, 0 skipped, exit 0
+Rebuilt libraries verified: Core, Gui, Widgets, Test and DBus all loaded from the isolated build.
+At this stage source in the build snapshot matched the original candidate checkout.
+Subsequently the private framework build was rebuilt with existing Qt reviews
+783317/1 and 783318/1. See ../existing-review.md and existing-stack-suite.txt.

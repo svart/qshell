@@ -39,7 +39,7 @@ not additional bug entries.
 | [QS-12](#qs-12) | Quickshell or Qt | `forceActiveFocus()` in `onVisibleChanged` has no effect | to confirm | 2026-11-02 |
 | [QT-1](#qt-1) | Qt | qmllint ignores the file's own qmldir when given a relative path | not reported | 2026-11-02 |
 | [QT-2](#qt-2) | Qt | `qmltestrunner` waits about 20 s at start on Wayland | not reported | 2026-11-02 |
-| [QT-3](#qt-3) | Qt | application accessibility tree omits Qt Quick `Qt::Popup` roots | not reported | 2026-11-13 |
+| [QT-3](#qt-3) | Qt | application accessibility tree omits Qt Quick `Qt::Popup` roots | reported: [QTBUG-110624](https://qt-project.atlassian.net/browse/QTBUG-110624) | 2026-11-13 |
 | [QT-4](#qt-4) | Qt | QML's `toLocaleString` ignores `timeZone`; no `Intl` | to confirm | 2026-11-02 |
 | [SM-1](#sm-1) | Smithay / niri | virtual-keyboard events bypass popup-grab input handling | not reported | 2026-11-13 |
 
@@ -411,7 +411,9 @@ the shell's service.**
 
 - **Seen:** Qt 6.12.0, Quickshell 0.3.2, niri 26.04, 2026-11-13.
   Also reproduced with plain Qt Quick on the offscreen platform.
-- **Status:** not reported.
+- **Status:** reported as [QTBUG-110624](https://qt-project.atlassian.net/browse/QTBUG-110624).
+  Existing fix under review: [783318](https://codereview.qt-project.org/c/qt/qtbase/+/783318),
+  with prerequisite [783317](https://codereview.qt-project.org/c/qt/qtbase/+/783317).
 - **What happens:** `QAccessibleApplication` filters out `Qt::Popup`
   windows, but `QAccessibleQuickWindow::parent()` identifies the application
   as their accessible parent. A popup's accessible controls exist when
@@ -440,6 +442,19 @@ the shell's service.**
   accessibility-triggered keyboard activation remains a separate problem.
 - **Investigation:** [root cause, source references and evidence](../explanation/dropdown-accessibility/README.md#missing-popup-roots-in-qt);
   [activation without prior input](../explanation/dropdown-accessibility/README.md#accessibility-activation-without-prior-input).
+- **Upstream preparation:** [comparison, validation and published comment](../explanation/dropdown-accessibility/upstream/README.md).
+  Authenticated search found the existing issue and reviews. Their pair
+  passes 233 accessibility tests and separate combo-box/split-button
+  checks on Linux/offscreen. The parent-only candidate is insufficient;
+  no fix is deployed and the exact pair's Qt Quick/AT-SPI lifecycle still
+  needs qualification.
+- **Progress (2026-11-13):** posted [this comment](../explanation/dropdown-accessibility/upstream/review-comment.md)
+  as `svart` on 783318/1, offering to resolve conflicts, validate Qt Quick/AT-SPI
+  behaviour and upload rebased patch sets. Waiting for an author/reviewer reply.
+  Both changes were open on patch set 1; no rebased commit stack is prepared,
+  and no patch set or vote has been submitted. See the
+  [handoff and steps to resume](../explanation/dropdown-accessibility/upstream/existing-review.md#progress-and-resumption)
+  when a response arrives.
 
 ### QT-4
 

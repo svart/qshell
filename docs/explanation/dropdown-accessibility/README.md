@@ -50,10 +50,12 @@ Evidence: [cases.json](evidence/cases.json), [baseline-pointer.txt](evidence/bas
 ### Appropriate fix location
 
 The primary upstream fix belongs in QtBase's application accessibility
-enumeration, with Qt Quick coverage. A candidate is to include a popup
+enumeration, with Qt Quick coverage. The diagnostic includes a popup
 whose accessible root identifies the application as its accessible parent.
-Do not simply remove all popup filtering: QWidget menus may already be
-children of menu items.
+That rule alone is insufficient for production: further tests duplicate
+combo-box and split-button contents and retain closed context menus.
+The [existing Qt review pair](upstream/existing-review.md) checks visibility
+and child ownership too, and repairs split-button menu ownership.
 
 [include-popups.cpp](repro/include-popups.cpp) demonstrates this candidate through a custom
 QAccessibleApplication factory, loaded into the test process only. This
@@ -186,9 +188,18 @@ Sources:
 
 ## Recommended order
 
+The [upstream preparation package](upstream/README.md) now identifies
+existing Qt reviews 783318 and 783317 for QTBUG-110624. Their pair passed
+233 accessibility tests and the separate combo-box/split-button checks
+in an isolated Linux/offscreen build. The original two-file candidate is
+archived as insufficient. A comment offering rebase and validation help
+was posted as `svart` on 2026-11-13. Waiting for a reply; see
+[resumption steps](upstream/existing-review.md#progress-and-resumption).
+No patch set has been uploaded and no fix is installed on the laptop.
+
 1. Add qshell control semantics while retaining PopupWindow.
-2. Prepare a QtBase fix and tests for the missing Qt Quick popup roots,
-   preserving QWidget menu hierarchy and testing AT-SPI lifecycle events.
+2. Follow up on the existing QtBase review when the author/reviewer replies;
+   prepare a rebase and qualify it with Qt Quick/AT-SPI lifecycle tests.
 3. Investigate a supported focus path for programmatic accessibility opening.
    Keep this independent from tree enumeration and pointer-click behavior.
 4. Address virtual-keyboard grab routing in Smithay/niri so automation tests

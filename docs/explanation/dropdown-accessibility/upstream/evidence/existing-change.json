@@ -1,0 +1,35 @@
+{
+  "number": 783318,
+  "subject": "a11y: Expose open popups that are not presented elsewhere",
+  "url": "https://codereview.qt-project.org/c/qt/qtbase/+/783318",
+  "status": "NEW",
+  "createdOn": 1792746048,
+  "lastUpdated": 1792746049,
+  "ownedBySuppliedAccount": false,
+  "patchSet": {
+    "number": 1,
+    "revision": "f61df825b4d26a69d3019ef945c2d4dcca1e3e10",
+    "ref": "refs/changes/18/783318/1",
+    "files": [
+      {
+        "file": "/COMMIT_MSG",
+        "type": "ADDED",
+        "insertions": 29,
+        "deletions": 0
+      },
+      {
+        "file": "src/gui/accessible/qaccessibleobject.cpp",
+        "type": "MODIFIED",
+        "insertions": 26,
+        "deletions": -6
+      },
+      {
+        "file": "tests/auto/other/qaccessibility/tst_qaccessibility.cpp",
+        "type": "MODIFIED",
+        "insertions": 84,
+        "deletions": 0
+      }
+    ]
+  },
+  "commitMessage": "a11y: Expose open popups that are not presented elsewhere\n\nQAccessibleApplication didn't report any popup window as its child.\nBut a popup that is not part of another object, like a context menu,\nreports the application as its parent, so it was not reachable when\nwalking the hierarchy from the application object. On Linux, where\nAT-SPI clients like Accerciser or UI automation tools find objects by\ntraversing the tree from the application, an open context menu was\nmissing from the tree.\n\nReport visible popups as children of the application if their\naccessible root reports the application as its parent, and if the\nroot's children report the root as their parent. This excludes popups\nthat are presented as part of another object, like submenus (children\nof their menu item), the menu of a split tool button (child of the\nbutton), or the list of a combo box (child of the combo box, while the\npopup frame that contains it is not exposed).\n\nHidden popups are not reported, as they are transient and not shown\nto sighted users either.\n\nFixes: QTBUG-110624\nChange-Id: Ic402e0144f89bea188c0ab2b28d0adac3caa6d7b"
+}

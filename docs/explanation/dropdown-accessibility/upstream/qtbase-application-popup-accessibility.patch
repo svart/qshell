@@ -1,0 +1,97 @@
+diff --git a/src/gui/accessible/qaccessibleobject.cpp b/src/gui/accessible/qaccessibleobject.cpp
+index 9edb0df..219cf4c 100644
+--- a/src/gui/accessible/qaccessibleobject.cpp
++++ b/src/gui/accessible/qaccessibleobject.cpp
+@@ -119,18 +119,21 @@ QWindow *QAccessibleApplication::window() const
+     return nullptr;
+ }
+ 
+-// all toplevel windows except popups
++// Top-level windows, including popups whose accessible parent is the application.
+ static QObjectList topLevelObjects()
+ {
+     QObjectList list;
+     const QWindowList tlw(QGuiApplication::topLevelWindows());
+     for (int i = 0; i < tlw.size(); ++i) {
+         QWindow *w = tlw.at(i);
+-        if (w->type() != Qt::Popup) {
+-            if (QAccessibleInterface *root = w->accessibleRoot()) {
+-                if (root->object())
+-                    list.append(root->object());
++        if (QAccessibleInterface *root = w->accessibleRoot()) {
++            if (w->type() == Qt::Popup) {
++                QAccessibleInterface *parent = root->parent();
++                if (!parent || parent->object() != qApp)
++                    continue;
+             }
++            if (root->object())
++                list.append(root->object());
+         }
+     }
+ 
+diff --git a/tests/auto/other/qaccessibility/tst_qaccessibility.cpp b/tests/auto/other/qaccessibility/tst_qaccessibility.cpp
+index ec0ac46..63e4d42 100644
+--- a/tests/auto/other/qaccessibility/tst_qaccessibility.cpp
++++ b/tests/auto/other/qaccessibility/tst_qaccessibility.cpp
+@@ -185,6 +185,8 @@ private slots:
+     void actionTest();
+ 
+     void applicationTest();
++    void applicationPopupTest();
++    void applicationMenuTest();
+     void mainWindowTest();
+     void subWindowTest();
+ #if QT_CONFIG(shortcut)
+@@ -1019,6 +1021,52 @@ void tst_QAccessibility::applicationTest()
+     QTestAccessibility::clearEvents();
+ }
+ 
++void tst_QAccessibility::applicationPopupTest()
++{
++    {
++        QWidget popup(nullptr, Qt::Popup);
++        popup.winId();
++
++        QAccessibleInterface *app = QAccessible::queryAccessibleInterface(qApp);
++        QVERIFY(app);
++        QAccessibleInterface *popupIface = QAccessible::queryAccessibleInterface(&popup);
++        QVERIFY(popupIface);
++        QCOMPARE(popupIface->parent(), app);
++        QCOMPARE(app->childCount(), 1);
++        QCOMPARE(app->indexOfChild(popupIface), 0);
++        QCOMPARE(app->child(0), popupIface);
++    }
++    QTestAccessibility::clearEvents();
++}
++
++void tst_QAccessibility::applicationMenuTest()
++{
++    {
++        QMenuBar menuBar;
++        menuBar.setNativeMenuBar(false);
++        menuBar.winId();
++        QMenu *menu = menuBar.addMenu("Menu"_L1);
++        menu->winId();
++
++        QAccessibleInterface *app = QAccessible::queryAccessibleInterface(qApp);
++        QVERIFY(app);
++        QAccessibleInterface *menuBarIface = QAccessible::queryAccessibleInterface(&menuBar);
++        QVERIFY(menuBarIface);
++        QAccessibleInterface *menuIface = QAccessible::queryAccessibleInterface(menu);
++        QVERIFY(menuIface);
++        QAccessibleInterface *menuItemIface = menuBarIface->child(0);
++        QVERIFY(menuItemIface);
++        QCOMPARE(menuItemIface->child(0), menuIface);
++        QCOMPARE(menuIface->parent(), menuItemIface);
++
++        const int menuBarIndex = app->indexOfChild(menuBarIface);
++        QVERIFY(menuBarIndex >= 0);
++        QCOMPARE(app->child(menuBarIndex), menuBarIface);
++        QCOMPARE(app->indexOfChild(menuIface), -1);
++    }
++    QTestAccessibility::clearEvents();
++}
++
+ void tst_QAccessibility::mainWindowTest()
+ {
+     if (!QGuiApplicationPrivate::platformIntegration()->hasCapability(QPlatformIntegration::WindowActivation))

@@ -1,0 +1,53 @@
+{
+  "number": 783317,
+  "subject": "a11y: Report the split tool button as parent of its menu",
+  "url": "https://codereview.qt-project.org/c/qt/qtbase/+/783317",
+  "status": "NEW",
+  "dependsOn": [
+    {
+      "id": "I45fcea3f80a12dc43174b2b693c68ef14d5f5433",
+      "number": 781379,
+      "revision": "e46cf88b5b5aa3237713ef34c0b7f52b5f0a7334",
+      "ref": "refs/changes/79/781379/4",
+      "isCurrentPatchSet": true
+    }
+  ],
+  "patchSet": {
+    "number": 1,
+    "revision": "72176bef046ebf757aca52029f775de11571b3a5",
+    "ref": "refs/changes/17/783317/1",
+    "files": [
+      {
+        "file": "/COMMIT_MSG",
+        "type": "ADDED",
+        "insertions": 18,
+        "deletions": 0
+      },
+      {
+        "file": "src/widgets/accessible/qaccessiblemenu.cpp",
+        "type": "MODIFIED",
+        "insertions": 11,
+        "deletions": 0
+      },
+      {
+        "file": "src/widgets/accessible/simplewidgets.cpp",
+        "type": "MODIFIED",
+        "insertions": 11,
+        "deletions": 0
+      },
+      {
+        "file": "src/widgets/accessible/simplewidgets_p.h",
+        "type": "MODIFIED",
+        "insertions": 1,
+        "deletions": 0
+      },
+      {
+        "file": "tests/auto/other/qaccessibility/tst_qaccessibility.cpp",
+        "type": "MODIFIED",
+        "insertions": 21,
+        "deletions": 0
+      }
+    ]
+  },
+  "commitMessage": "a11y: Report the split tool button as parent of its menu\n\nA tool button in QToolButton::MenuButtonPopup mode presents its menu as\nits accessible child, but the menu reported the application as its\nparent, and the button didn't know the index of the menu, so the\nhierarchy was inconsistent.\n\nImplement QAccessibleToolButton::indexOfChild() and make the menu\nreport the tool button that presents it as its parent.\n\nTask-number: QTBUG-110624\nChange-Id: I7a9af19657e6e38c61b3b5e386c523c1afa7237c"
+}

@@ -1,0 +1,8 @@
+********* Start testing of tst_QAccessibility *********
+Config: Using QtTest library 6.13.0, Qt 6.13.0 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 16.2.1 20260810), arch unknown
+PASS   : tst_QAccessibility::initTestCase()
+PASS   : tst_QAccessibility::applicationPopupTest()
+PASS   : tst_QAccessibility::applicationMenuTest()
+PASS   : tst_QAccessibility::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of tst_QAccessibility *********

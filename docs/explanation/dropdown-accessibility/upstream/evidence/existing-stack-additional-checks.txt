@@ -1,0 +1,12 @@
+********* Start testing of AdditionalPopupChecks *********
+Config: Using QtTest library 6.13.0, Qt 6.13.0 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 16.2.1 20260810), arch unknown
+PASS   : AdditionalPopupChecks::initTestCase()
+QWARN  : AdditionalPopupChecks::comboPopupExclusion() This plugin does not support raise()
+QWARN  : AdditionalPopupChecks::comboPopupExclusion() This plugin does not support grabbing the keyboard
+PASS   : AdditionalPopupChecks::comboPopupExclusion()
+QWARN  : AdditionalPopupChecks::splitToolButtonHierarchy() This plugin does not support raise()
+QWARN  : AdditionalPopupChecks::splitToolButtonHierarchy() This plugin does not support grabbing the keyboard
+PASS   : AdditionalPopupChecks::splitToolButtonHierarchy()
+PASS   : AdditionalPopupChecks::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 30ms
+********* Finished testing of AdditionalPopupChecks *********
