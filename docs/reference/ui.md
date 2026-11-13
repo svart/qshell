@@ -89,7 +89,7 @@ icon) stays a floating card.
 - "Background daemons": Codex app server (`codex app-server` and its
   helper, one row per directory), OpenCode server (`opencode serve`,
   `opencode web`) and DeepSeek Harness web server (`dsh web`), with their
-  process count.
+  provider's mark and process count.
 - × at the end of each row (red on hover): a card over the dimmed sheet
   asks "Are you sure you want to kill <agent> in <directory>?", with the
   path and pids. "Yes, kill" sends SIGTERM to every process of the row

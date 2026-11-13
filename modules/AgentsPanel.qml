@@ -255,7 +255,7 @@ Dropdown {
             AgentRow {
                 required property var modelData
 
-                icon: "server"
+                icon: modelData.icon
                 title: modelData.name + " " + modelData.role
                 detail: modelData.path + (modelData.processes > 1 ? " · " + modelData.processes + " processes" : "")
                 time: AgentsLib.duration(modelData.seconds)
