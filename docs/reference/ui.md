@@ -20,7 +20,7 @@ One frosted strip along the top of every screen (`Bar.qml`).
 | Clock [`modules/ClockButton.qml`] | `ddd d MMM` and `HH:mm` of the bar zone (settings, Clock page; local by default); the city after the time when it is not local; centered, or moved left on a narrow screen so the right part does not cover it | calendar dropdown | — |
 | Tray [`modules/Tray.qml`] | tray items except passive ones (and blueman's while Bluetooth is on) | menu for menu-only items, else activate | right click: menu; middle click: secondary action; scroll: sent to the item |
 | Layout pill [`modules/LayoutPill.qml`] | short keyboard layout name (`EN`) | next layout | — |
-| Automation [`modules/AutomationIndicator.qml`] | a pointer while desktop automation (deskctl) runs: red while it drives this session (a `deskctl session` command in the last 60 s), purple while nested niri desktops run; a crossed-out pointer while automation is forbidden (`Mod+Shift+Escape` toggles it); nothing otherwise | — | tooltip says which, and how many nested desktops run |
+| Automation [`modules/AutomationIndicator.qml`] | a pointer while desktop automation (deskctl) runs: red while it drives this session (a `deskctl session` command in the last 60 s), purple while nested niri desktops run; a crossed-out pointer while automation is forbidden (`Mod+Shift+Escape` toggles it); nothing otherwise | Automation dropdown | tooltip says which, and how many nested desktops run |
 | AI agents [`modules/AgentsButton.qml`] | sparkle and the number of running agents (Claude Code, Codex, OpenCode, DeepSeek Harness), daemons included (Codex app server, OpenCode server, dsh web) | AI agents dropdown | grey sparkle, no number, when none runs; tooltip names the daemons |
 | System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fuller of `/` and `/home`); each number at least two digits wide, right-aligned, so 9 → 10 does not move the bar | system activity dropdown | temperature (CPU package) yellow at ≥ 70 °C, red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % (defaults; settings, Thresholds page) |
 | Status button [`modules/StatusButton.qml`] | Wi-Fi or Ethernet state, Bluetooth (when on), volume, battery % | control center | on battery power, the battery icon and % blink on a white background at 20–11 % and on red at ≤ 10 % (defaults; settings, Thresholds page); bolt while charging |
@@ -78,6 +78,25 @@ icon) stays a floating card.
 - A bar per CPU thread, on a track.
 - Usage of `/` and `/home`.
 - "Open Process Monitor": `alacritty -e htop`.
+
+### Automation [`modules/AutomationPanel.qml`]
+
+- Click the pointer indicator to list each nested desktop with its PID and
+  a short description from the apps' window titles, when available. Titles
+  refresh every 3 s while open; unavailable titles have an explicit fallback.
+- × is muted at rest and turns red over a circular highlight on hover,
+  matching the agents dropdown. It asks before closing that specific desktop. Confirming closes its niri
+  window and the apps inside; unsaved work may be lost. Cancel or Escape
+  cancels the confirmation. A vanished/replaced desktop is not closed.
+- The hint reads "Disable desktop automation — Super+Shift+Esc" when allowed,
+  and "Enable desktop automation — Super+Shift+Esc" when forbidden. This is
+  the configured host shortcut; it blocks deskctl input on the real desktop,
+  leaving nested desktops running.
+- Recent input on the real desktop is activity within 60 s, not a separately
+  tracked job. Block further input with the shortcut; there is no per-job
+  close action for that activity.
+- Nested niri windows use a niri flame with a nested-window badge in the
+  workspace bar, from [`icons/niri-nested.svg`](../../icons/niri-nested.svg).
 
 ### AI agents [`modules/AgentsPanel.qml`]
 

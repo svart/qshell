@@ -3,7 +3,9 @@
 // session) and session.last (Unix ms of deskctl's last command on the
 // session). Nested niri desktops are session windows with app_id "niri"
 // (Niri's event stream).
+pragma ComponentBehavior: Bound
 pragma Singleton
+import QtQml.Models
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -21,6 +23,50 @@ Singleton {
     readonly property int nested: AutomationLib.nestedCount(Niri.state.windows)
     // "forbidden", "session", "nested" or "" (show nothing).
     readonly property string state: AutomationLib.state(forbidden, sessionActive, nested)
+
+    readonly property var desktops: AutomationLib.desktops(Niri.state.windows)
+    property bool inspect: false
+    property var descriptions: ({})
+    signal refreshDescriptions()
+
+    function closeDesktop(entry) {
+        if (AutomationLib.canClose(Niri.state.windows, entry))
+            Niri.action(["close-window", "--id", String(entry.id)]);
+    }
+
+    // Query only while the dropdown is open. A socket belongs to the host
+    // window's PID; never fall back to the host compositor on failure.
+    Instantiator {
+        model: root.inspect ? root.desktops : []
+        delegate: Process {
+            id: query
+            required property var modelData
+            command: ["sh", "-c", 'for s in "$XDG_RUNTIME_DIR"/niri.*."$1".sock; do [ -S "$s" ] || continue; export NIRI_SOCKET="$s"; exec timeout 1s niri msg -j windows; done', "sh", String(modelData.pid)]
+            running: true
+            property Connections poll: Connections {
+                target: root
+                function onRefreshDescriptions() { query.running = true; }
+            }
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    let summary = "No app description available";
+                    try {
+                        summary = AutomationLib.description(JSON.parse(text));
+                    } catch (_) {}
+                    const next = Object.assign({}, root.descriptions);
+                    next[query.modelData.pid] = summary;
+                    root.descriptions = next;
+                }
+            }
+        }
+    }
+
+    Timer {
+        interval: 3000
+        running: root.inspect
+        repeat: true
+        onTriggered: root.refreshDescriptions()
+    }
 
     FileView {
         id: stopFile

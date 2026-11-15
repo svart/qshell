@@ -37,6 +37,7 @@ matching value or control does not work.
 | Command | Package (Arch) | Used by |
 |---|---|---|
 | `qs` | `quickshell` | everything |
+| `timeout`, `sh` | `coreutils`, `bash` | `Services.Automation`: bounded nested-desktop title queries |
 | `niri msg` | `niri` | `Services.Niri` actions; the launcher starts apps with `niri msg action spawn` |
 | `iw` | `iw` | `Services.Network` (SSID, signal) |
 | `ip` | `iproute2` | `Services.Network` (change events) |

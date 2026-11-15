@@ -33,6 +33,35 @@ TestCase {
         }), 2);
     }
 
+    function test_desktops() {
+        compare(Automation.desktops(undefined), []);
+        const windows = {
+            "4": { id: 4, pid: 42, app_id: "niri", title: "niri" },
+            "8": { id: 8, pid: 84, app_id: "niri", title: "UI checks" },
+            "9": { id: 9, app_id: "niri-settings" }
+        };
+        const entries = Automation.desktops(windows);
+        compare(entries.length, 2);
+        compare(entries[0].id, 4);
+        compare(entries[0].title, "Nested desktop");
+        compare(entries[1].title, "UI checks");
+        verify(Automation.canClose(windows, entries[0]));
+        verify(!Automation.canClose({ "4": { id: 4, pid: 99, app_id: "niri" } }, entries[0]));
+        verify(!Automation.canClose({}, entries[0]));
+        verify(!Automation.canClose(windows, null));
+        verify(!Automation.canClose({"1": {id: 1, app_id: "niri"}}, {id: 1}));
+    }
+
+    function test_description() {
+        compare(Automation.description([]), "No app description available");
+        compare(Automation.description([
+            {title: "Settings", app_id: "qshell"},
+            {title: "Settings", app_id: "qshell"},
+            {title: "", app_id: "foot"}
+        ]), "Settings · foot");
+        compare(Automation.description([{title: "x".repeat(200)}]).length, 120);
+    }
+
     function test_state() {
         compare(Automation.state(false, false, 0), "");
         compare(Automation.state(false, false, 2), "nested");

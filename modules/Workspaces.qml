@@ -25,6 +25,8 @@ Item {
     Layout.alignment: Qt.AlignVCenter
 
     function iconFor(appId) {
+        if (appId === "niri")
+            return Qt.resolvedUrl("../icons/niri-nested.svg");
         const entry = DesktopEntries.heuristicLookup(appId);
         return Quickshell.iconPath(entry ? entry.icon : appId, "application-x-executable");
     }
