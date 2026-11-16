@@ -20,9 +20,6 @@ it is done; the commit is the record.
 
 ## Waiting for a user check
 
-- [ ] Awake: with the tile on, closing the lid does not suspend
-  (`systemd-inhibit --list` shows qshell's `handle-lid-switch` block
-  while on); with the tile off, the lid suspends as before.
 - [ ] Task 32: with an external monitor plugged in, notification popups,
   the OSD, the notification center and a polkit dialog appear on the
   screen with the focused window.
