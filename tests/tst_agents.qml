@@ -72,6 +72,7 @@ TestCase {
         compare(Agents.daemonRole({ agent: "dsh", args: ["node", "/x/dsh", "headless", "web"] }), "", "the first word is the profile");
         compare(Agents.daemonRole(p[9]), "", "qwen session");
         compare(Agents.daemonRole(p[10]), "server", "qwen serve");
+        compare(Agents.daemonRole({ agent: "qwen", args: ["node", "--max-old-space-size=15877", "/home/svart/.local/bin/qwen", "serve", "--port", "0"] }), "server", "serve after a node flag");
     }
 
     function test_group() {
