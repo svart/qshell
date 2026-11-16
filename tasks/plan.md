@@ -122,7 +122,11 @@ swaylock only as the fallback). Why:
 - `contrib/systemd/qshell-idle.service`, installed by `make install`
   next to `qshell.service`, `WantedBy=niri.service`.
 - The keep-awake tile (Task 30) uses `IdleInhibitor`: niri then sends no
-  idle events, so swayidle does nothing.
+  idle events, so swayidle does nothing. Changed 2026-11-16: it also
+  holds a logind `handle-lid-switch` block inhibitor (`systemd-inhibit`,
+  its command exits when the shell dies), so closing the lid does not
+  suspend; a `sleep` blocker would not (`LidSwitchIgnoreInhibited`
+  defaults to yes).
 
 ### Settings window
 

@@ -42,6 +42,7 @@ TestCase {
         compare(byKey(Commands.commandItems(state({ dnd: false })), "dnd").title, "Turn on Do Not Disturb");
         compare(byKey(Commands.commandItems(state({ dnd: true })), "dnd").title, "Turn off Do Not Disturb");
         compare(byKey(Commands.commandItems(state({ awake: true })), "awake").title, "Turn off Keep Awake");
+        compare(byKey(Commands.commandItems(state()), "awake").subtitle, "No idle lock, screen off or suspend; no sleep on lid close");
     }
 
     function test_hiddenWhenUnavailable() {

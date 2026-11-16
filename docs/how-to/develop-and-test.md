@@ -216,6 +216,10 @@ deskctl nested type 'password'; deskctl nested key Return
   commands, `timeout 7 swayidle -C test.conf` with
   `timeout 3 'echo idle >> out'`. You give no input meanwhile, so the
   session goes idle. With Awake on (`keepawake toggle`) nothing fires.
+- **The lid with Awake on:** the lid is logind's, not swayidle's. Awake
+  holds a `handle-lid-switch` block inhibitor (`systemd-inhibit --list`
+  shows it while on); a `sleep` blocker would not stop the lid
+  (`LidSwitchIgnoreInhibited` defaults to yes).
 - swayidle runs each command with `sh -c`: `check && a || b` runs `b`
   when the check fails. Put the command in parentheses.
 - **systemd units:** `systemd-analyze --user verify <unit>`. In `Exec…=`

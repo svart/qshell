@@ -37,7 +37,7 @@ matching value or control does not work.
 | Command | Package (Arch) | Used by |
 |---|---|---|
 | `qs` | `quickshell` | everything |
-| `timeout`, `sh` | `coreutils`, `bash` | `Services.Automation`: bounded nested-desktop title queries |
+| `timeout`, `tail`, `sh` | `coreutils`, `bash` | `Services.Automation`: bounded nested-desktop title queries; `Services.KeepAwake`: the lid inhibitor lives only as long as the shell |
 | `niri msg` | `niri` | `Services.Niri` actions; the launcher starts apps with `niri msg action spawn` |
 | `iw` | `iw` | `Services.Network` (SSID, signal) |
 | `ip` | `iproute2` | `Services.Network` (change events) |
@@ -47,7 +47,7 @@ matching value or control does not work.
 | `find`, `sh` | `findutils`, `bash` | `Services.IconFiles` (icon files for the launcher) |
 | `date`, `sh` | `coreutils`, `bash` | `Services.Time` (zone offsets; reads `tzdata`'s `/usr/share/zoneinfo`) |
 | `grep` | `grep` | `Services.Temperature` (finds the zone at start) |
-| `busctl`, `udevadm`, `systemctl` | `systemd` | Wi-Fi (iwd D-Bus), backlight events, session actions |
+| `busctl`, `udevadm`, `systemctl`, `systemd-inhibit` | `systemd` | Wi-Fi (iwd D-Bus), backlight events, session actions, Keep Awake (lid) |
 | `brightnessctl` | `brightnessctl` | `Services.Backlight` (set) |
 | `pactl` | `libpulse` | default output device |
 | `gsettings` | `glib2` | light/dark (reads, watches and writes `color-scheme`) |
