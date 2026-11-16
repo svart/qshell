@@ -1,9 +1,9 @@
 // AI coding agents that run now (Claude Code, Codex, OpenCode, DeepSeek
-// Harness), with their working directories, every 5 s: `ps` finds the
-// processes by name (dsh among the Node processes, by its script), the
-// directory is the /proc/<pid>/cwd link. Daemons (Codex app server,
-// OpenCode server, dsh web) are listed apart from sessions. kill() ends
-// an entry's processes with SIGTERM.
+// Harness, Qwen Code), with their working directories, every 5 s: `ps`
+// finds the processes by name (dsh and qwen among the Node processes, by
+// their scripts), the directory is the /proc/<pid>/cwd link. Daemons
+// (Codex app server, OpenCode server, dsh web, qwen serve) are listed
+// apart from sessions. kill() ends an entry's processes with SIGTERM.
 pragma Singleton
 import QtQuick
 import Quickshell

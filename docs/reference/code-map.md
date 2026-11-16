@@ -34,7 +34,7 @@ imported as `import qs.services as Services`.
 | Service | Source | Updates | Actions | Logic in |
 |---|---|---|---|---|
 | `Audio` | PipeWire (native) | events | volume, mute, default sink (`pactl`), mic mute | `lib/audio.js` |
-| `Agents` | `ps -C claude,codex,opencode,node,node-MainThread` (dsh by its script), `/proc/<pid>/cwd` | every 5 s; on dropdown open | `kill(pids)`: SIGTERM | `lib/agents.js` |
+| `Agents` | `ps -C claude,codex,opencode,node,node-MainThread` (dsh and qwen by their scripts), `/proc/<pid>/cwd` | every 5 s; on dropdown open | `kill(pids)`: SIGTERM | `lib/agents.js` |
 | `Automation` | deskctl's `$XDG_RUNTIME_DIR/deskctl/stop` (exists) and `session.last` (Unix ms) via `FileView`; nested desktops from `Niri` (windows with app_id `niri`) | every second; niri events; nested window titles every 3 s while open | `closeDesktop(entry)`: close a matching nested host window | `lib/automation.js` |
 | `Backlight` | sysfs | `udevadm monitor` events | set percent (`brightnessctl`) | — |
 | `Battery` | UPower (native); thresholds from `Config` | events | full charge / restore limit (power helper) | `lib/battery.js` |

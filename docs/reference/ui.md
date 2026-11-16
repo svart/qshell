@@ -21,7 +21,7 @@ One frosted strip along the top of every screen (`Bar.qml`).
 | Tray [`modules/Tray.qml`] | tray items except passive ones (and blueman's while Bluetooth is on) | menu for menu-only items, else activate | right click: menu; middle click: secondary action; scroll: sent to the item |
 | Layout pill [`modules/LayoutPill.qml`] | short keyboard layout name (`EN`) | next layout | — |
 | Automation [`modules/AutomationIndicator.qml`] | a pointer while desktop automation (deskctl) runs: red while it drives this session (a `deskctl session` command in the last 60 s), purple while nested niri desktops run; a crossed-out pointer while automation is forbidden (`Mod+Shift+Escape` toggles it); nothing otherwise | Automation dropdown | tooltip says which, and how many nested desktops run |
-| AI agents [`modules/AgentsButton.qml`] | sparkle and the number of running agents (Claude Code, Codex, OpenCode, DeepSeek Harness), daemons included (Codex app server, OpenCode server, dsh web) | AI agents dropdown | grey sparkle, no number, when none runs; tooltip names the daemons |
+| AI agents [`modules/AgentsButton.qml`] | sparkle and the number of running agents (Claude Code, Codex, OpenCode, DeepSeek Harness, Qwen Code), daemons included (Codex app server, OpenCode server, dsh web, qwen serve) | AI agents dropdown | grey sparkle, no number, when none runs; tooltip names the daemons |
 | System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fuller of `/` and `/home`); each number at least two digits wide, right-aligned, so 9 → 10 does not move the bar | system activity dropdown | temperature (CPU package) yellow at ≥ 70 °C, red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % (defaults; settings, Thresholds page) |
 | Status button [`modules/StatusButton.qml`] | Wi-Fi or Ethernet state, Bluetooth (when on), volume, battery % | control center | on battery power, the battery icon and % blink on a white background at 20–11 % and on red at ≤ 10 % (defaults; settings, Thresholds page); bolt while charging |
 | Bell [`modules/BellButton.qml`] | unread count; crossed out under Do Not Disturb | notification center | right click: toggle Do Not Disturb |
@@ -101,14 +101,14 @@ icon) stays a floating card.
 ### AI agents [`modules/AgentsPanel.qml`]
 
 - A card per agent with its mark (Claude Code: Anthropic, Codex: OpenAI,
-  OpenCode, DeepSeek Harness: DeepSeek) and one row per session: its working directory, the full path and the terminal
+  OpenCode, DeepSeek Harness: DeepSeek, Qwen Code: Qwen) and one row per session: its working directory, the full path and the terminal
   (`pts/N`, or "no terminal" for a session started by a script or an
   editor), how long it runs.
 - An agent's own child processes count as its session, not as new ones.
 - "Background daemons": Codex app server (`codex app-server` and its
   helper, one row per directory), OpenCode server (`opencode serve`,
-  `opencode web`) and DeepSeek Harness web server (`dsh web`), with their
-  provider's mark and process count.
+  `opencode web`), DeepSeek Harness web server (`dsh web`) and Qwen Code
+  server (`qwen serve`), with their provider's mark and process count.
 - × at the end of each row (red on hover): a card over the dimmed sheet
   asks "Are you sure you want to kill <agent> in <directory>?", with the
   path and pids. "Yes, kill" sends SIGTERM to every process of the row

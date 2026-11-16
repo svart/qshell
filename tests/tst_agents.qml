@@ -8,7 +8,9 @@ TestCase {
     // Services.Agents output on this laptop (2026-11-07): two Claude Code
     // sessions, the Codex app server with its helper; plus an OpenCode
     // server, a headless Claude, a child of a session, dsh in a terminal and
-    // as a web server, other Node scripts and broken lines.
+    // as a web server, Qwen Code in a terminal (standalone install), as a
+    // serve daemon (npm bin) with its runtime child and headless (npm
+    // package entry), other Node scripts and broken lines.
     readonly property string sample: [
         "111452\t/home/svart/work/my-projects/qshell\t82972 pts/6 4011 claude claude",
         "115322\t/home/svart/work/my-projects/all-scenario\t1476 ? 3953 codex /home/svart/.codex/packages/app-server-daemon/releases/0.167.0/bin/codex app-server --listen unix:// --managed-daemon",
@@ -20,6 +22,11 @@ TestCase {
         "202001\t/home/svart\t1476 ? 5 python3 python3 claude.py",
         "203000\t/home/svart/work/ds\t83223 pts/7 300 node node /home/svart/.local/bin/dsh tui",
         "213066\t/home/svart/work/ds\t1476 ? 120 node-MainThread node /home/svart/.local/bin//dsh web --no-open --port 0",
+        "220000\t/home/svart/work/qw\t83223 pts/9 600 node node /home/svart/.local/lib/qwen-code/lib/cli-entry.js",
+        "220001\t/home/svart/work/qw\t1476 ? 45 node-MainThread node /home/svart/.local/bin/qwen serve --port 0",
+        "220004\t/home/svart/work/qw\t220001 ? 40 node node --max-old-space-size=15877 --expose-gc /home/svart/.local/lib/qwen-code/lib/cli.js --acp",
+        "220002\t/home/svart/work/qw2\t1476 ? 20 node node /usr/lib/node_modules/@qwen-code/qwen-code/cli-entry.js",
+        "220003\t/home/svart\t1476 ? 50 node node /home/svart/bin/notqwen",
         "213100\t/home/svart\t1476 ? 50 node node /usr/lib/node_modules/typescript/lib/typingsInstaller.js",
         "213101\t/home/svart\t1476 ? 50 node node /home/svart/bin/notdsh",
         "garbage",
@@ -29,7 +36,7 @@ TestCase {
 
     function test_parse() {
         const p = Agents.parse(sample);
-        compare(p.length, 9, "other processes and broken lines left out");
+        compare(p.length, 13, "other processes and broken lines left out");
         compare(p[0], {
             pid: 111452,
             ppid: 82972,
@@ -43,6 +50,10 @@ TestCase {
         compare(p[5].cwd, "/tmp/x y", "a path with a space");
         compare(p[7].agent, "dsh");
         compare(p[8].agent, "dsh", "node-MainThread");
+        compare(p[9].agent, "qwen", "standalone install entry");
+        compare(p[10].agent, "qwen", "npm bin, node-MainThread");
+        compare(p[11].agent, "qwen", "the serve runtime child, node flags before the script");
+        compare(p[12].agent, "qwen", "npm package entry");
         compare(Agents.parse("").length, 0);
         compare(Agents.parse("7\t/gone (deleted)\t1 ? 5 codex codex")[0].cwd, "/gone");
     }
@@ -59,13 +70,19 @@ TestCase {
         compare(Agents.daemonRole({ agent: "dsh", args: ["node", "/x/dsh", "--profile", "web"] }), "web server");
         compare(Agents.daemonRole({ agent: "dsh", args: ["node", "/x/dsh", "--profile=web", "--no-open"] }), "web server");
         compare(Agents.daemonRole({ agent: "dsh", args: ["node", "/x/dsh", "headless", "web"] }), "", "the first word is the profile");
+        compare(Agents.daemonRole(p[9]), "", "qwen session");
+        compare(Agents.daemonRole(p[10]), "server", "qwen serve");
     }
 
     function test_group() {
         const g = Agents.group(Agents.parse(sample), "/home/svart");
-        compare(g.sessions.map(e => e.pid), [111452, 130804, 202000, 203000], "by agent, oldest first; the child folded in");
+        compare(g.sessions.map(e => e.pid), [111452, 130804, 202000, 203000, 220000, 220002], "by agent, oldest first; the child folded in");
         compare(g.sessions[3].name, "DeepSeek Harness");
         compare(g.sessions[3].icon, "deepseek");
+        compare(g.sessions[4].name, "Qwen Code");
+        compare(g.sessions[4].icon, "qwen");
+        compare(g.sessions[4].kind, "terminal");
+        compare(g.sessions[5].kind, "headless", "npm package entry, no terminal");
         compare(g.sessions[0].kind, "terminal");
         compare(g.sessions[0].path, "~/work/my-projects/qshell");
         compare(g.sessions[0].dir, "qshell");
@@ -73,7 +90,7 @@ TestCase {
         compare(g.sessions[1].pids, [130804, 130900], "every process, to kill");
         compare(g.sessions[2].kind, "headless");
 
-        compare(g.daemons.map(e => e.name), ["Codex", "OpenCode", "DeepSeek Harness"]);
+        compare(g.daemons.map(e => e.name), ["Codex", "OpenCode", "DeepSeek Harness", "Qwen Code"]);
         compare(g.daemons[0].name, "Codex");
         compare(g.daemons[0].role, "app server");
         compare(g.daemons[0].processes, 2, "server and helper are one daemon");
@@ -81,14 +98,18 @@ TestCase {
         compare(g.daemons[0].seconds, 3953, "the oldest process");
         compare(g.daemons[1].name, "OpenCode");
         compare(g.daemons[1].path, "/tmp/x y");
+        compare(g.daemons[3].role, "server", "qwen serve");
+        compare(g.daemons[3].path, "~/work/qw");
+        compare(g.daemons[3].processes, 2, "daemon and its runtime child");
+        compare(g.daemons[3].pids, [220001, 220004]);
 
         compare(Agents.group([], "/home/svart"), { sessions: [], daemons: [] });
     }
 
     function test_sections() {
         const s = Agents.sections(Agents.group(Agents.parse(sample), "/home/svart").sessions);
-        compare(s.map(x => x.name), ["Claude Code", "DeepSeek Harness"]);
-        compare(s.map(x => x.icon), ["anthropic", "deepseek"]);
+        compare(s.map(x => x.name), ["Claude Code", "DeepSeek Harness", "Qwen Code"]);
+        compare(s.map(x => x.icon), ["anthropic", "deepseek", "qwen"]);
         compare(s[0].entries.length, 3);
         compare(Agents.sections([]), []);
     }

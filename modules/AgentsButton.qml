@@ -1,6 +1,6 @@
 // AI agents in the bar: a sparkle and the number of running agents (Claude
-// Code, Codex, OpenCode, DeepSeek Harness), daemons included; a grey
-// sparkle alone when none runs. Click opens the list with directories.
+// Code, Codex, OpenCode, DeepSeek Harness, Qwen Code), daemons included; a
+// grey sparkle alone when none runs. Click opens the list with directories.
 import QtQuick
 import qs
 import qs.components

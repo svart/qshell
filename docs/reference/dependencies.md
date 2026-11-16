@@ -60,7 +60,7 @@ matching value or control does not work.
 
 Fonts and icons: Adwaita Sans (`adwaita-fonts`), the Adwaita icon theme
 (`adwaita-icon-theme`).
-The agent marks (Anthropic, OpenAI, OpenCode, DeepSeek) in
+The agent marks (Anthropic, OpenAI, OpenCode, DeepSeek, Qwen) in
 `lib/iconpaths.js` are path data copied from
 [Simple Icons](https://simpleicons.org) (CC0; the marks stay their
 owners' trademarks).
