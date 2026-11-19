@@ -31,6 +31,7 @@ matching value or control does not work.
 | BlueZ + blueman | Bluetooth; blueman is the pairing agent |
 | TLP | charge thresholds (full charge); the platform profile is written directly |
 | polkit | polkit agent; power helper without password |
+| LocalSearch (`localsearch`, optional) | Files tab in the launcher, via the session D-Bus index |
 
 ## Commands
 
@@ -39,6 +40,7 @@ matching value or control does not work.
 | `qs` | `quickshell` | everything |
 | `timeout`, `tail`, `sh` | `coreutils`, `bash` | `Services.Automation`: bounded nested-desktop title queries; `Services.KeepAwake`: the lid inhibitor lives only as long as the shell |
 | `niri msg` | `niri` | `Services.Niri` actions; the launcher starts apps with `niri msg action spawn` |
+| `python3`, `xdg-open` | `python-gobject`, `tinysparql`, `xdg-utils` | Files tab; the helper queries LocalSearch through TinySPARQL, and niri spawns `xdg-open` for the selected path |
 | `iw` | `iw` | `Services.Network` (SSID, signal) |
 | `ip` | `iproute2` | `Services.Network` (change events) |
 | `df` | `coreutils` | `Services.Disk` |

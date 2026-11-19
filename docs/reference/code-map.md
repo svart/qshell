@@ -66,6 +66,7 @@ imported as `import qs.services as Services`.
 | `Wifi` | iwd over D-Bus (`busctl --json`) | only while the Wi-Fi page is open | power, scan, connect | `lib/iwd.js` |
 | `Launcher` | its providers; `launcher.json` | on query, provider change | open, close, run a result (records the use); IPC `launcher` | `lib/launcher.js` |
 | `LauncherApps` (launcher provider) | `DesktopEntries` (native) | on entry changes | start an app or action (`niri msg action spawn`) | `lib/apps.js` |
+| `LauncherFiles` (launcher provider) | LocalSearch over D-Bus | on debounced Files query | open a file or folder (`xdg-open` via niri) | `scripts/launcher-files.py` |
 | `IconFiles` | `find` over the icon themes and `/usr/share/pixmaps` | on `rescan()` (LauncherApps: at start and on entry changes) | — | `lib/icons.js` |
 | `Xkb` | `/usr/share/X11/xkb/rules/evdev.xml` | once | — | `lib/xkb.js` |
 

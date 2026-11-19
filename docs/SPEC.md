@@ -25,7 +25,7 @@ In scope: the bar and its dropdowns, the control center, the notification
 daemon with popups and a center, the polkit agent, the volume, brightness
 and microphone OSD, the wallpaper with an overview backdrop, light and
 dark mode, a settings window for the user config file, a lock screen, a
-launcher (applications now; files, folders and projects later, as more
+launcher (applications, files and folders now; projects later, as more
 providers of the same search).
 
 Out of scope: a Wi-Fi
@@ -147,8 +147,8 @@ with no password for local `wheel` users.
   `Mod+D` in niri); a frosted card in the upper third, one search field,
   the results under it. The field never moves while the list changes.
 - Tabs under the field, one set of item kinds each: Applications,
-  Actions and Commands now (files, projects later). Each tab ranks on its own; while
-  searching, every tab shows its number of matches. Alt+H / Alt+Left and
+  Actions, Commands and Files. Each tab ranks on its own. Tabs show the
+  number of available results while searching. Alt+H / Alt+Left and
   Alt+L / Alt+Right switch tabs; the launcher opens on Applications.
 - A provider gives items (title, subtitle, icon, search terms, kind) and
   runs the chosen one; ranking, usage history and the look are shared, so
@@ -159,13 +159,17 @@ with no password for local `wheel` users.
 - Applications provider: desktop entries (`DesktopEntries`) in
   Applications, their actions (Firefox "New Private Window") in Actions,
   found by their own name or their app's.
-- Matching: whole words, word starts, initials ("vc" → Volume Control),
+- Files provider: searches indexed file and folder basenames in LocalSearch
+  after a short pause in typing, while Files is active. It matches a
+  case-insensitive substring, shows the parent directory, and opens the
+  selected result with `xdg-open`. An empty query shows no file results.
+- Application, action and command matching: whole words, word starts, initials ("vc" → Volume Control),
   substrings and in-order letters, over the title and the search terms;
   every word of the query must match. Matched letters are bold. A query
   typed in the Russian layout also matches as if typed in the English
   one.
 - Ranking: match quality first, then usage (decaying count, half-life
-  14 days); an empty query lists the most used first. Usage and the view
+  14 days); an empty query lists the most used first outside the Files tab. Usage and the view
   are saved in `$XDG_STATE_HOME/qshell/launcher.json` (folder mode 700).
 - Two views, switched in the footer (or Ctrl+1 / Ctrl+2) and saved with
   the usage: a list of rows, and icons (a grid of big icons with names,

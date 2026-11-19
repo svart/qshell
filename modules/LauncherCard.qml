@@ -1,5 +1,5 @@
 // The launcher's card: search field, tabs (Applications, Actions,
-// Commands; Alt+H/L or Alt+Left/Right), results as a list or as a grid of big icons (the
+// Commands, Files; Alt+H/L or Alt+Left/Right), results as a list or as a grid of big icons (the
 // switch in the footer, Ctrl+1 / Ctrl+2; saved), key hints.
 // State: services/Launcher.qml. A plain Item, shown by modules/Launcher.qml
 // (the layer window) and renderable in an offscreen preview. Type to
@@ -36,18 +36,22 @@ Rectangle {
     readonly property var tabLabels: ({
             apps: "Applications",
             actions: "Actions",
-            commands: "Commands"
+            commands: "Commands",
+            files: "Files"
         })
     readonly property var placeholders: ({
             apps: "Search applications",
             actions: "Search actions",
-            commands: "Search commands"
+            commands: "Search commands",
+            files: "Search file and folder names"
         })
     // Per item kind: the verb for Enter.
     readonly property var kindVerbs: ({
             app: "Open",
             action: "Run",
-            command: "Run"
+            command: "Run",
+            file: "Open",
+            folder: "Open"
         })
     // Usage key of the result waiting for its second Enter or click (an
     // item marked confirm: Restart, Shut down); "" for none.
@@ -548,10 +552,12 @@ Rectangle {
 
             UiText {
                 anchors.centerIn: parent
-                visible: root.results.length === 0 && field.text !== ""
+                visible: root.results.length === 0 && field.text.trim() !== ""
                 // Points to another tab that has matches.
                 text: {
                     const launcher = Services.Launcher;
+                    if (launcher.tab === "files" && launcher.fileStatus !== "")
+                        return launcher.fileStatus;
                     const other = launcher.tabs.find(t => t.id !== launcher.tab && (launcher.tabResults[t.id]?.length ?? 0) > 0);
                     const here = "No matches in " + (root.tabLabels[launcher.tab] ?? "");
                     return other ? here + "  ·  " + launcher.tabResults[other.id].length + " in " + (root.tabLabels[other.id] ?? "") : here;

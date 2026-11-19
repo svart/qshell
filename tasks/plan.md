@@ -31,16 +31,12 @@ Provider contract (what a new source implements):
 
 ### Next providers (not built)
 
-- **Files and folders**: `search(query)` runs `fd` (or `plocate`) after a
-  short pause in typing, cancels the previous run; a prefix (`/`, `~`)
-  searches only them. Open with `xdg-open`; Enter on a folder could open
-  it in the file manager, a modifier in a terminal there.
 - **Projects**: git repos under `~/work` (a scan at start and on demand,
   not per keystroke); open in the editor or in a terminal there.
 - **Personal commands**: a small list in `config.json` (title, command).
 
 Each is one service, one entry in `Launcher.providers`, and a tab in
-`Launcher.tabs` (Files, Projects) with its label. Decide then: a second
+`Launcher.tabs` with its label. Decide then: a second
 key (Ctrl+Enter) for an item's other action (open a folder in a
 terminal); a per-query memory (the item picked for "f" ranks first for
 "f").

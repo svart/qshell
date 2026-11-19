@@ -55,6 +55,8 @@ systemd (`niri-session`, or the niri entry of a display manager).
        pavucontrol gnome-calendar alacritty htop adwaita-fonts adwaita-icon-theme
    ```
 
+   For the launcher's Files tab, install `localsearch tinysparql python-gobject xdg-utils`
+   and run LocalSearch in your user session.
    `iwgtk` (for Wi-Fi networks that need a passphrase) is in the AUR.
    What each package is for: [Dependencies](docs/reference/dependencies.md).
 

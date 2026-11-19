@@ -20,9 +20,8 @@ Singleton {
     property string query: ""
     // Result view: "list" (rows) or "grid" (big icons); saved.
     property string view: "list"
-    // Every source of items. A new one: a service with providerId, items,
-    // activate() and optionally search(query).
-    readonly property var providers: [LauncherApps, LauncherCommands]
+    // Every source of items implements providerId, items and activate().
+    readonly property var providers: [LauncherApps, LauncherCommands, LauncherFiles]
     // Tabs in order, each with the item kinds it shows. A new provider adds
     // a tab here (labels: modules/LauncherCard.qml) or joins one.
     readonly property var tabs: [
@@ -37,10 +36,16 @@ Singleton {
         {
             id: "commands",
             kinds: ["command"]
+        },
+        {
+            id: "files",
+            kinds: ["file", "folder"]
         }
     ]
     // The shown tab; the first one each time the launcher opens.
     property string tab: "apps"
+    readonly property string fileQuery: open && tab === "files" ? query.trim() : ""
+    readonly property string fileStatus: LauncherFiles.statusText
     // Tab id → its ranked results (each tab ranks on its own: a weak match
     // in one never hides behind strong ones in another).
     readonly property var tabResults: {
@@ -110,11 +115,10 @@ Singleton {
         provider.activate(result.item);
     }
 
-    onQueryChanged: {
-        for (const p of providers) {
-            if (typeof p.search === "function")
-                p.search(query);
-        }
+    Binding {
+        target: LauncherFiles
+        property: "query"
+        value: root.fileQuery
     }
 
     Timer {
@@ -179,7 +183,7 @@ Singleton {
             root.setView(name);
         }
 
-        // "apps", "actions" or "commands"; other values are ignored.
+        // "apps", "actions", "commands" or "files"; other values are ignored.
         function tab(id: string): void {
             root.setTab(id);
         }

@@ -38,6 +38,20 @@ TestCase {
         compare(Launcher.matchText("", "Files"), null);
     }
 
+    function test_file_basename_substring_ranking() {
+        const files = [
+            item("1", "Manifest.md", { kind: "file" }),
+            item("2", "Nifest", { kind: "folder" }),
+            item("3", "A directory", { kind: "folder", subtitle: "/home/nifest" }),
+            item("4", "Nineties", { kind: "file" })
+        ];
+        const providers = [{ id: "files", items: files }];
+        compare(titles(Launcher.rank(providers, "nifest", {}, 0)), ["Nifest", "Manifest.md"]);
+        const matches = Launcher.rank(providers, "if", {}, 0);
+        compare(titles(matches), ["Nifest", "Manifest.md"]);
+        compare(matches[1].positions, [3, 4]);
+    }
+
     function test_match_caseInsensitive() {
         verify(Launcher.matchText("FIRE", "firefox") !== null);
         verify(Launcher.matchText("fire", "FireFox") !== null);

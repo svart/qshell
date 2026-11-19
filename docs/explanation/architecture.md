@@ -141,13 +141,12 @@ Modules never check the mode themselves.
 The launcher is one search over several sources. Each source is a
 *provider*: a service singleton listed in `Launcher.providers`
 (`services/Launcher.qml`). Applications (`services/LauncherApps.qml`) are
-the first; files, folders and projects are planned
-([plan](../../tasks/plan.md#now-launcher)). The split:
+the first. [Projects are planned](../../tasks/plan.md#now-launcher).
 
 - A provider only produces candidates and runs the chosen one. It has
   `providerId` (short and stable: usage is saved under
   `<providerId>:<item key>`, so a rename drops that history), `items`,
-  `activate(item)`, and optionally `search(query)`.
+  and `activate(item)`.
 - An item is a plain object: `key`, `title`, `subtitle` (next to the
   title in the list view; under it in the icons view, for every kind
   but `app`), `icon` (theme name or absolute path), `terms` (lower-case extra words to match:
@@ -158,15 +157,15 @@ the first; files, folders and projects are planned
   ranks on its own, so strong matches in one never hide weak ones in
   another, and every tab shows its count. A new kind joins a tab or adds
   one (its label in `modules/LauncherCard.qml`).
-- A source too large to list up front (files) implements
-  `search(query)`: the launcher calls it on every query change, and the
-  provider sets `items` when its answer arrives (debounce and cancel
-  inside the provider).
+- [LauncherFiles](../../services/LauncherFiles.qml) receives a query only
+  while the Files tab is open. It debounces changes and replaces the
+  query process on new input. The [helper](../../scripts/launcher-files.py)
+  queries LocalSearch's filesystem graph and returns up to 100 basename
+  matches. LocalSearch owns the index and its update policy.
 - `lib/launcher.js` ranks every provider's items of a tab's kinds
   together: match quality in tiers (whole title, start, word start,
-  initials, substring, letters in order), then usage. So a new provider
-  brings no new UI or ranking code: one service, one entry in
-  `providers`, one tab or a place in one.
+  initials, substring, letters in order), then usage. Files and folders
+  rank by exact basename, prefix and substring before applying usage.
 
 ## Where to go next
 
