@@ -32,9 +32,10 @@ The OSD shows only when called over IPC, after a key bind. Changes from
 the control center or apps show nothing, by design. Check that the niri
 bind ends in `&& qs -c qshell ipc call osd volume`.
 
-## The power mode switch is grey
+## The power mode buttons are dimmed
 
-The control center says "Switching needs the power helper". Install it:
+In the control center, hover over a dimmed button in the Performance row.
+If it says "Power helper required", install the helper with this command.
 
 ```sh
 sudo make install-power-helper

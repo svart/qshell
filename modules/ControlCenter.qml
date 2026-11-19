@@ -5,6 +5,7 @@
 // Bluetooth and the output device open sub-pages.
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.UPower
@@ -280,30 +281,106 @@ Dropdown {
 
     Section {
         visible: root.page === "main"
+        // Keep hover labels above the neighboring tiles in this popup.
+        z: 1
 
-        Title {
-            text: "Power mode"
-        }
-
-        Segmented {
+        RowLayout {
             Layout.fillWidth: true
-            usable: Services.PowerProfile.helperInstalled
-            current: Services.PowerProfile.profile
-            options: [
-                { key: "low-power", label: "Saver" },
-                { key: "balanced", label: "Balanced" },
-                { key: "performance", label: "Performance", enabled: !UPower.onBattery }
-            ]
-            onSelected: key => Services.PowerProfile.setProfile(key)
-        }
+            spacing: Theme.panelGap
+            Accessible.role: Accessible.Grouping
+            Accessible.name: heading.text
+            Keys.onEscapePressed: root.dismiss()
 
-        UiText {
-            Layout.fillWidth: true
-            visible: !Services.PowerProfile.helperInstalled
-            text: "Switching needs the power helper (sudo make install-power-helper)."
-            color: Theme.textSecondary
-            font.pixelSize: Theme.panelSmallSize
-            wrapMode: Text.Wrap
+            Title {
+                id: heading
+                Layout.fillWidth: true
+                text: "Performance"
+            }
+
+            Repeater {
+                model: [
+                    { key: "low-power", label: "Saver", icon: "leaf", tint: Theme.powerSaverColor },
+                    { key: "balanced", label: "Balanced", icon: "gauge", tint: Theme.powerBalancedColor },
+                    { key: "performance", label: "Performance", icon: "bolt", tint: Theme.powerPerformanceColor }
+                ]
+
+                Item {
+                    id: profileOption
+
+                    required property var modelData
+                    readonly property bool selected: Services.PowerProfile.profile === modelData.key
+                    readonly property string unavailable: !Services.PowerProfile.helperInstalled ? "Power helper required" : modelData.key === "performance" && UPower.onBattery ? "AC power required" : ""
+
+                    implicitWidth: Theme.powerProfileButtonSize
+                    implicitHeight: Theme.powerProfileButtonSize
+
+                    HoverHandler {
+                        id: profileHover
+                        onHoveredChanged: tipDelay.elapsed = false
+                    }
+
+                    Controls.Button {
+                        id: profileButton
+
+                        anchors.fill: parent
+                        enabled: profileOption.unavailable === ""
+                        opacity: enabled ? 1 : 0.5
+                        padding: 0
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.name: profileOption.modelData.label
+                        Accessible.description: profileOption.unavailable
+                        Accessible.checkable: true
+                        Accessible.checked: profileOption.selected
+                        onClicked: Services.PowerProfile.setProfile(profileOption.modelData.key)
+
+                        background: Rectangle {
+                            radius: Theme.powerProfileButtonRadius
+                            color: Qt.alpha(profileOption.modelData.tint, profileButton.down ? 0.36 : profileOption.selected ? 0.28 : profileHover.hovered ? 0.22 : 0.12)
+                            border.color: profileButton.visualFocus ? Theme.text : profileOption.modelData.tint
+                            border.width: profileOption.selected || profileButton.visualFocus ? 2 : 0
+                        }
+
+                        contentItem: Item {
+                            Icon {
+                                anchors.centerIn: parent
+                                name: profileOption.modelData.icon
+                                size: Theme.powerProfileIconSize
+                                color: profileOption.modelData.tint
+                            }
+                        }
+                    }
+
+                    Timer {
+                        id: tipDelay
+                        property bool elapsed: false
+                        interval: Theme.tooltipDelay
+                        running: root.visible && profileHover.hovered && !elapsed
+                        onTriggered: elapsed = true
+                    }
+
+                    Rectangle {
+                        // Inline so the label can appear inside the grabbed dropdown.
+                        anchors.right: parent.right
+                        anchors.bottom: parent.top
+                        anchors.bottomMargin: Theme.panelGap
+                        width: tipLabel.implicitWidth + 2 * Theme.tooltipPaddingX
+                        height: tipLabel.implicitHeight + 2 * Theme.tooltipPaddingY
+                        radius: Theme.tooltipRadius
+                        color: Qt.alpha(Theme.glassPanel, 1)
+                        border.color: Theme.glassBorder
+                        border.width: 1
+                        visible: root.visible && profileHover.hovered && tipDelay.elapsed
+
+                        UiText {
+                            id: tipLabel
+                            anchors.centerIn: parent
+                            Accessible.ignored: true
+                            text: profileOption.unavailable === "" ? profileOption.modelData.label : profileOption.modelData.label + " · " + profileOption.unavailable
+                            font.pixelSize: Theme.panelSmallSize
+                        }
+                    }
+                }
+            }
         }
     }
 

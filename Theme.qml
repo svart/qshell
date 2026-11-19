@@ -114,6 +114,12 @@ Singleton {
     readonly property int panelSmallSize: 13
     readonly property int calendarWidth: 380
     readonly property int controlCenterWidth: 420
+    readonly property int powerProfileButtonSize: 36
+    readonly property int powerProfileButtonRadius: 8
+    readonly property int powerProfileIconSize: 18
+    readonly property color powerSaverColor: dark ? "#30d158" : "#21783a"
+    readonly property color powerBalancedColor: dark ? "#73b3ff" : accent
+    readonly property color powerPerformanceColor: warning
     readonly property int systemPanelWidth: 400
     readonly property int agentsPanelWidth: 400
     readonly property int agentsRowIconSize: 16
