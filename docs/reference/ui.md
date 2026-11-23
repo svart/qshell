@@ -44,14 +44,17 @@ icon) stays a floating card.
 
 ### Calendar [`modules/CalendarPanel.qml`]
 
-- Month grid, Monday first, ISO week numbers.
-- Previous, Today, next.
+- Scroll through continuous Monday-first weeks with ISO week numbers.
+  Six weeks are visible at a time. The header follows the month with the
+  most visible dates. Dates outside that month are gray.
+- The arrows jump to the previous or next month. Today returns to the
+  current month. The arrows and scrolling cover 1900 through 2199.
 - The times of the zones not in the bar: local, and the zones added in
   the settings (Moscow and Shanghai by default), with their day and offset
   relative to the zone the bar shows.
-- Click or drag over days: marks a range (display only). Cleared on
-  reopen, on a click on a blank cell, or on a click on the single marked
-  day.
+- Click or drag over days to mark a range for display. The range stays
+  marked as you scroll. Reopen the calendar, click a heading or a week
+  number, or click the single marked day again to clear it.
 - "Open Calendar": starts `gnome-calendar`.
 
 ### System activity [`modules/SystemPanel.qml`]

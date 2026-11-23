@@ -105,6 +105,6 @@ imported as `import qs.services as Services`.
 
 Shared helpers not tied to one service: `format.js` (templates,
 thresholds), `scroll.js` (wheel deltas to steps), `menu.js` (tray menu
-layout), `dropdown.js` (dropdown placement and outlines), `calendar.js` (month grid, ISO weeks), `iconpaths.js` (stroke
+layout), `dropdown.js` (dropdown placement and outlines), `calendar.js` (date keys, ISO weeks, visible month), `iconpaths.js` (stroke
 icons), `appearance.js` (light/dark parsing, glass opacity), `icons.js` (app icon files
 picked for quality).

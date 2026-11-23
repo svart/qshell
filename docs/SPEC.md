@@ -69,8 +69,8 @@ NetworkManager); per-monitor layouts beyond one bar per screen.
   column order, floating windows last; only workspaces with windows; the
   active group and the focused window are marked. Click focuses, right
   click opens the window menu, scroll switches workspaces.
-- **Center:** date and time; opens the calendar (month grid, ISO weeks,
-  Monday first, extra time zones, day-range marking for planning).
+- **Center:** date and time; opens the calendar (scrollable Monday-first
+  dates, ISO week numbers, extra time zones, and day-range marking).
 - **Right:** tray; keyboard layout (click = next layout); CPU, memory,
   temperature and disk values with warning colors, opening system
   activity (2-minute graphs, per-thread CPU, network and disk speed, disk usage); a status button
