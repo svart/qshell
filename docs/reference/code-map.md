@@ -47,6 +47,7 @@ imported as `import qs.services as Services`.
 | `Network` | `/proc/net/*`, `iw dev <if> link` | `ip monitor` events | — | `lib/net.js` |
 | `NetSpeed` | `/proc/net/dev` for `Network.iface` | every 2 s, 2-min history | — | `lib/net.js`, `lib/graph.js` |
 | `Niri` | `$NIRI_SOCKET` event stream | events | `niri msg action …` | `lib/niri.js` |
+| `WindowPlacement` | `Niri` windows and workspaces, Quickshell screens, `window-placement.json` | window events and config changes | move and resize selected apps with niri IPC | `lib/windowplacement.js` |
 | `Notifications` | `NotificationServer` (native) | events | dismiss, clear, DND, center; IPC `notifications` | `lib/notify.js`, `lib/history.js` |
 | `Osd` | IPC calls | on call | IPC `osd` | `lib/osd.js` |
 | `Polkit` | `PolkitAgent` (native) | events | — | — |

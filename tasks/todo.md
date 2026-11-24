@@ -20,6 +20,10 @@ it is done; the commit is the record.
 
 ## Waiting for a user check
 
+- [ ] Physically disconnect the recorded monitor, then reopen a configured
+  app and check that it fits the remaining screen. The two-display test
+  verified tiled and floating restoration on `HDMI-A-1` after launching
+  from `eDP-1`, plus fallback with an unavailable saved monitor identity.
 - [ ] Task 32: with an external monitor plugged in, notification popups,
   the OSD, the notification center and a polkit dialog appear on the
   screen with the focused window.

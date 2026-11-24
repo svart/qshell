@@ -10,6 +10,7 @@ Singleton {
     id: root
 
     property var state: NiriLib.initialState()
+    signal eventReceived(var event)
     // Full name of the active layout as niri reports it, e.g. "English (US)".
     readonly property string keyboardLayout: NiriLib.currentLayout(state)
     // Output of the focused workspace ("eDP-1"), and its screen; the first
@@ -62,7 +63,9 @@ Singleton {
         parser: SplitParser {
             onRead: line => {
                 try {
-                    root.state = NiriLib.reduce(root.state, JSON.parse(line));
+                    const event = JSON.parse(line);
+                    root.state = NiriLib.reduce(root.state, event);
+                    root.eventReceived(event);
                 } catch (e) {
                     console.warn("niri: cannot parse event:", e);
                 }

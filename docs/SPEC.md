@@ -131,6 +131,13 @@ with no password for local `wheel` users.
 - **Window switcher:** niri's own (Alt+Tab, Mod+Tab: live previews),
   themed by qshell through a generated include: the highlight in the
   accent, following light/dark.
+- **Window placement:** for configured app IDs, restore the last floating
+  size, position and monitor, and remember the tiled monitor and size.
+  Use the window's current monitor when the saved one is unavailable, and
+  scale the saved geometry to fit. On a first switch from floating to
+  tiling with no saved tiled size, request 50% width and 70% height and
+  center the active column horizontally. Niri controls vertical placement
+  in the tiled layout.
 - **Lock and idle:** lock, screen off and suspend after idle times, one
   set on battery and one on AC; lock before sleep. qshell writes a
   swayidle config; swayidle runs in its own unit (`qshell-idle.service`),

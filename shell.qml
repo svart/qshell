@@ -16,6 +16,7 @@ ShellRoot {
     readonly property bool idleSetup: Features.idle && Services.Idle.swayidleChecked
     // niri theme file (Features.qml: off with QSHELL_NIRI_THEME=0).
     readonly property bool niriTheme: Features.niriTheme && Services.NiriTheme.checked
+    readonly property bool windowPlacement: Config.values.windowPlacement.apps.length > 0 && Services.WindowPlacement.ready
     // Media IPC (media keys, headphone buttons): the Control Center that
     // also uses Media is created only when opened.
     readonly property bool mediaIpc: Services.Media.players.length >= 0

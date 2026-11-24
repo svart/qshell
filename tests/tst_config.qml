@@ -101,6 +101,15 @@ TestCase {
         compare(Config.merge(Config.parse(text)).values.idle.battery.suspendMinutes, 60);
     }
 
+    function test_windowPlacement() {
+        compare(Config.merge({}).values.windowPlacement.apps, []);
+        const apps = ["todoist", "app.drey.Dialect"];
+        compare(Config.merge({ windowPlacement: { apps } }).values.windowPlacement.apps, apps);
+        const invalid = Config.merge({ windowPlacement: { apps: ["todoist", " todoist "] } });
+        compare(invalid.values.windowPlacement.apps, []);
+        compare(invalid.problems.length, 1);
+    }
+
     function test_clock() {
         const r = Config.merge({ clock: { zones: ["Asia/Tokyo", "Etc/UTC"], barZone: "Asia/Tokyo" } });
         compare(r.problems.length, 0);

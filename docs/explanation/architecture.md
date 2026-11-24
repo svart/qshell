@@ -89,6 +89,8 @@ niri gets one connection for the whole shell: `Services.Niri` holds the
 event stream and folds each event into one state object with
 `lib/niri.js` (`reduce`). Workspaces, windows and the keyboard layout all
 come from that state. Actions go out as separate `niri msg action` calls.
+`Services.WindowPlacement` uses those events to remember the placement of
+configured apps and targets restore actions by niri window ID.
 
 ## Popups, dropdowns and the one-open rule
 

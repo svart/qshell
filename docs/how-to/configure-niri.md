@@ -67,6 +67,29 @@ pointer. One key toggles the file:
 Mod+Shift+Escape allow-inhibiting=false hotkey-overlay-title="Forbid/allow automation" { spawn "sh" "-c" r#"f="$XDG_RUNTIME_DIR/deskctl/stop"; if [ -e "$f" ]; then rm -f "$f"; else mkdir -p "${f%/*}" && : > "$f"; fi"#; }
 ```
 
+## Remember window placement
+
+Use `niri msg windows` to find the app IDs. Add a `windowPlacement`
+section to `~/.config/qshell/config.json`, keeping your other settings.
+
+```json
+{
+  "windowPlacement": { "apps": ["todoist", "app.drey.Dialect"] }
+}
+```
+
+Qshell remembers the last floating position and size for each app when
+you move or resize its window. When a new window starts floating or
+first switches from tiling to floating, qshell restores that geometry.
+Niri handles subsequent switches back to floating for the same window.
+
+Qshell also remembers the monitor and size in tiling mode. If a saved
+monitor is unavailable, qshell uses the monitor where the window already
+is and scales the saved geometry to fit. On the first switch to tiling
+with no saved tiled geometry, qshell requests 50% width and 70% height.
+Niri centers the active column horizontally and sets the vertical
+position. A column shared with other windows keeps its existing size.
+
 ## Theme the window switcher
 
 niri's recent-windows switcher (Alt+Tab, Mod+Tab) keeps its live window
