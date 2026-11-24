@@ -1,7 +1,8 @@
 // Calendar dropdown from the clock: continuous Monday-first weeks (ISO numbers),
-// range marking and the clocks for zones not shown in the bar.
+// day and range marking, events, and the clocks for zones not shown in the bar.
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import qs
@@ -28,6 +29,22 @@ Dropdown {
     readonly property int markFirst: markStart === null ? firstWeek - 1 : Math.min(markStart, markEnd)
     readonly property int markLast: markStart === null ? firstWeek - 1 : Math.max(markStart, markEnd)
 
+    readonly property var agendaDay: Calendar.agendaDay(todayKey, markStart, markEnd)
+    readonly property int firstEventDay: firstWeek + 7 * Math.floor(topRow)
+    readonly property int endEventDay: firstWeek + 7 * Math.ceil(topRow + visibleWeeks)
+    readonly property string eventQuery: {
+        if (!visible)
+            return "";
+        const range = firstEventDay + " " + endEventDay;
+        return agendaDay !== null && (agendaDay < firstEventDay || agendaDay >= endEventDay) ? range + " " + agendaDay : range;
+    }
+    onEventQueryChanged: Services.CalendarEvents.request = eventQuery
+
+    Component.onCompleted: {
+        const first = Calendar.weekStart(Calendar.dayKey(now.getFullYear(), now.getMonth(), 1));
+        Services.CalendarEvents.preload(first, first + 7 * visibleWeeks);
+    }
+
     function showMonth(year, month) {
         const week = Calendar.weekStart(Calendar.dayKey(year, month, 1));
         const index = (Math.max(firstWeek, Math.min(week, lastMonthWeek)) - firstWeek) / 7;
@@ -42,14 +59,13 @@ Dropdown {
 
     function goToday() {
         showMonth(now.getFullYear(), now.getMonth());
+        markStart = markEnd = null;
     }
 
     panelWidth: Theme.calendarWidth
     onVisibleChanged: {
-        if (visible) {
+        if (visible)
             goToday();
-            markStart = markEnd = null;
-        }
     }
 
     component NavButton: MouseArea {
@@ -209,6 +225,8 @@ Dropdown {
                                 readonly property bool today: inMonth && key === root.todayKey
                                 readonly property bool marked: key >= week.firstMarkedKey && key <= week.lastMarkedKey
 
+                                readonly property bool hasEvents: Services.CalendarEvents.days[key] !== undefined
+
                                 width: root.cellWidth
                                 height: week.height
 
@@ -224,10 +242,23 @@ Dropdown {
                                 UiText {
                                     anchors.centerIn: parent
                                     text: String(cell.date.getUTCDate())
+                                    Accessible.description: cell.hasEvents ? "Has calendar events" : ""
                                     tabular: true
                                     font.pixelSize: Theme.panelTextSize
                                     font.weight: cell.today ? Font.Bold : Font.Normal
                                     color: cell.today ? Theme.accentText : !cell.inMonth ? Theme.textFaint : cell.index >= 5 ? Theme.textSecondary : Theme.text
+                                }
+
+                                Rectangle {
+                                    visible: cell.hasEvents
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    anchors.bottom: parent.bottom
+                                    anchors.bottomMargin: Theme.calendarEventDashInset
+                                    width: Theme.calendarEventDashWidth
+                                    height: Theme.calendarEventDashHeight
+                                    radius: height / 2
+                                    color: cell.today ? Theme.accentText : Theme.textSecondary
+                                    opacity: cell.inMonth ? 0.7 : 0.45
                                 }
                             }
                         }
@@ -279,6 +310,92 @@ Dropdown {
 
     Rectangle {
         Layout.fillWidth: true
+        implicitHeight: 1
+        color: Theme.glassBorder
+    }
+
+    ColumnLayout {
+        id: agenda
+
+        readonly property bool loaded: visible && Services.CalendarEvents.covers(root.agendaDay)
+        readonly property var events: loaded ? (Services.CalendarEvents.days[root.agendaDay] ?? []) : []
+
+        Layout.fillWidth: true
+        spacing: Theme.calendarAgendaSpacing
+        visible: root.agendaDay !== null
+
+        UiText {
+            Layout.fillWidth: true
+            text: {
+                if (!agenda.visible)
+                    return "";
+                if (root.agendaDay === root.todayKey)
+                    return "Today";
+                const day = Calendar.dateFromKey(root.agendaDay);
+                const localDate = new Date(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate());
+                return Qt.formatDate(localDate, "ddd d MMM yyyy");
+            }
+            font.pixelSize: Theme.panelTextSize
+            font.weight: Font.DemiBold
+        }
+
+        UiText {
+            Layout.fillWidth: true
+            visible: agenda.events.length === 0
+            text: {
+                if (Services.CalendarEvents.unavailable)
+                    return "Calendar unavailable";
+                if (!agenda.loaded)
+                    return "Loading events…";
+                return Services.CalendarEvents.incomplete ? "Some calendars unavailable" : "No events";
+            }
+            color: Theme.textSecondary
+            font.pixelSize: Theme.panelSmallSize
+        }
+
+        ListView {
+            id: eventList
+
+            Layout.fillWidth: true
+            implicitHeight: Math.min(count, Theme.calendarAgendaVisibleRows) * Theme.calendarAgendaRowHeight
+            visible: count > 0
+            model: agenda.events
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar {}
+
+            delegate: RowLayout {
+                id: event
+
+                required property var modelData
+
+                width: eventList.width
+                height: Theme.calendarAgendaRowHeight
+                spacing: Theme.calendarAgendaSpacing
+
+                UiText {
+                    Layout.preferredWidth: Theme.calendarAgendaTimeWidth
+                    text: event.modelData.start === null ? "All day" : event.modelData.continues ? "Continues" : Qt.formatTime(new Date(event.modelData.start * 1000), "HH:mm")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.panelSmallSize
+                    tabular: true
+                }
+
+                UiText {
+                    Layout.fillWidth: true
+                    Layout.rightMargin: Theme.calendarAgendaSpacing
+                    text: event.modelData.title || "Untitled event"
+                    font.pixelSize: Theme.panelSmallSize
+                    maximumLineCount: 1
+                    elide: Text.ElideRight
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        visible: agenda.visible
         implicitHeight: 1
         color: Theme.glassBorder
     }

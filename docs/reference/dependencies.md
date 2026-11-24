@@ -58,6 +58,7 @@ matching value or control does not work.
 | `swaylock` | `swaylock` | fallback when the qshell lock screen cannot start or dies |
 | `faillock` | `pam` | lock screen: attempts left, lock-out wait |
 | `swayidle` | `swayidle` | `qshell-idle.service`: idle lock, screen off, suspend |
+| Python GI bindings for EDS | `python-gobject`, `evolution-data-server` | clock dropdown agenda and event markers |
 | `pavucontrol`, `iwgtk`, `blueman-manager`, `gnome-calendar`, `alacritty` + `htop` | same names (`iwgtk` from the AUR; `blueman-manager` in `blueman`) | opened on click; `alacritty` also runs `Terminal=true` apps from the launcher |
 
 Fonts and icons: Adwaita Sans (`adwaita-fonts`), the Adwaita icon theme

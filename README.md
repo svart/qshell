@@ -52,11 +52,13 @@ systemd (`niri-session`, or the niri entry of a display manager).
    sudo pacman -S niri quickshell pipewire pipewire-pulse wireplumber \
        upower iwd bluez blueman tlp polkit iw iproute2 brightnessctl \
        libpulse glib2 gsettings-desktop-schemas xkeyboard-config swaylock swayidle \
-       pavucontrol gnome-calendar alacritty htop adwaita-fonts adwaita-icon-theme
+       pavucontrol gnome-calendar python-gobject alacritty htop adwaita-fonts adwaita-icon-theme
    ```
 
    For the launcher's Files tab, install `localsearch tinysparql python-gobject xdg-utils`
    and run LocalSearch in your user session.
+   The calendar agenda uses `python-gobject` with GNOME Calendar's
+   `evolution-data-server` dependency.
    `iwgtk` (for Wi-Fi networks that need a passphrase) is in the AUR.
    What each package is for: [Dependencies](docs/reference/dependencies.md).
 

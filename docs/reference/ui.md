@@ -48,13 +48,18 @@ icon) stays a floating card.
   Six weeks are visible at a time. The header follows the month with the
   most visible dates. Dates outside that month are gray.
 - The arrows jump to the previous or next month. Today returns to the
-  current month. The arrows and scrolling cover 1900 through 2199.
+  current month and clears the selection. The arrows and scrolling
+  cover 1900 through 2199.
 - The times of the zones not in the bar: local, and the zones added in
   the settings (Moscow and Shanghai by default), with their day and offset
   relative to the zone the bar shows.
 - Click or drag over days to mark a range for display. The range stays
   marked as you scroll. Reopen the calendar, click a heading or a week
   number, or click the single marked day again to clear it.
+- A short dash under a date means there is an event in a calendar visible
+  in GNOME Calendar. The agenda shows today by default and follows a
+  single selected date. Selecting a range hides the agenda. Event times
+  use the laptop's local time zone.
 - "Open Calendar": starts `gnome-calendar`.
 
 ### System activity [`modules/SystemPanel.qml`]

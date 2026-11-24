@@ -5,6 +5,13 @@ import "../lib/calendar.js" as Calendar
 TestCase {
     name: "Calendar"
 
+    function test_agendaDay() {
+        compare(Calendar.agendaDay(20600, null, null), 20600);
+        compare(Calendar.agendaDay(20600, 20603, 20603), 20603);
+        compare(Calendar.agendaDay(20600, 20603, 20604), null);
+        compare(Calendar.agendaDay(20600, 20604, 20603), null);
+    }
+
     function test_weekStart() {
         compare(Calendar.weekStart(Calendar.dayKey(2027, 0, 1)), Calendar.dayKey(2026, 11, 28));
         compare(Calendar.weekStart(Calendar.dayKey(2026, 11, 28)), Calendar.dayKey(2026, 11, 28));

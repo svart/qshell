@@ -116,6 +116,13 @@ Singleton {
     readonly property int calendarWeekHeight: 36
     readonly property int calendarDayMarkerSize: 32
     readonly property int calendarMarkedTodaySize: 26
+    readonly property int calendarEventDashWidth: 8
+    readonly property int calendarEventDashHeight: 2
+    readonly property int calendarEventDashInset: 6
+    readonly property int calendarAgendaSpacing: 8
+    readonly property int calendarAgendaRowHeight: 22
+    readonly property int calendarAgendaTimeWidth: 67
+    readonly property int calendarAgendaVisibleRows: 4
     readonly property int controlCenterWidth: 420
     readonly property int powerProfileButtonSize: 36
     readonly property int powerProfileButtonRadius: 8

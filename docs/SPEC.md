@@ -71,6 +71,8 @@ NetworkManager); per-monitor layouts beyond one bar per screen.
   click opens the window menu, scroll switches workspaces.
 - **Center:** date and time; opens the calendar (scrollable Monday-first
   dates, ISO week numbers, extra time zones, and day-range marking).
+  Dates with events have a dash. The agenda shows today or a single
+  marked day and reads from the calendars visible in GNOME Calendar.
 - **Right:** tray; keyboard layout (click = next layout); CPU, memory,
   temperature and disk values with warning colors, opening system
   activity (2-minute graphs, per-thread CPU, network and disk speed, disk usage); a status button

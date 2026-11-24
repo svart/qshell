@@ -67,6 +67,7 @@ imported as `import qs.services as Services`.
 | `Launcher` | its providers; `launcher.json` | on query, provider change | open, close, run a result (records the use); IPC `launcher` | `lib/launcher.js` |
 | `LauncherApps` (launcher provider) | `DesktopEntries` (native) | on entry changes | start an app or action (`niri msg action spawn`) | `lib/apps.js` |
 | `LauncherFiles` (launcher provider) | LocalSearch over D-Bus | on debounced Files query | open a file or folder (`xdg-open` via niri) | `scripts/launcher-files.py` |
+| `CalendarEvents` | local cache of visible Evolution Data Server calendars, through a helper that reuses EDS connections | warms up on bar startup, then reads on open, when the visible dates change, and once a minute while open | — | [scripts/calendar-events.py](../../scripts/calendar-events.py) |
 | `IconFiles` | `find` over the icon themes and `/usr/share/pixmaps` | on `rescan()` (LauncherApps: at start and on entry changes) | — | `lib/icons.js` |
 | `Xkb` | `/usr/share/X11/xkb/rules/evdev.xml` | once | — | `lib/xkb.js` |
 
@@ -75,7 +76,7 @@ imported as `import qs.services as Services`.
 | Module | Where | Uses |
 |---|---|---|
 | `Workspaces`, `WindowMenu` | bar left, right click menu | Niri |
-| `ClockButton`, `CalendarPanel` | bar center, dropdown | Time |
+| `ClockButton`, `CalendarPanel` | bar center, dropdown | Time, CalendarEvents |
 | `Tray` | bar right | SystemTray (native), `components/Menu.qml` |
 | `LayoutPill` | bar right | Niri, Xkb |
 | `AutomationIndicator`, `AutomationPanel` | bar right; dropdown with per-desktop close confirmation and shortcut hint | Automation |
