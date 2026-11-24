@@ -8,7 +8,7 @@ its risk.
 
 | Situation | Run | What runs |
 |---|---|---|
-| bar, dropdowns, control center | `make run` | a second bar from the working tree; notifications, polkit, OSD and wallpaper off (the service keeps them) |
+| bar, dropdowns, control center | `make run` | a second bar from the working tree; notifications, polkit, OSD, wallpaper, and window placement off (the service keeps them) |
 | notifications, polkit, OSD, wallpaper | `make run-full` | every feature; stops the service while it runs, starts it again on exit or Ctrl-C |
 | a change that can break startup, or touches saved state | a scratch copy (below) | an instance that cannot hurt the daily shell |
 
@@ -23,7 +23,7 @@ its settings and its saved state stay safe:
 s=$(mktemp -d)
 rsync -a --exclude .git ~/qshell/ $s/copy/      # your clone of the repo
 QSHELL_NOTIFICATIONS=0 QSHELL_POLKIT=0 QSHELL_OSD=0 QSHELL_WALLPAPER=0 \
-QSHELL_IDLE=0 QSHELL_CONFIG=$s/config.json XDG_STATE_HOME=$s/state \
+QSHELL_IDLE=0 QSHELL_WINDOW_PLACEMENT=0 QSHELL_CONFIG=$s/config.json XDG_STATE_HOME=$s/state \
     qs -p $s/copy > $s/log 2>&1 &
 echo $! > $s/pid
 qs -p $s/copy ipc call settings open          # IPC to the copy
@@ -34,7 +34,8 @@ What each variable keeps away from the daily shell:
 
 | Variable | Keeps safe |
 |---|---|
-| `XDG_STATE_HOME` | `wallpaper.json`, `notifications.json` |
+| `XDG_STATE_HOME` | `wallpaper.json`, `notifications.json`, `window-placement.json` |
+| `QSHELL_WINDOW_PLACEMENT=0` | the live compositor from test placement actions |
 | `QSHELL_CONFIG` | `~/.config/qshell/config.json` |
 | `QSHELL_IDLE=0` | `swayidle.conf` and the real `qshell-idle.service`: with it on, the copy restarts that unit after each write |
 | `XDG_CONFIG_HOME` | `swayidle.conf` only (the copy still restarts the real unit) |
@@ -78,7 +79,7 @@ s=$(mktemp -d)
 rsync -a --exclude .git ./ $s/copy/
 deskctl nested start                          # waits for its sockets
 cd $s/copy && QSHELL_NOTIFICATIONS=0 QSHELL_POLKIT=0 QSHELL_OSD=0 \
-  QSHELL_WALLPAPER=0 QSHELL_IDLE=0 QSHELL_LAUNCHER=0 QSHELL_NIRI_THEME=0 \
+  QSHELL_WALLPAPER=0 QSHELL_IDLE=0 QSHELL_LAUNCHER=0 QSHELL_NIRI_THEME=0 QSHELL_WINDOW_PLACEMENT=0 \
   XDG_STATE_HOME=$s/state QSHELL_CONFIG=$s/config.json \
   deskctl nested run -- qs -p .               # prints {"pid", "log"}
 deskctl nested layers                         # qshell-bar is there

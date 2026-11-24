@@ -131,8 +131,9 @@ with no password for local `wheel` users.
 - **Window switcher:** niri's own (Alt+Tab, Mod+Tab: live previews),
   themed by qshell through a generated include: the highlight in the
   accent, following light/dark.
-- **Window placement:** for configured app IDs, restore the last floating
-  size, position and monitor, and remember the tiled monitor and size.
+- **Window placement:** restore the last floating size, position and
+  monitor and remember the tiled monitor and size for apps selected in
+  Settings. Each app can also open floating through a generated niri rule.
   Use the window's current monitor when the saved one is unavailable, and
   scale the saved geometry to fit. On a first switch from floating to
   tiling with no saved tiled size, request 50% width and 70% height and

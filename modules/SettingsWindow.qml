@@ -14,6 +14,7 @@ import Quickshell.Widgets
 import qs
 import qs.components
 import qs.services as Services
+import "../lib/apps.js" as Apps
 import "../lib/config.js" as ConfigLib
 import "../lib/format.js" as Format
 import "../lib/idle.js" as Idle
@@ -26,6 +27,8 @@ Singleton {
     // The Add a time zone dialog is open; the zone picked in it.
     property bool adding: false
     property string pick: ""
+    property bool addingPlacementApp: false
+    readonly property var placement: Config.values.windowPlacement
     // The DropdownRow whose list is open, or null.
     property var choice: null
     readonly property string page: Services.Settings.page
@@ -50,6 +53,11 @@ Singleton {
             key: "appearance",
             icon: "contrast",
             label: "Appearance"
+        },
+        {
+            key: "window-placement",
+            icon: "window",
+            label: "Window placement"
         },
         {
             key: "wallpaper",
@@ -77,18 +85,66 @@ Singleton {
             Config.set("clock.barZone", "local");
     }
 
+    function appInfo(id, entry) {
+        return { id, name: entry?.name || id, icon: entry?.icon || "" };
+    }
+
+    function placementChoices(query) {
+        const selected = new Set(placement.apps);
+        for (const id of placement.apps) {
+            const desktopId = DesktopEntries.heuristicLookup(id)?.id;
+            if (desktopId)
+                selected.add(desktopId);
+        }
+
+        const candidates = new Map();
+        for (const entry of DesktopEntries.applications.values)
+            candidates.set(entry.id, appInfo(entry.id, entry));
+        for (const window of Object.values(Services.Niri.state.windows)) {
+            if (!window.app_id)
+                continue;
+            const entry = DesktopEntries.heuristicLookup(window.app_id);
+            const id = entry?.id || window.app_id;
+            if (!candidates.has(id))
+                candidates.set(id, appInfo(id, entry));
+        }
+        const term = query.trim().toLowerCase();
+        return Array.from(candidates.values()).filter(app => !selected.has(app.id)
+            && (app.name.toLowerCase().includes(term) || app.id.toLowerCase().includes(term)))
+            .sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    function addPlacementApp(id) {
+        if (!placement.apps.includes(id))
+            Config.set("windowPlacement.apps", placement.apps.concat(id));
+    }
+
+    function setPlacementFloating(id, floating) {
+        const apps = placement.floatingApps;
+        Config.set("windowPlacement.floatingApps", floating ? apps.concat(id) : apps.filter(appId => appId !== id));
+    }
+
+    function removePlacementApp(id) {
+        setPlacementFloating(id, false);
+        Config.set("windowPlacement.apps", placement.apps.filter(appId => appId !== id));
+    }
+
     // The idle unit may have stopped since the last look.
     onOpenChanged: {
         if (open && Features.idle)
             Services.Idle.checkService();
         if (!open) {
             adding = false;
+            addingPlacementApp = false;
             choice = null;
         }
     }
 
     // A page change over IPC leaves no list open on a hidden page.
-    onPageChanged: choice = null
+    onPageChanged: {
+        choice = null;
+        addingPlacementApp = false;
+    }
 
     // A wallpaper to choose (a FolderListModel row): click uses it; the one
     // in use has an accent border and a check. Shows the file manager's
@@ -461,6 +517,8 @@ Singleton {
         Rectangle {
             anchors.fill: parent
             radius: 16
+            border.width: iconButton.activeFocus ? 1 : 0
+            border.color: Theme.accentOutline
             color: iconButton.pressed ? Theme.pressed : iconButton.containsMouse ? Theme.hover : "transparent"
         }
 
@@ -492,6 +550,8 @@ Singleton {
         Rectangle {
             anchors.fill: parent
             radius: 10
+            border.width: dialogButton.activeFocus ? 1 : 0
+            border.color: Theme.accentOutline
             color: dialogButton.primary ? Theme.accent : dialogButton.pressed ? Theme.pressed : dialogButton.containsMouse ? Theme.hover : Theme.tile
         }
 
@@ -502,6 +562,27 @@ Singleton {
             font.pixelSize: Theme.settingsButtonTextSize
             font.weight: Font.DemiBold
             color: dialogButton.primary ? Theme.accentText : Theme.text
+        }
+    }
+
+    component PlacementAppLabel: RowLayout {
+        id: appLabel
+
+        required property var app
+        spacing: 10
+
+        Image {
+            Layout.preferredWidth: Theme.settingsTextSize + 4
+            Layout.preferredHeight: Layout.preferredWidth
+            source: Apps.iconSource(appLabel.app.icon) || Quickshell.iconPath(appLabel.app.icon, "application-x-executable")
+            fillMode: Image.PreserveAspectFit
+        }
+
+        UiText {
+            Layout.fillWidth: true
+            text: appLabel.app.name
+            font.pixelSize: Theme.settingsTextSize
+            elide: Text.ElideRight
         }
     }
 
@@ -633,8 +714,10 @@ Singleton {
 
             UiText {
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
                 text: pageButton.modelData.label
                 font.pixelSize: Theme.settingsTextSize
+                elide: Text.ElideRight
                 font.weight: pageButton.current ? Font.DemiBold : Font.Normal
             }
         }
@@ -663,6 +746,8 @@ Singleton {
                         root.choice = null;
                     else if (root.adding)
                         root.adding = false;
+                    else if (root.addingPlacementApp)
+                        root.addingPlacementApp = false;
                     else
                         Services.Settings.open = false;
                 }
@@ -889,6 +974,207 @@ Singleton {
                                     icon: "contrast"
                                     title: "Opacity"
                                     description: "The bar, dropdowns, menus, tooltips, notifications and the launcher. 0 % is clear glass, 100 % solid; 50 % is the default."
+                                }
+                            }
+                        }
+
+                        // ---- Window placement ----
+                        ColumnLayout {
+                            visible: root.page === "window-placement"
+                            Layout.fillWidth: true
+                            spacing: 8
+
+                            PageTitle {
+                                text: "Window placement"
+                            }
+
+                            Note {
+                                text: "Remember position, size, and monitor for the apps on this list."
+                            }
+
+                            Group {
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+
+                                    UiText {
+                                        Layout.fillWidth: true
+                                        text: "Selected applications"
+                                        font.pixelSize: Theme.settingsTextSize
+                                        font.weight: Font.DemiBold
+                                    }
+
+                                    DialogButton {
+                                        id: addAppButton
+
+                                        label: root.addingPlacementApp ? "Done" : "Add app"
+                                        activeFocusOnTab: true
+                                        onClicked: root.addingPlacementApp = !root.addingPlacementApp
+                                        Keys.onSpacePressed: addAppButton.clicked(null)
+                                        Keys.onReturnPressed: addAppButton.clicked(null)
+                                    }
+                                }
+
+                                ColumnLayout {
+                                    visible: root.addingPlacementApp
+                                    Layout.fillWidth: true
+                                    spacing: 6
+
+                                    onVisibleChanged: {
+                                        if (visible) {
+                                            appSearch.clear();
+                                            appSearch.forceActiveFocus();
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        Layout.fillWidth: true
+                                        implicitHeight: Theme.settingsRowHeight
+                                        radius: 10
+                                        color: Theme.settingsBackground
+                                        border.width: 1
+                                        border.color: appSearch.activeFocus ? Theme.accentOutline : Theme.glassBorder
+
+                                        TextInput {
+                                            id: appSearch
+
+                                            anchors.fill: parent
+                                            anchors.leftMargin: 12
+                                            anchors.rightMargin: 12
+                                            verticalAlignment: TextInput.AlignVCenter
+                                            clip: true
+                                            selectByMouse: true
+                                            color: Theme.text
+                                            selectionColor: Theme.accent
+                                            selectedTextColor: Theme.accentText
+                                            font.family: Theme.uiFontFamily
+                                            font.pixelSize: Theme.settingsTextSize
+                                            Accessible.name: "Search applications"
+                                            onTextChanged: appResults.currentIndex = 0
+                                            Keys.onDownPressed: appResults.incrementCurrentIndex()
+                                            Keys.onUpPressed: appResults.decrementCurrentIndex()
+                                            onAccepted: {
+                                                const app = appResults.model[appResults.currentIndex];
+                                                if (app)
+                                                    root.addPlacementApp(app.id);
+                                            }
+                                        }
+
+                                        UiText {
+                                            anchors.left: appSearch.left
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            visible: appSearch.text === ""
+                                            text: "Search applications"
+                                            color: Theme.textFaint
+                                            font.pixelSize: Theme.settingsTextSize
+                                        }
+                                    }
+
+                                    ListView {
+                                        id: appResults
+
+                                        visible: count > 0
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: Math.min(count, 5) * Theme.settingsRowHeight
+                                        clip: true
+                                        boundsBehavior: Flickable.StopAtBounds
+                                        model: root.addingPlacementApp ? root.placementChoices(appSearch.text) : []
+
+                                        delegate: MouseArea {
+                                            id: appResult
+
+                                            required property var modelData
+                                            readonly property bool current: ListView.isCurrentItem
+
+                                            width: appResults.width
+                                            height: Theme.settingsRowHeight
+                                            hoverEnabled: true
+                                            onClicked: root.addPlacementApp(modelData.id)
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: "Add " + modelData.name
+                                            Accessible.onPressAction: root.addPlacementApp(modelData.id)
+
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                radius: 8
+                                                color: appResult.current ? Theme.accentSoft : appResult.containsMouse ? Theme.hover : "transparent"
+                                            }
+
+                                            RowLayout {
+                                                anchors.fill: parent
+                                                anchors.leftMargin: 10
+                                                anchors.rightMargin: 10
+
+                                                PlacementAppLabel {
+                                                    Layout.fillWidth: true
+                                                    app: appResult.modelData
+                                                }
+
+                                                Icon {
+                                                    name: "plus"
+                                                    color: Theme.textSecondary
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Note {
+                                        visible: appResults.count === 0
+                                        text: "No matching applications."
+                                    }
+                                }
+
+                                Note {
+                                    visible: root.placement.apps.length === 0 && !root.addingPlacementApp
+                                    text: "No applications selected."
+                                }
+
+                                Repeater {
+                                    model: root.placement.apps
+
+                                    RowLayout {
+                                        id: selectedApp
+
+                                        required property string modelData
+                                        readonly property var app: root.appInfo(modelData, DesktopEntries.heuristicLookup(modelData))
+
+                                        Layout.fillWidth: true
+
+                                        PlacementAppLabel {
+                                            Layout.fillWidth: true
+                                            app: selectedApp.app
+                                        }
+
+                                        UiText {
+                                            text: "Open floating"
+                                            color: Theme.textSecondary
+                                            font.pixelSize: Theme.settingsSmallSize
+                                        }
+
+                                        Switch {
+                                            id: floatingSwitch
+
+                                            accessibleName: "Open " + selectedApp.app.name + " floating"
+                                            activeFocusOnTab: true
+                                            border.width: activeFocus ? 2 : 0
+                                            border.color: Theme.accentOutline
+                                            checked: root.placement.floatingApps.includes(selectedApp.modelData)
+                                            onToggled: root.setPlacementFloating(selectedApp.modelData, !checked)
+                                            Keys.onSpacePressed: floatingSwitch.toggled()
+                                            Keys.onReturnPressed: floatingSwitch.toggled()
+                                        }
+
+                                        IconButton {
+                                            id: removeAppButton
+
+                                            icon: "trash"
+                                            accessibleName: "Remove " + selectedApp.app.name
+                                            activeFocusOnTab: true
+                                            onClicked: root.removePlacementApp(selectedApp.modelData)
+                                            Keys.onSpacePressed: removeAppButton.clicked(null)
+                                            Keys.onReturnPressed: removeAppButton.clicked(null)
+                                        }
+                                    }
                                 }
                             }
                         }

@@ -102,11 +102,13 @@ TestCase {
     }
 
     function test_windowPlacement() {
-        compare(Config.merge({}).values.windowPlacement.apps, []);
+        compare(Config.merge({}).values.windowPlacement, { apps: [], floatingApps: [] });
         const apps = ["todoist", "app.drey.Dialect"];
-        compare(Config.merge({ windowPlacement: { apps } }).values.windowPlacement.apps, apps);
+        compare(Config.merge({ windowPlacement: { apps } }).values.windowPlacement, { apps, floatingApps: [] });
+        const selected = Config.merge({ windowPlacement: { apps, floatingApps: ["todoist", "unselected"] } });
+        compare(selected.values.windowPlacement, { apps, floatingApps: ["todoist"] });
         const invalid = Config.merge({ windowPlacement: { apps: ["todoist", " todoist "] } });
-        compare(invalid.values.windowPlacement.apps, []);
+        compare(invalid.values.windowPlacement, { apps: [], floatingApps: [] });
         compare(invalid.problems.length, 1);
     }
 

@@ -287,7 +287,7 @@ Singleton {
     readonly property string settingsTitle: "qshell settings"
     readonly property int settingsWidth: 1140
     readonly property int settingsHeight: 900
-    readonly property int settingsSidebarWidth: 200
+    readonly property int settingsSidebarWidth: 260
     readonly property int settingsPadding: 24
     // Text in the settings window is the panels' text times this scale;
     // rows and buttons that hold text grow with it.

@@ -10,6 +10,28 @@ TestCase {
     readonly property var floating: ({ monitor: external, size: [1000, 800], position: [900, 500] })
     readonly property var tiled: ({ monitor: external, size: [1400, 1000] })
 
+    function test_appTrackingPolicy() {
+        verify(!Placement.matchesApp([], "todoist"));
+        verify(!Placement.matchesApp(["todoist"], null));
+        verify(!Placement.matchesApp(["todoist"], ""));
+        const selected = ["org.example.Client"];
+        verify(Placement.matchesApp(selected, "org.example.Client"));
+        verify(Placement.matchesApp(selected, "ExampleClient", "org.example.Client"));
+        verify(!Placement.matchesApp(selected, "org.unrelated.client"));
+    }
+
+    function test_floatingRulesOnlyMatchLiteralAppIds() {
+        compare(Placement.floatingRulesText([]), "");
+        const rule = Placement.floatingRulesText([["org.example.Client", "Client+Beta", "Client+Beta"]]);
+        const components = rule.split("\n");
+        compare(components[2].trim(), "open-floating true");
+        const pattern = new RegExp(JSON.parse(components[1].trim().slice("match app-id=".length)));
+        verify(pattern.test("org.example.Client"));
+        verify(pattern.test("Client+Beta"));
+        verify(!pattern.test("orgXexampleXClient"));
+        verify(!pattern.test("old-Client+Beta"));
+    }
+
     function test_restoreOnSavedMonitor() {
         const plan = Placement.plan(floating, laptop, [laptop, external], "floating", false);
         compare(plan.output, "DP-1");

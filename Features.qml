@@ -28,6 +28,8 @@ Singleton {
     // recent-windows switcher. Off in the dev instance: it must not change
     // the real niri look.
     readonly property bool niriTheme: Quickshell.env("QSHELL_NIRI_THEME") !== "0"
+    // Window placement issues niri actions and owns its placement history.
+    readonly property bool windowPlacement: Quickshell.env("QSHELL_WINDOW_PLACEMENT") !== "0"
     // Launcher (IPC `launcher`); owns the usage file launcher.json.
     readonly property bool launcher: Quickshell.env("QSHELL_LAUNCHER") !== "0"
 }

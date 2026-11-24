@@ -69,14 +69,17 @@ Mod+Shift+Escape allow-inhibiting=false hotkey-overlay-title="Forbid/allow autom
 
 ## Remember window placement
 
-Use `niri msg windows` to find the app IDs. Add a `windowPlacement`
-section to `~/.config/qshell/config.json`, keeping your other settings.
+Open **Settings → Window placement** and use **Add app** to search
+installed or open apps by name. Qshell remembers placement for the apps
+on this list. Windows that share a niri app ID share its saved placement.
+Use the trash button to remove an app.
 
-```json
-{
-  "windowPlacement": { "apps": ["todoist", "app.drey.Dialect"] }
-}
-```
+Turn on **Open floating** next to an app to have future windows open
+floating. Niri reads these rules from the same
+[generated include](#theme-the-window-switcher) as the switcher theme.
+Move any app-wide floating rule for that app out of your niri config
+so the switch can control its opening mode. Title-specific rules, such
+as Firefox Picture-in-Picture, can stay in niri.
 
 Qshell remembers the last floating position and size for each app when
 you move or resize its window. When a new window starts floating or

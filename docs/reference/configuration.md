@@ -23,9 +23,10 @@ in `lib/config.js`.
 
 Every key, its default and its check: `SCHEMA` in `lib/config.js`.
 
-`windowPlacement.apps` lists the exact niri app IDs whose window placement
-qshell remembers. It defaults to `[]`. See [Remember window
-placement](../how-to/configure-niri.md#remember-window-placement).
+The **Window placement** page saves its settings in `windowPlacement`.
+`apps` lists the desktop entry IDs or niri app IDs to track.
+`floatingApps` lists the selected apps with **Open floating** enabled.
+Both lists start empty. See [Remember window placement](../how-to/configure-niri.md#remember-window-placement).
 
 ## Environment variables
 
@@ -42,6 +43,7 @@ variable is `0`.
 | `QSHELL_IDLE` | writing `swayidle.conf` and restarting `qshell-idle.service` | `make run` sets `0` |
 | `QSHELL_BLUETOOTH` | Bluetooth in the status button and control center; blueman's tray icon shows again | — |
 | `QSHELL_LAUNCHER` | launcher and its IPC target | `make run` sets `0` |
+| `QSHELL_WINDOW_PLACEMENT` | saving and restoring window placement and generating its niri rules | `make run` sets `0` |
 | `QSHELL_NIRI_THEME` | writing `niri.kdl` (the window switcher's theme) | `make run` sets `0` |
 
 Also read: `QSHELL_CONFIG` and `XDG_CONFIG_HOME` (config file, see above), `NIRI_SOCKET` (set by niri; required), `XDG_STATE_HOME`
@@ -52,7 +54,7 @@ Also read: `QSHELL_CONFIG` and `XDG_CONFIG_HOME` (config file, see above), `NIRI
 | File | Read by | From | Written by |
 |---|---|---|---|
 | `$XDG_CONFIG_HOME/qshell/swayidle.conf` | `qshell-idle.service` (`swayidle -w -C`) | `idle` settings | `services/Idle.qml` (`lib/idle.js`), when the text changes; then `systemctl --user restart qshell-idle.service` |
-| `$XDG_CONFIG_HOME/qshell/niri.kdl` | niri, through `include optional=true "~/.config/qshell/niri.kdl"` (it reloads on change) | light/dark, `Theme.niriSwitcher*` | `services/NiriTheme.qml` (`lib/niritheme.js`), when the text changes |
+| `$XDG_CONFIG_HOME/qshell/niri.kdl` | niri, through `include optional=true "~/.config/qshell/niri.kdl"` (it reloads on change) | light/dark, `Theme.niriSwitcher*`, and the Window placement opening rules | `services/NiriTheme.qml` (`lib/niritheme.js`), when the text changes |
 
 `swayidle.conf` is qshell's own and always rewritten. It holds one
 `timeout` line per action (lock: the lock command below,
@@ -93,7 +95,7 @@ In `$XDG_STATE_HOME/qshell/`, folder mode 700. Outside the repo.
 | `notifications.json` | the newest 200 notifications, unread flags, Do Not Disturb | `services/Notifications.qml`, 500 ms after a change, atomic |
 | `wallpaper.json` | the path set over IPC | `services/Wallpaper.qml`, atomic |
 | `launcher.json` | launcher usage (per item a decaying count and the last use; the 300 most used) and the view (`list` or `grid`) | `services/Launcher.qml`, 500 ms after a launch or a view change, atomic |
-| `window-placement.json` | last floating position, tiled and floating sizes, and monitor identity per configured app ID | `services/WindowPlacement.qml`, 250 ms after a change, atomic |
+| `window-placement.json` | last floating position, tiled and floating sizes, and monitor identity per app ID | `services/WindowPlacement.qml`, 250 ms after a change, atomic |
 
 Delete `wallpaper.json` to go back to `Theme.wallpaper`. `appearance.json`
 from older versions is no longer read and can be deleted: light/dark is

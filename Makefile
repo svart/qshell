@@ -15,9 +15,10 @@ QML_FILES = $(shell find . -name "*.qml" -not -path "./.git/*")
 
 # Run from the repo with hot reload (a second bar appears next to the installed one).
 # Without notifications, polkit agent, OSD, wallpaper and launcher: the installed
-# service owns them. Settings go to a scratch file, not the real config.
+# service owns them. Window placement is off for the same reason.
+# Settings go to a scratch file, not the real config.
 run:
-	QSHELL_NOTIFICATIONS=0 QSHELL_POLKIT=0 QSHELL_OSD=0 QSHELL_WALLPAPER=0 QSHELL_IDLE=0 QSHELL_LAUNCHER=0 QSHELL_NIRI_THEME=0 QSHELL_CONFIG=$${XDG_RUNTIME_DIR:-/tmp}/qshell-dev/config.json qs -p .
+	QSHELL_NOTIFICATIONS=0 QSHELL_POLKIT=0 QSHELL_OSD=0 QSHELL_WALLPAPER=0 QSHELL_IDLE=0 QSHELL_LAUNCHER=0 QSHELL_NIRI_THEME=0 QSHELL_WINDOW_PLACEMENT=0 QSHELL_CONFIG=$${XDG_RUNTIME_DIR:-/tmp}/qshell-dev/config.json qs -p .
 
 # With every feature: stops the installed service while it runs and starts
 # it again on exit (also after Ctrl-C).

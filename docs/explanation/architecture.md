@@ -90,7 +90,9 @@ event stream and folds each event into one state object with
 `lib/niri.js` (`reduce`). Workspaces, windows and the keyboard layout all
 come from that state. Actions go out as separate `niri msg action` calls.
 `Services.WindowPlacement` uses those events to remember the placement of
-configured apps and targets restore actions by niri window ID.
+selected apps and targets restore actions by niri window ID. The
+generated niri include also carries the selected apps' **Open floating**
+rules, so niri can apply them at initial configure.
 
 ## Popups, dropdowns and the one-open rule
 

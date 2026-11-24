@@ -15,6 +15,8 @@ Singleton {
     readonly property string dir: path.substring(0, path.lastIndexOf("/"))
     // The file's object as read or last set; {} without a file.
     property var raw: ({})
+    // The first read has completed, including the case with no config file.
+    property bool ready: false
     readonly property var values: ConfigLib.merge(raw).values
 
     function set(key, value) {
@@ -41,7 +43,11 @@ Singleton {
         atomicWrites: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: root.load(text())
+        onLoaded: {
+            root.load(text());
+            root.ready = true;
+        }
+        onLoadFailed: root.ready = true
         // A watch is set only on a file that exists: after the first save
         // (no file at start), set it again.
         onSaved: {

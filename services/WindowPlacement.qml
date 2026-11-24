@@ -25,6 +25,12 @@ Singleton {
     property var queue: []
     property var activeJob: null
 
+    function tracksApp(appId) {
+        if (Placement.matchesApp(apps, appId))
+            return true;
+        return !!appId && apps.length > 0 && Placement.matchesApp(apps, appId, DesktopEntries.heuristicLookup(appId)?.id);
+    }
+
     function monitorFor(window) {
         return Placement.monitorFor(window, Niri.state.workspaces, screens);
     }
@@ -37,7 +43,7 @@ Singleton {
 
     function resync() {
         for (const [id, entry] of tracked) {
-            if (!apps.includes(entry.app))
+            if (!tracksApp(entry.app))
                 tracked.delete(id);
         }
         for (const window of Object.values(Niri.state.windows))
@@ -45,7 +51,7 @@ Singleton {
     }
 
     function observe(window, existing) {
-        if (!ready || !window || !apps.includes(window.app_id))
+        if (!ready || !window || !tracksApp(window.app_id))
             return;
         let entry = tracked.get(window.id);
         if (!entry || entry.app !== window.app_id) {

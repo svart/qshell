@@ -225,6 +225,10 @@ Pages:
 - **Appearance**: an Opacity slider for the glass (bar, dropdowns, menus,
   tooltips, notifications, launcher): 0 % clear, 100 % solid, 50 % the
   default look; the change shows at once.
+- **Window placement**: **Add app** searches installed and open apps by
+  name and shows their icons. Each selected app remembers placement.
+  **Open floating** controls how its new windows open. The trash button
+  removes an app from the list.
 - **Wallpaper** (with the wallpaper feature on): every picture (jpg,
   png, webp) in the default wallpaper's folder (`~/Pictures/walls`) as a
   16:9 thumbnail, 3 per row, by name; new files show up by themselves. The
