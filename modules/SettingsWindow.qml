@@ -239,6 +239,7 @@ Singleton {
     // A rounded card that holds rows.
     component Group: Rectangle {
         default property alias content: groupColumn.data
+        property alias spacing: groupColumn.spacing
 
         Layout.fillWidth: true
         implicitHeight: groupColumn.implicitHeight + 28
@@ -1015,10 +1016,12 @@ Singleton {
                                     }
                                 }
 
-                                ColumnLayout {
+                                Group {
                                     visible: root.addingPlacementApp
-                                    Layout.fillWidth: true
                                     spacing: 6
+                                    color: Theme.settingsBackground
+                                    border.width: 1
+                                    border.color: Theme.settingsPickerBorder
 
                                     onVisibleChanged: {
                                         if (visible) {
@@ -1027,11 +1030,18 @@ Singleton {
                                         }
                                     }
 
+                                    UiText {
+                                        Layout.fillWidth: true
+                                        text: "Add applications"
+                                        font.pixelSize: Theme.settingsSmallSize
+                                        font.weight: Font.DemiBold
+                                    }
+
                                     Rectangle {
                                         Layout.fillWidth: true
                                         implicitHeight: Theme.settingsRowHeight
                                         radius: 10
-                                        color: Theme.settingsBackground
+                                        color: Theme.tile
                                         border.width: 1
                                         border.color: appSearch.activeFocus ? Theme.accentOutline : Theme.glassBorder
 
@@ -1065,7 +1075,7 @@ Singleton {
                                             anchors.verticalCenter: parent.verticalCenter
                                             visible: appSearch.text === ""
                                             text: "Search applications"
-                                            color: Theme.textFaint
+                                            color: Theme.textSecondary
                                             font.pixelSize: Theme.settingsTextSize
                                         }
                                     }

@@ -303,6 +303,7 @@ Singleton {
     readonly property int settingsChoiceWidth: 220
     readonly property color settingsBackground: dark ? "#1e1e22" : "#f5f5f7"
     readonly property color settingsSidebar: dark ? "#26262b" : "#ebebef"
+    readonly property color settingsPickerBorder: dark ? "#797984" : "#858590"
     // Wallpaper page: thumbnails in columns, 16:9, the one in use with an
     // accent border this wide.
     readonly property int settingsThumbColumns: 3

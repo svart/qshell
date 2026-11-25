@@ -225,8 +225,9 @@ Pages:
 - **Appearance**: an Opacity slider for the glass (bar, dropdowns, menus,
   tooltips, notifications, launcher): 0 % clear, 100 % solid, 50 % the
   default look; the change shows at once.
-- **Window placement**: **Add app** searches installed and open apps by
-  name and shows their icons. Each selected app remembers placement.
+- **Window placement**: **Add app** opens a bordered **Add applications**
+  panel to search installed and open apps by name and see their icons.
+  Each selected app remembers placement.
   **Open floating** controls how its new windows open. The trash button
   removes an app from the list.
 - **Wallpaper** (with the wallpaper feature on): every picture (jpg,
