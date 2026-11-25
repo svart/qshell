@@ -65,6 +65,16 @@ battery and AC times differ, each line first checks
 already idle applies to the later timeouts. Then `before-sleep` (if on)
 and `lock` (for `loginctl lock-session`), both the lock command.
 
+### Lid close while on AC
+
+systemd-logind handles the lid. Its docked policy can stop applying when
+the external monitor blanks on affected versions
+([SD-1](third-party-bugs.md#sd-1)). To keep the laptop awake on AC with
+the lid closed, set `HandleLidSwitchExternalPower=ignore` under
+`[Login]` in a local `/etc/systemd/logind.conf.d/` drop-in and reload
+`systemd-logind.service`. This applies on AC even without an external
+display. The ordinary lid action still applies when undocked on battery.
+
 ## Files qshell reads from other programs
 
 | File | Written by | Read by |

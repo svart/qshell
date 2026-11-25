@@ -42,6 +42,7 @@ not additional bug entries.
 | [QT-3](#qt-3) | Qt | application accessibility tree omits Qt Quick `Qt::Popup` roots | reported: [QTBUG-110624](https://qt-project.atlassian.net/browse/QTBUG-110624) | 2026-11-13 |
 | [QT-4](#qt-4) | Qt | QML's `toLocaleString` ignores `timeZone`; no `Intl` | to confirm | 2026-11-02 |
 | [SM-1](#sm-1) | Smithay / niri | virtual-keyboard events bypass popup-grab input handling | not reported | 2026-11-13 |
+| [SD-1](#sd-1) | systemd-logind | a closed-lid laptop can suspend when its external monitor blanks | reported: [#41898](https://github.com/systemd/systemd/issues/41898) | 2026-11-25 |
 
 Status values: `not reported`; `to confirm` (it may be intended:
 confirm before you report); `reported` (with the link); `fixed in <version>`
@@ -518,3 +519,33 @@ file index as the launcher.
   task in [todo.md](../../tasks/todo.md); this alone does not fix the
   parent layer's focus policy or accessibility-triggered activation.
 - **Investigation:** [keyboard routing, source references and traces](../explanation/dropdown-accessibility/README.md#keyboard-input).
+
+## systemd-logind
+
+### SD-1
+
+**A closed-lid laptop can suspend when its external monitor blanks.**
+
+- **Seen:** systemd 262.2 and niri 26.04 with HDMI, 2026-11-25.
+- **Status:** reported in [#41898](https://github.com/systemd/systemd/issues/41898).
+  The upstream [fix](https://github.com/systemd/systemd/commit/1c5939da288791b4e7d638fb6296028d28b5fd1e)
+  also counts a connected sleeping display when an external keyboard is present.
+- **What happens:** logind 262.2 counts enabled external DRM connectors
+  when it decides whether the laptop is docked. Screen power-off can
+  disable the connector. While the lid is closed, logind rechecks the
+  docked state and can apply the undocked lid action.
+- **Expected:** the laptop stays awake on AC when its external display
+  blanks and AC idle suspend is set to Never.
+- **Reproduce:** with HDMI and AC connected, close the lid and let
+  qshell's screen-off timeout elapse. The affected logind setup has
+  `HandleLidSwitch=suspend-then-hibernate`, the default docked action,
+  and no explicit external-power action. Inspect the logind journal
+  for a suspend and the `Docked` property for a change.
+- **Workaround:** set an explicit
+  [AC lid action](configuration.md#lid-close-while-on-ac). Verified on
+  2026-11-25 with the lid closed and HDMI on AC. The display came back,
+  qshell unlocked successfully, and the journal recorded no system suspend.
+- **Check:** after applying the workaround or upgrading to a release with
+  the fix, let the HDMI display blank with the lid closed on AC.
+  Wake it with the external keyboard and check the logind journal for
+  suspend entries during the test.
