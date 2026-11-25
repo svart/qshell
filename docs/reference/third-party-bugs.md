@@ -347,7 +347,15 @@ the shell's service.**
   and [`lib/icons.js`](../../lib/icons.js) pick the file.
 - **Check:** compare `Quickshell.iconPath(<name>, 96)` with the file
   `lib/icons.js` picks.
-- **When fixed:** drop `IconFiles`, use `iconPath`.
+- **When fixed:** follow the [upgrade check for app icons](../how-to/upgrade-quickshell.md#launcher).
+
+On the same Quickshell release, GNOME Text Editor installed while QShell
+was running showed a fallback icon in the bar and Window placement.
+A fresh Quickshell process loaded the correct icon by name with the same
+theme settings. To check for stale lookup state, keep a process open,
+install an app with a new icon name, and compare its `iconPath` result
+with a fresh process. The bar and Window placement now use the same
+file index as the launcher.
 
 ### QS-12
 

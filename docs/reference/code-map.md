@@ -69,14 +69,14 @@ imported as `import qs.services as Services`.
 | `LauncherApps` (launcher provider) | `DesktopEntries` (native) | on entry changes | start an app or action (`niri msg action spawn`) | `lib/apps.js` |
 | `LauncherFiles` (launcher provider) | LocalSearch over D-Bus | on debounced Files query | open a file or folder (`xdg-open` via niri) | `scripts/launcher-files.py` |
 | `CalendarEvents` | local cache of visible Evolution Data Server calendars, through a helper that reuses EDS connections | warms up on bar startup, then reads on open, when the visible dates change, and once a minute while open | — | [scripts/calendar-events.py](../../scripts/calendar-events.py) |
-| `IconFiles` | `find` over the icon themes and `/usr/share/pixmaps` | on `rescan()` (LauncherApps: at start and on entry changes) | — | `lib/icons.js` |
+| `IconFiles` | `find` over the icon themes and `/usr/share/pixmaps` | at first use and on desktop-entry changes | icon sources for the bar, launcher, and Window placement | `lib/icons.js` |
 | `Xkb` | `/usr/share/X11/xkb/rules/evdev.xml` | once | — | `lib/xkb.js` |
 
 ## Modules
 
 | Module | Where | Uses |
 |---|---|---|
-| `Workspaces`, `WindowMenu` | bar left, right click menu | Niri |
+| `Workspaces`, `WindowMenu` | bar left, right click menu | Niri, IconFiles (Workspaces) |
 | `ClockButton`, `CalendarPanel` | bar center, dropdown | Time, CalendarEvents |
 | `Tray` | bar right | SystemTray (native), `components/Menu.qml` |
 | `LayoutPill` | bar right | Niri, Xkb |
@@ -90,7 +90,7 @@ imported as `import qs.services as Services`.
 | `PolkitDialog` | own layer | Polkit |
 | `Wallpaper` | background layer, overview backdrop | Wallpaper |
 | `LockView` | each screen of the lock screen (in `lock.qml`) | Auth, Faillock, CapsLock, Niri, Xkb, Wallpaper |
-| `SettingsWindow` (singleton) | own window; open and page from `Services.Settings` | Settings, Config, Idle, Time, Wallpaper |
+| `SettingsWindow` (singleton) | own window; open and page from `Services.Settings` | Settings, Config, Idle, Time, Wallpaper, IconFiles |
 | `Launcher`, `LauncherCard` | own layer on the focused screen (the window); the card in it is a plain Item, so a preview can render it | Launcher, IconFiles |
 
 ## Components

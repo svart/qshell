@@ -29,6 +29,9 @@ One frosted strip along the top of every screen (`Bar.qml`).
 Buttons, the layout pill, app icons and tray icons take clicks over the
 bar's full height, so a click at its very top or bottom edge still hits.
 
+The workspace bar, launcher, and Window placement refresh app icons when
+desktop entries change. [Icon lookup](../../services/IconFiles.qml)
+
 Only one dropdown or menu is open at a time. A click outside, a click on
 the bar, or Escape closes it.
 

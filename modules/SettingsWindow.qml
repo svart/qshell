@@ -14,7 +14,6 @@ import Quickshell.Widgets
 import qs
 import qs.components
 import qs.services as Services
-import "../lib/apps.js" as Apps
 import "../lib/config.js" as ConfigLib
 import "../lib/format.js" as Format
 import "../lib/idle.js" as Idle
@@ -575,7 +574,7 @@ Singleton {
         Image {
             Layout.preferredWidth: Theme.settingsTextSize + 4
             Layout.preferredHeight: Layout.preferredWidth
-            source: Apps.iconSource(appLabel.app.icon) || Quickshell.iconPath(appLabel.app.icon, "application-x-executable")
+            source: Services.IconFiles.source(appLabel.app.icon, Math.ceil(Layout.preferredWidth * Screen.devicePixelRatio))
             fillMode: Image.PreserveAspectFit
         }
 
@@ -1146,7 +1145,7 @@ Singleton {
                                         id: selectedApp
 
                                         required property string modelData
-                                        readonly property var app: root.appInfo(modelData, DesktopEntries.heuristicLookup(modelData))
+                                        readonly property var app: root.appInfo(modelData, Services.IconFiles.desktopEntry(modelData))
 
                                         Layout.fillWidth: true
 

@@ -36,10 +36,6 @@ Singleton {
     Timer {
         id: rebuild
         interval: 100
-        onTriggered: {
-            root.items = AppsLib.entryItems(DesktopEntries.applications.values);
-            // New or removed apps bring new icons.
-            IconFiles.rescan();
-        }
+        onTriggered: root.items = AppsLib.entryItems(DesktopEntries.applications.values)
     }
 }

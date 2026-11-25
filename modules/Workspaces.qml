@@ -27,8 +27,8 @@ Item {
     function iconFor(appId) {
         if (appId === "niri")
             return Qt.resolvedUrl("../icons/niri-nested.svg");
-        const entry = DesktopEntries.heuristicLookup(appId);
-        return Quickshell.iconPath(entry ? entry.icon : appId, "application-x-executable");
+        const entry = Services.IconFiles.desktopEntry(appId);
+        return Services.IconFiles.source(entry?.icon || appId, Math.ceil(Theme.barAppIconSize * Screen.devicePixelRatio));
     }
 
     WindowMenu {

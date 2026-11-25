@@ -10,14 +10,11 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Widgets
 import qs
 import qs.components
 import qs.services as Services
 import "../lib/launcher.js" as LauncherLib
-import "../lib/apps.js" as AppsLib
-import "../lib/icons.js" as IconsLib
 
 Rectangle {
     id: root
@@ -99,8 +96,7 @@ Rectangle {
     readonly property real dpr: Screen.devicePixelRatio
 
     function iconSource(icon, size) {
-        const file = IconsLib.bestIcon(Services.IconFiles.index[icon], Math.ceil(size * dpr), Services.IconFiles.themes);
-        return file !== "" ? IconsLib.fileUrl(file) : AppsLib.iconSource(icon) || Quickshell.iconPath(icon, "application-x-executable");
+        return Services.IconFiles.source(icon, Math.ceil(size * dpr));
     }
 
     function move(step) {
