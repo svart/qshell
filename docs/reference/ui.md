@@ -132,9 +132,9 @@ icon) stays a floating card.
 ### Internet IP
 
 The dropdown shows the public IPv4 address, the responding host, and
-its DNS, TCP, TLS, HTTP, and total timings from the last check. A dash
-marks an unavailable phase. A failed check replaces the previous result
-with an error message.
+its DNS, TCP, TLS, HTTP, and total timings. The local completion time
+appears next to the responding host. A dash marks an unavailable phase.
+A failed check shows an error message and the completion time.
 
 ### Window menu [`modules/WindowMenu.qml`]
 

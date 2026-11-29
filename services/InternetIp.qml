@@ -47,7 +47,9 @@ Singleton {
                 root.discardResult = false;
                 root.refresh();
             } else if (root.enabled) {
-                root.result = result;
+                root.result = Object.assign({}, result, {
+                    checkedAt: Date.now()
+                });
             }
         }
     }

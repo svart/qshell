@@ -132,7 +132,7 @@ Singleton {
     readonly property color powerPerformanceColor: warning
     readonly property int systemPanelWidth: 400
     readonly property int agentsPanelWidth: 400
-    readonly property int internetIpPanelWidth: 320
+    readonly property int internetIpPanelWidth: 240
     readonly property int agentsRowIconSize: 16
     // Kill button at the end of an agent row; its confirmation is a card
     // over the dimmed dropdown sheet.

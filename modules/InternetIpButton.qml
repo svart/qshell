@@ -39,29 +39,60 @@ BarButton {
         anchorItem: root
         panelWidth: Theme.internetIpPanelWidth
 
-        UiText {
+        RowLayout {
             Layout.fillWidth: true
-            text: "Public IPv4"
-            font.pixelSize: Theme.panelTextSize
-            font.weight: Font.DemiBold
+            spacing: 10
+
+            UiText {
+                Layout.fillWidth: true
+                text: "Public IPv4"
+                font.pixelSize: Theme.panelTextSize
+                font.weight: Font.DemiBold
+            }
+
+            UiText {
+                visible: !!root.result?.ip
+                text: root.result?.ip ?? ""
+                font.pixelSize: Theme.panelSmallSize
+                color: Theme.textSecondary
+                tabular: true
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: Theme.divider
         }
 
         UiText {
             Layout.fillWidth: true
-            text: root.result?.ip ?? root.status
-            textFormat: Text.PlainText
+            visible: !root.result?.ip
+            text: root.status
             wrapMode: Text.WordWrap
-            color: root.error ? Theme.critical : Theme.text
-            tabular: true
+            font.pixelSize: Theme.panelSmallSize
+            color: root.error ? Theme.critical : Theme.textSecondary
         }
 
-        UiText {
+        RowLayout {
             Layout.fillWidth: true
-            visible: !!root.result?.ip
-            text: root.result?.server ?? ""
-            textFormat: Text.PlainText
-            color: Theme.textSecondary
-            elide: Text.ElideRight
+            visible: !!root.result
+            spacing: 10
+
+            UiText {
+                Layout.fillWidth: true
+                text: root.result?.server || "Last check"
+                font.pixelSize: Theme.panelSmallSize
+                color: Theme.textSecondary
+                elide: Text.ElideRight
+            }
+
+            UiText {
+                text: root.result ? Qt.formatTime(new Date(root.result.checkedAt), "HH:mm:ss") : ""
+                font.pixelSize: Theme.panelSmallSize
+                color: Theme.textSecondary
+                tabular: true
+            }
         }
 
         Repeater {
@@ -98,11 +129,13 @@ BarButton {
                 UiText {
                     Layout.fillWidth: true
                     text: timingRow.modelData.label
+                    font.pixelSize: Theme.panelSmallSize
                     color: Theme.textSecondary
                 }
 
                 UiText {
                     text: timingRow.modelData.value == null ? "—" : timingRow.modelData.value.toFixed(1) + " ms"
+                    font.pixelSize: Theme.panelSmallSize
                     tabular: true
                 }
             }
