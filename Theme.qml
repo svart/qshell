@@ -132,6 +132,7 @@ Singleton {
     readonly property color powerPerformanceColor: warning
     readonly property int systemPanelWidth: 400
     readonly property int agentsPanelWidth: 400
+    readonly property int internetIpPanelWidth: 320
     readonly property int agentsRowIconSize: 16
     // Kill button at the end of an agent row; its confirmation is a card
     // over the dimmed dropdown sheet.
@@ -297,6 +298,7 @@ Singleton {
     readonly property int settingsTextSize: Math.round(panelTextSize * settingsFontScale)
     readonly property int settingsSmallSize: Math.round(panelSmallSize * settingsFontScale)
     readonly property int settingsButtonTextSize: Math.round((panelSmallSize + 1) * settingsFontScale)
+    readonly property int settingsIntervalWidth: 84
     readonly property int settingsRowHeight: Math.round(36 * settingsFontScale)
     // A dropdown choice (Lock and idle): the button's width; the list
     // under it is as wide.

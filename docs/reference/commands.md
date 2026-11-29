@@ -6,6 +6,7 @@ Run from the repo root.
 
 | Target | Does |
 |---|---|
+| `make build-internet-ip` | builds the optional in-process QML plugin in `.build/internet-ip`; Cargo fetches the pinned `internet_ip_checker` source from GitHub |
 | `make install` | links the repo to `~/.config/quickshell/qshell`, installs `qshell.service`, `qshell-idle.service`, `qshell-lock.service` and `qshell-lock-fallback.service` to `~/.local/share/systemd/user`, reloads systemd, enables `qshell-idle.service`; refuses to replace anything at the link path that is not its own link |
 | `make uninstall` | disables and stops `qshell-idle.service`, removes the link and the units (disable `qshell.service` first) |
 | `sudo make install-power-helper` | installs `/usr/local/bin/qshell-power-profile` and `/etc/polkit-1/rules.d/50-qshell-power-profile.rules` |
@@ -39,7 +40,7 @@ For a `make run` instance use `qs -p <repo> ipc …`.
 | `media` | `playPause`, `next`, `previous` | act on the player the Control Center shows (playing, else paused with a track); returns false if there is none or it cannot | `services/Media.qml` |
 | `keepawake` | `toggle`, `get` | Keep Awake on/off (returns the new state) | `services/KeepAwake.qml` |
 | `settings` | `open`, `close`, `toggle` | the settings window | `services/Settings.qml` |
-| | `page <idle\|clock\|thresholds\|appearance\|window-placement\|wallpaper>` | open the window on that page (an unknown one: where it was; `wallpaper` only with the wallpaper feature on) | |
+| | `page <idle\|clock\|thresholds\|appearance\|widgets\|window-placement\|wallpaper>` | open the window on that page (an unknown one: where it was; `wallpaper` only with the wallpaper feature on) | |
 | `powerprofile` | `refresh` | re-read the platform profile now | `services/PowerProfile.qml` |
 | `launcher` | `toggle`, `open`, `close` | the launcher, on the focused screen; `open` starts with an empty query | `services/Launcher.qml` |
 | | `search <text>` | open with this query (on Applications); return the shown tab's first 10 results, one per line: kind, title, subtitle (tab-separated) | |

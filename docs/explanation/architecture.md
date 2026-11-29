@@ -56,6 +56,11 @@ The split exists for three reasons:
   and formatters in `lib/` run in `qmltestrunner` with no display. Bugs
   in `/proc` maths, `iw` output or niri events are caught by `make test`.
 
+[Internet IP](../../services/InternetIp.qml) loads an optional Qt plugin
+when the widget is enabled. The plugin runs the shared Rust lookup on a
+worker thread and hands structured results back to QML. All screens use
+the same service and poller.
+
 ## Singletons and the `qs` module
 
 Quickshell turns the config folder into a QML module named `qs`, and each

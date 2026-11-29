@@ -54,6 +54,11 @@ Singleton {
             label: "Appearance"
         },
         {
+            key: "widgets",
+            icon: "sparkle",
+            label: "Widgets"
+        },
+        {
             key: "window-placement",
             icon: "window",
             label: "Window placement"
@@ -1182,6 +1187,86 @@ Singleton {
                                             onClicked: root.removePlacementApp(selectedApp.modelData)
                                             Keys.onSpacePressed: removeAppButton.clicked(null)
                                             Keys.onReturnPressed: removeAppButton.clicked(null)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        ColumnLayout {
+                            visible: root.page === "widgets"
+                            Layout.fillWidth: true
+                            spacing: 8
+
+                            PageTitle {
+                                text: "Widgets"
+                            }
+
+                            Group {
+                                SwitchRow {
+                                    key: "widgets.agents.enabled"
+                                    title: "Agents monitoring"
+                                    description: "Show running agents and their sessions in the top bar."
+                                }
+                            }
+
+                            Group {
+                                SwitchRow {
+                                    key: "widgets.internetIp.enabled"
+                                    title: "Internet IP"
+                                    description: "Show the country flag for your public IPv4 address."
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+
+                                    UiText {
+                                        Layout.fillWidth: true
+                                        text: "Check interval (seconds)"
+                                        font.pixelSize: Theme.settingsTextSize
+                                    }
+
+                                    Rectangle {
+                                        Layout.preferredWidth: Theme.settingsIntervalWidth
+                                        implicitHeight: Theme.settingsRowHeight
+                                        radius: 10
+                                        color: Theme.hover
+                                        border.width: 1
+                                        border.color: intervalInput.activeFocus ? Theme.accentOutline : Theme.divider
+
+                                        TextInput {
+                                            id: intervalInput
+
+                                            readonly property int configured: Config.values.widgets.internetIp.intervalSeconds
+
+                                            anchors.fill: parent
+                                            anchors.margins: 4
+                                            horizontalAlignment: TextInput.AlignHCenter
+                                            verticalAlignment: TextInput.AlignVCenter
+                                            selectByMouse: true
+                                            activeFocusOnTab: true
+                                            color: Theme.text
+                                            selectionColor: Theme.accent
+                                            selectedTextColor: Theme.accentText
+                                            font.family: Theme.uiFontFamily
+                                            font.pixelSize: Theme.settingsTextSize
+                                            Accessible.name: "Check interval (seconds)"
+                                            Accessible.description: "1 to 3600 seconds"
+                                            validator: IntValidator {
+                                                bottom: ConfigLib.INTERNET_IP_MIN_SECONDS
+                                                top: ConfigLib.INTERNET_IP_MAX_SECONDS
+                                            }
+
+                                            Component.onCompleted: text = String(configured)
+                                            onConfiguredChanged: if (!activeFocus)
+                                                text = String(configured)
+                                            onEditingFinished: {
+                                                if (acceptableInput && Number(text) !== configured)
+                                                    Config.set("widgets.internetIp.intervalSeconds", Number(text));
+                                                text = String(configured);
+                                            }
+                                            onActiveFocusChanged: if (!activeFocus && !acceptableInput)
+                                                text = String(configured)
                                         }
                                     }
                                 }

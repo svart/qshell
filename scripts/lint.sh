@@ -15,7 +15,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 cd "$repo"
-files=$(find . -name '*.qml' -not -path './tests/*' -not -path './spikes/*' -not -path './.git/*' | sed 's|^\./||' | sort)
+files=$(find . -name '*.qml' -not -path './tests/*' -not -path './spikes/*' -not -path './.git/*' -not -path './.build/*' | sed 's|^\./||' | sort)
 
 for f in $files; do
     mkdir -p "$tmp/qs/$(dirname "$f")"

@@ -23,6 +23,23 @@ TestCase {
         compare(r.values.thresholds.battery.warning, 20);
         compare(r.values.thresholds.battery.critical, 10);
         compare(r.values.appearance.opacity, 50);
+        compare(r.values.widgets.agents.enabled, true);
+        compare(r.values.widgets.internetIp.enabled, false);
+        compare(r.values.widgets.internetIp.intervalSeconds, 30);
+    }
+
+    function test_widgetPreferences() {
+        const raw = { widgets: { agents: { enabled: false }, internetIp: { enabled: true } } };
+        const settings = Config.set(raw, "widgets.internetIp.intervalSeconds", 15);
+        const saved = Config.merge(Config.parse(Config.serialize(settings)));
+        compare(saved.values.widgets.agents.enabled, false);
+        compare(saved.values.widgets.internetIp.enabled, true);
+        compare(saved.values.widgets.internetIp.intervalSeconds, 15);
+        for (const invalid of [0, 2.5, 3601, "15"]) {
+            const merged = Config.merge(Config.set(settings, "widgets.internetIp.intervalSeconds", invalid));
+            compare(merged.values.widgets.internetIp.intervalSeconds, 30);
+            compare(merged.problems.length, 1);
+        }
     }
 
     function test_fileValuesWin() {

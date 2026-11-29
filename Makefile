@@ -9,9 +9,14 @@ CONFIG_HOME ?= $(HOME)/.config
 DATADIR ?= $(HOME)/.local/share
 SYSTEMDUSERUNITDIR ?= $(DATADIR)/systemd/user
 QS_CONFIG := $(CONFIG_HOME)/quickshell/qshell
-QML_FILES = $(shell find . -name "*.qml" -not -path "./.git/*")
+QML_FILES = $(shell find . -name "*.qml" -not -path "./.git/*" -not -path "./.build/*")
 
-.PHONY: run run-full test lint fmt check install uninstall install-power-helper uninstall-power-helper
+.PHONY: build-internet-ip run run-full test lint fmt check install uninstall install-power-helper uninstall-power-helper
+
+# The optional Internet IP widget links to the Rust checker source.
+build-internet-ip:
+	cmake -S native/internet-ip -B .build/internet-ip
+	cmake --build .build/internet-ip --parallel
 
 # Run from the repo with hot reload (a second bar appears next to the installed one).
 # Without notifications, polkit agent, OSD, wallpaper and launcher: the installed

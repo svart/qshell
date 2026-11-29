@@ -34,7 +34,8 @@ imported as `import qs.services as Services`.
 | Service | Source | Updates | Actions | Logic in |
 |---|---|---|---|---|
 | `Audio` | PipeWire (native) | events | volume, mute, default sink (`pactl`), mic mute | `lib/audio.js` |
-| `Agents` | `ps -C claude,codex,opencode,node,node-MainThread` (dsh and qwen by their scripts), `/proc/<pid>/cwd` | every 5 s; on dropdown open | `kill(pids)`: SIGTERM | `lib/agents.js` |
+| `InternetIp` | [Qt plugin and Rust checker library](../../native/internet-ip) | once on enable, then on the configured interval | — | — |
+| `Agents` | `ps -C claude,codex,opencode,node,node-MainThread` (dsh and qwen by their scripts), `/proc/<pid>/cwd` | every 5 s while enabled; on dropdown open | `kill(pids)`: SIGTERM | `lib/agents.js` |
 | `Automation` | deskctl's `$XDG_RUNTIME_DIR/deskctl/stop` (exists) and `session.last` (Unix ms) via `FileView`; nested desktops from `Niri` (windows with app_id `niri`) | every second; niri events; nested window titles every 3 s while open | `closeDesktop(entry)`: close a matching nested host window | `lib/automation.js` |
 | `Backlight` | sysfs | `udevadm monitor` events | set percent (`brightnessctl`) | — |
 | `Battery` | UPower (native); thresholds from `Config` | events | full charge / restore limit (power helper) | `lib/battery.js` |
@@ -81,6 +82,7 @@ imported as `import qs.services as Services`.
 | `Tray` | bar right | SystemTray (native), `components/Menu.qml` |
 | `LayoutPill` | bar right | Niri, Xkb |
 | `AutomationIndicator`, `AutomationPanel` | bar right; dropdown with per-desktop close confirmation and shortcut hint | Automation |
+| `InternetIpButton` | bar right, dropdown | InternetIp |
 | `AgentsButton`, `AgentsPanel` | bar right, dropdown | Agents |
 | `SystemValues`, `SystemPanel` | bar right, dropdown | Cpu, Memory, Temperature, Disk; panel also Network, NetSpeed, DiskSpeed |
 | `StatusButton`, `ControlCenter` | bar right, dropdown | Network, Wifi, Bluetooth, Audio, Backlight, Battery, PowerProfile, Media, Session, Notifications |

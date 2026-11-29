@@ -28,6 +28,16 @@ The **Window placement** page saves its settings in `windowPlacement`.
 `floatingApps` lists the selected apps with **Open floating** enabled.
 Both lists start empty. See [Remember window placement](../how-to/configure-niri.md#remember-window-placement).
 
+The **Widgets** page saves `widgets.agents.enabled`,
+`widgets.internetIp.enabled`, and `widgets.internetIp.intervalSeconds`.
+The [Internet IP backend](../../native/internet-ip) uses the checker's
+`$XDG_CONFIG_HOME/internet_ip_checker/config.toml` for endpoints and timeout,
+and `$XDG_CACHE_HOME/internet_ip_checker/dbip-country-ipv4.mmdb` for country
+data (with the usual home-directory defaults). QShell displays the raw IPv4
+address. To provide country data on a fresh setup, place the
+[DB-IP country IPv4 MMDB](https://github.com/sapics/ip-location-db/releases/latest)
+at that cache path. QShell reads the database locally.
+
 ## Environment variables
 
 Read once at start (`Features.qml`). Every feature is on unless its

@@ -76,6 +76,14 @@ owners' trademarks).
   Uses `niri` and `grim`. qshell does not run it; `Services.Automation`
   only reads the files it writes.
 
+## Internet IP widget
+
+Building the optional plugin requires Cargo and Rust (edition 2024), CMake,
+a C++ compiler, and Qt 6 declarative and concurrent development files. Cargo
+fetches the pinned [internet_ip_checker](https://github.com/svart/internet_ip_checker)
+source. Country flags use an emoji font such as `noto-fonts-emoji`
+and the [local GeoIP database](configuration.md#config-file).
+
 ## Qt tooling
 
 - Use the Qt 6 tools in `/usr/lib/qt6/bin`. `/usr/bin/qmllint` and

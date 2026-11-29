@@ -101,6 +101,13 @@ The installed config is a link to the repo: every saved file reloads the
 running shell. To remove: `systemctl --user disable --now qshell`, then
 `make uninstall` (and `sudo make uninstall-power-helper`).
 
+For the optional **Internet IP** widget, install the build dependencies
+(`cmake`, `gcc`, `rust`, `qt6-declarative`, and `noto-fonts-emoji` for flag
+rendering). Run `make build-internet-ip`, then enable it in **Settings → Widgets**.
+Cargo fetches the pinned checker source from GitHub on the first build.
+See the [GeoIP cache location](docs/reference/configuration.md#config-file) for
+country flag data.
+
 ## Use
 
 - **Click** any bar element; scroll over workspaces to switch them.

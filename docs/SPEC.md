@@ -128,6 +128,10 @@ with no password for local `wheel` users.
   at once to `$XDG_CONFIG_HOME/qshell/config.json`, which can also be
   edited by hand. A Wallpaper page chooses from the default wallpaper's
   folder.
+- **Widgets:** the settings page enables or disables Agents monitoring and
+  Internet IP independently. Internet IP shows the country flag and opens the
+  public IPv4 address and request timings. It polls only while enabled, every
+  30 seconds by default. A failed address lookup shows a warning icon.
 - **Window switcher:** niri's own (Alt+Tab, Mod+Tab: live previews),
   themed by qshell through a generated include: the highlight in the
   accent, following light/dark.
@@ -224,6 +228,7 @@ can run next to the installed one
 | CPU, memory, temperature | `FileView` on `/proc`, `/sys` | native |
 | Backlight | read: `FileView` on sysfs, re-read on `udevadm monitor` events; write: `brightnessctl` | sysfs has no inotify; QML has no udev or logind API |
 | Disk | `df` via `Process`, every 60 s | QML has no `statvfs` |
+| Internet IP | Qt QML plugin linked to the `internet_ip_checker` Rust library | runs outside the QML thread |
 | AI agents | `ps -C claude,codex,opencode,node,node-MainThread` and `readlink /proc/<pid>/cwd` via `Process`, every 5 s | QML cannot list `/proc` |
 | Network | route, signal, counters: `FileView` on `/proc/net/*`; SSID: `iw dev <if> link`; changes: `ip monitor route link` | `Quickshell.Networking` needs NetworkManager |
 | Wi-Fi control | iwd over D-Bus (`busctl --json`); iwgtk for networks that need a passphrase | same |

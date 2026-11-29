@@ -17,6 +17,7 @@ BarButton {
     open: panel.visible
     accessibleName: "AI agents"
     Accessible.description: count > 0 ? count + " running" : "none running"
+    Component.onDestruction: panel.dismiss()
     onClicked: {
         Services.Agents.refresh();
         Menus.toggle(panel);

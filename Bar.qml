@@ -1,10 +1,11 @@
 // The bar on one screen: one full-width frosted strip along the top edge.
 // Left: workspace groups; center: clock; right: tray, layout, automation,
-// AI agents, system values, status, notifications.
+// AI agents, Internet IP, system values, status, notifications.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import qs
 import qs.components
 import qs.modules
 import qs.services as Services
@@ -103,7 +104,15 @@ PanelWindow {
 
         AutomationIndicator {}
 
-        AgentsButton {}
+        Loader {
+            active: Config.ready && Config.values.widgets.agents.enabled
+            sourceComponent: AgentsButton {}
+        }
+
+        Loader {
+            active: Services.InternetIp.enabled
+            sourceComponent: InternetIpButton {}
+        }
 
         Rectangle {
             Layout.preferredWidth: 1
