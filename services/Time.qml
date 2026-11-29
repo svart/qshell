@@ -24,8 +24,9 @@ Singleton {
     readonly property var addedIds: Config.values.clock.zones
     property string zoneTabText: ""
     property string isoText: ""
+    readonly property var countryNames: Tz.parseCountryNames(isoText)
     // Zones to choose from: [{ id, city, country }] by city.
-    readonly property var catalog: Tz.parseZoneTab(zoneTabText, isoText)
+    readonly property var catalog: Tz.parseZoneTab(zoneTabText, countryNames)
     // { id: minutes } for the added zones; added ids tzdata does not have.
     property var offsets: ({})
     property var missing: []

@@ -52,6 +52,8 @@ TestCase {
     readonly property string zoneTab: "# comment\nRU\t+5545+03735\tEurope/Moscow\tMSK+00 - Moscow area\n" + "AR\t-3436-05827\tAmerica/Argentina/Buenos_Aires\tBuenos Aires (BA, CF)\n" + "AQ\t-7750+16636\tAntarctica/McMurdo\tNew Zealand time\n" + "NP\t+2743+08519\tAsia/Kathmandu\n"
     readonly property string iso: "# comment\nRU\tRussia\nAR\tArgentina\nNP\tNepal\n"
 
+    readonly property var countryNames: Tz.parseCountryNames(iso)
+
     function test_cityName() {
         compare(Tz.cityName("Europe/Moscow"), "Moscow");
         compare(Tz.cityName("America/Argentina/Buenos_Aires"), "Buenos Aires");
@@ -59,13 +61,13 @@ TestCase {
     }
 
     function test_parseZoneTab() {
-        compare(Tz.parseZoneTab(zoneTab, iso), [
+        compare(Tz.parseZoneTab(zoneTab, countryNames), [
             { id: "America/Argentina/Buenos_Aires", city: "Buenos Aires", country: "Argentina" },
             { id: "Asia/Kathmandu", city: "Kathmandu", country: "Nepal" },
             { id: "Europe/Moscow", city: "Moscow", country: "Russia" },
             { id: "Etc/UTC", city: "UTC", country: "" }
         ], "by city, UTC added, Antarctica left out");
-        compare(Tz.parseZoneTab("", ""), [{ id: "Etc/UTC", city: "UTC", country: "" }], "no files");
+        compare(Tz.parseZoneTab("", {}), [{ id: "Etc/UTC", city: "UTC", country: "" }], "no files");
     }
 
     function test_parseOffset() {
@@ -85,7 +87,7 @@ TestCase {
     }
 
     function test_describe() {
-        const catalog = Tz.parseZoneTab(zoneTab, iso);
+        const catalog = Tz.parseZoneTab(zoneTab, countryNames);
         const z = Tz.describe(["Europe/Moscow", "Asia/Tokyo"], catalog, { "Europe/Moscow": 180 });
         compare(z[0], { id: "Europe/Moscow", city: "Moscow", country: "Russia", offsetMinutes: 180 });
         compare(z[1].city, "Tokyo", "a zone not in the catalog still has a city");
@@ -123,7 +125,7 @@ TestCase {
     }
 
     function test_search() {
-        const catalog = Tz.parseZoneTab(zoneTab, iso);
+        const catalog = Tz.parseZoneTab(zoneTab, countryNames);
         const offsets = { "Asia/Kathmandu": 345 };
         const ids = q => Tz.search(q, catalog, offsets, []).map(z => z.id);
         compare(ids("").length, catalog.length, "an empty query lists every zone");
@@ -139,7 +141,7 @@ TestCase {
 
     function test_search_cityPrefixFirst() {
         // "u": only UTC starts with it; the others contain it.
-        const catalog = Tz.parseZoneTab(zoneTab, iso);
+        const catalog = Tz.parseZoneTab(zoneTab, countryNames);
         compare(Tz.search("u", catalog, {}, []).map(z => z.city), ["UTC", "Buenos Aires", "Kathmandu", "Moscow"]);
     }
 

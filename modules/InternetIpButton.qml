@@ -10,13 +10,14 @@ BarButton {
 
     readonly property var result: Services.InternetIp.result
     readonly property string flag: result?.flag ?? ""
+    readonly property string countryName: Services.InternetIp.countryName
     readonly property string error: Services.InternetIp.unavailable ? "Internet IP backend is unavailable. Build it with make build-internet-ip." : result?.error ?? ""
     readonly property string status: error || (result?.ip ? "Public IPv4 available" : "Checking public IPv4…")
 
     padding: 8
     open: panel.visible
     accessibleName: "Internet IP"
-    Accessible.description: status
+    Accessible.description: countryName || status
     onClicked: Menus.toggle(panel)
     Component.onDestruction: panel.dismiss()
 
@@ -57,6 +58,15 @@ BarButton {
                 color: Theme.textSecondary
                 tabular: true
             }
+        }
+
+        UiText {
+            Layout.fillWidth: true
+            visible: root.countryName !== ""
+            text: root.flag + " " + root.countryName
+            font.pixelSize: Theme.panelSmallSize
+            color: Theme.textSecondary
+            wrapMode: Text.WordWrap
         }
 
         Rectangle {
@@ -147,7 +157,7 @@ BarButton {
         hovered: root.containsMouse
 
         TooltipText {
-            text: root.error ? "Internet IP check failed" : "Internet IP"
+            text: root.error ? "Internet IP check failed" : root.countryName || "Internet IP"
         }
     }
 }

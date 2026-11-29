@@ -11,6 +11,14 @@ Singleton {
     readonly property bool unavailable: backend.status === Loader.Error
     readonly property var nativeBackend: backend.item
     property var result: null
+    readonly property string countryName: {
+        // The backend returns the ISO code as two regional indicators.
+        const flag = result?.flag ?? "";
+        if (!/^[\uD83C][\uDDE6-\uDDFF][\uD83C][\uDDE6-\uDDFF]$/.test(flag))
+            return "";
+        const code = String.fromCharCode(flag.charCodeAt(1) - 0xDDE6 + 65, flag.charCodeAt(3) - 0xDDE6 + 65);
+        return Time.countryNames[code] ?? code;
+    }
     property bool checking: false
     property bool discardResult: false
 

@@ -131,7 +131,9 @@ icon) stays a floating card.
 
 ### Internet IP
 
-The dropdown shows the public IPv4 address, the responding host, and
+Hover over the flag to see the detected country. The dropdown shows the
+country flag and name below the public IPv4 address when GeoIP data is
+available. It also shows the responding host and
 its DNS, TCP, TLS, HTTP, and total timings. The local completion time
 appears next to the responding host. A dash marks an unavailable phase.
 A failed check shows an error message and the completion time.
