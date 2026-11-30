@@ -62,8 +62,9 @@ icon) stays a floating card.
   number, or click the single marked day again to clear it.
 - A short dash under a date means there is an event in a calendar visible
   in GNOME Calendar. The agenda shows today by default and follows a
-  single selected date. Selecting a range hides the agenda. Event times
-  use the laptop's local time zone.
+  single selected date. For a range, the dropdown shows the number of
+  selected days, including both endpoints, in place of the agenda.
+  Event times use the laptop's local time zone.
 - "Open Calendar": starts `gnome-calendar`.
 
 ### System activity [`modules/SystemPanel.qml`]

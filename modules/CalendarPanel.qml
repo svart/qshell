@@ -314,6 +314,14 @@ Dropdown {
         color: Theme.glassBorder
     }
 
+    UiText {
+        Layout.fillWidth: true
+        visible: root.markFirst < root.markLast
+        text: qsTr("%1 days selected").arg(root.markLast - root.markFirst + 1)
+        font.pixelSize: Theme.panelTextSize
+        font.weight: Font.DemiBold
+    }
+
     ColumnLayout {
         id: agenda
 
@@ -395,7 +403,6 @@ Dropdown {
 
     Rectangle {
         Layout.fillWidth: true
-        visible: agenda.visible
         implicitHeight: 1
         color: Theme.glassBorder
     }
