@@ -23,11 +23,23 @@ Rectangle {
             smooth: true
         }
 
+        Image {
+            id: cloudTexture
+
+            visible: false
+            source: Services.EarthClouds.source
+            asynchronous: true
+            retainWhileLoading: true
+            smooth: true
+        }
+
         ShaderEffect {
             readonly property var sun: Services.Solar.sun
             readonly property real sunLatitude: sun ? sun.latitude * Math.PI / 180 : 0
             readonly property real sunLongitude: sun ? sun.longitude * Math.PI / 180 : 0
             readonly property color shadeColor: Theme.earthShade
+            readonly property Item clouds: cloudTexture
+            readonly property real cloudOpacity: cloudTexture.status === Image.Ready ? Theme.earthCloudOpacity : 0
 
             anchors.fill: parent
             fragmentShader: "../assets/earth/shade.frag.qsb"
@@ -47,21 +59,33 @@ Rectangle {
     }
 
     Rectangle {
-        visible: root.showDetails && Services.Solar.hasLocation
+        visible: root.showDetails && (Services.Solar.hasLocation || Services.EarthClouds.fresh)
         anchors.left: parent.left
         anchors.bottom: parent.bottom
         anchors.margins: Theme.earthLabelMargin
-        width: times.implicitWidth + 2 * Theme.earthLabelMargin
-        height: times.implicitHeight + Theme.earthLabelMargin
+        width: details.implicitWidth + 2 * Theme.earthLabelMargin
+        height: details.implicitHeight + Theme.earthLabelMargin
         color: Theme.earthLabelFill
         radius: height / 2
 
-        UiText {
-            id: times
+        Column {
+            id: details
 
             anchors.centerIn: parent
-            color: Theme.earthLabel
-            text: Services.Solar.times
+            spacing: 3
+
+            UiText {
+                visible: Services.Solar.hasLocation
+                color: Theme.earthLabel
+                text: Services.Solar.times
+            }
+
+            UiText {
+                visible: Services.EarthClouds.fresh
+                color: Theme.earthLabel
+                font.pixelSize: Theme.settingsSmallSize
+                text: "Clouds · " + Services.EarthClouds.ageText + " · " + Services.EarthClouds.attribution
+            }
         }
     }
 }

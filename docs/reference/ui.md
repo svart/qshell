@@ -252,7 +252,13 @@ Pages:
 - **Wallpaper** (with the wallpaper feature on): **Earth wallpaper** shows
   the full world map with a day–night boundary that updates every minute.
   Enter latitude and longitude to mark a place and show its sunrise and
-  sunset. The image picker shows every picture (jpg,
+  sunset. **Satellite clouds** adds a separate cloud layer and shows
+  when QShell cached the image. After a failed download, a fresh cached
+  image stays visible until it expires. The feed blends infrared and
+  visible satellite observations. It updates every three hours, allows
+  gaps, and QShell fades it out toward the poles. Contains modified
+  EUMETSAT data, via [Live Cloud Maps](https://github.com/matteason/live-cloud-maps).
+  The image picker shows every picture (jpg,
   png, webp) in the default wallpaper's folder (`~/Pictures/walls`) as a
   16:9 thumbnail, 3 per row, by name; new files show up by themselves. The
   one in use has an accent border and a check. A click sets it on every
@@ -263,7 +269,7 @@ Pages:
 
 ## Lock screen [`lock.qml`, `modules/LockView.qml`]
 
-On every screen: the wallpaper, blurred and dimmed; a lock icon; the
+On every screen: the selected static wallpaper, blurred and dimmed; a lock icon; the
 password field.
 
 | Element | Behavior |

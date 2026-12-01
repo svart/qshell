@@ -1024,6 +1024,14 @@ Singleton {
                                         ? Services.Solar.times + "  (system time)"
                                         : "Enter both coordinates to show a pin and its sunrise and sunset."
                                 }
+
+                                SwitchRow {
+                                    key: "wallpaper.clouds"
+                                    title: "Satellite clouds"
+                                    description: Services.EarthClouds.active
+                                        ? Services.EarthClouds.status + ". " + Services.EarthClouds.attribution + "."
+                                        : "Download a cloud image when online."
+                                }
                             }
 
                             Note {

@@ -46,6 +46,14 @@ pin and calculate solar times. The desktop and overview use the bundled
 [Blue Marble map](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/)
 from Reto Stöckli, NASA Earth Observatory.
 
+Set `wallpaper.clouds` to `true` to fetch the optional satellite layer
+while Earth mode is active. The default is `false`. QShell sends the same
+image request for all locations. It keeps one validated image in
+`$XDG_CACHE_HOME/qshell/earth-clouds.png` (defaults under `~/.cache`),
+checks for a new frame hourly, and retries failed requests every five
+minutes. Cached frames expire after 12 hours from the first successful
+download of that frame.
+
 ## Environment variables
 
 Read once at start (`Features.qml`). Every feature is on unless its

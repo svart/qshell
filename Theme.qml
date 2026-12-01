@@ -283,6 +283,7 @@ Singleton {
     readonly property color earthPin: "#ffd16b"
     readonly property int earthLabelMargin: 16
     readonly property int earthPinSize: 13
+    readonly property real earthCloudOpacity: 0.82
     readonly property real wallpaperBackdropBlur: 1.0
     readonly property real wallpaperBackdropDim: 0.25
     // Popup time when the app gives none; critical stays until dismissed.
