@@ -14,6 +14,17 @@ its risk.
 
 Both `make` targets hot-reload on save. Stop them with Ctrl-C.
 
+## Rebuild the Earth wallpaper shader
+
+The compiled shader ships beside its source, so QShell can draw the map
+on first launch without build tools or a network connection. After editing
+the GLSL, run Qt 6's shader baker from the repository root:
+
+```sh
+/usr/lib/qt6/bin/qsb --glsl '100 es,120,150' \
+  -o assets/earth/shade.frag.qsb assets/earth/shade.frag
+```
+
 ## Test a risky change in a scratch copy
 
 Use a copy outside the repo and temporary folders, so the daily shell,

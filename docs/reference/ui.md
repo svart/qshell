@@ -249,11 +249,15 @@ Pages:
   Each selected app remembers placement.
   **Open floating** controls how its new windows open. The trash button
   removes an app from the list.
-- **Wallpaper** (with the wallpaper feature on): every picture (jpg,
+- **Wallpaper** (with the wallpaper feature on): **Earth wallpaper** shows
+  the full world map with a day–night boundary that updates every minute.
+  Enter latitude and longitude to mark a place and show its sunrise and
+  sunset. The image picker shows every picture (jpg,
   png, webp) in the default wallpaper's folder (`~/Pictures/walls`) as a
   16:9 thumbnail, 3 per row, by name; new files show up by themselves. The
   one in use has an accent border and a check. A click sets it on every
-  screen and saves it (as IPC `wallpaper set`). Thumbnails come from the
+  screen, switches back to the picture, and saves it (as IPC
+  `wallpaper set`). Thumbnails come from the
   file manager's cache (`~/.cache/thumbnails/x-large`, `large`) when there,
   else from the picture.
 

@@ -117,7 +117,11 @@ with no password for local `wheel` users.
 - **OSD:** volume, brightness, microphone mute; shown only when a niri key
   bind calls it over IPC; notification popups move down while it shows.
 - **Wallpaper:** on every screen, cropped to fill; set and saved over IPC;
-  a blurred, dimmed copy in niri's overview backdrop.
+  a blurred, dimmed copy in niri's overview backdrop. An optional Earth
+  mode uses a bundled world map and the system clock to show day and night
+  offline. Configured coordinates mark a location and show sunrise and
+  sunset. Optional satellite clouds use a bounded cache and disappear
+  when it expires.
 - **Light and dark:** the system color scheme
   (`org.gnome.desktop.interface color-scheme`) is the mode: the control
   center tile and IPC write it, so apps that follow the system (Firefox,

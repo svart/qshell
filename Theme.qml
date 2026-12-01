@@ -276,6 +276,13 @@ Singleton {
     // set <path>` replaces it. The overview backdrop is a blurred, dimmed
     // copy (niri layer-rule place-within-backdrop on "qshell-backdrop").
     readonly property string wallpaper: "~/Pictures/walls/vladstudio_plants_4096x2160.jpg"
+    readonly property color earthBackground: "#080f19"
+    readonly property color earthShade: "#020817"
+    readonly property color earthLabel: "#ecf4ff"
+    readonly property color earthLabelFill: "#dd0d1624"
+    readonly property color earthPin: "#ffd16b"
+    readonly property int earthLabelMargin: 16
+    readonly property int earthPinSize: 13
     readonly property real wallpaperBackdropBlur: 1.0
     readonly property real wallpaperBackdropDim: 0.25
     // Popup time when the app gives none; critical stays until dismissed.

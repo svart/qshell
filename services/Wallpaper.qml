@@ -56,6 +56,8 @@ Singleton {
                 return;
             }
             root.chosen = root.pending;
+            if (Config.values.wallpaper.earth)
+                Config.set("wallpaper.earth", false);
             state.setText(WallpaperLib.serializeState(root.pending));
         }
     }

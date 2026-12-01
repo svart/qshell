@@ -35,8 +35,8 @@ For a `make run` instance use `qs -p <repo> ipc …`.
 | `osd` | `volume`, `brightness`, `mic` | show the OSD for that value | `services/Osd.qml` |
 | `appearance` | `setMode <dark\|light>` | set the system color scheme (`prefer-dark` / `default`); other values are ignored | `Appearance.qml` |
 | | `toggle` | switch between dark and light | |
-| `wallpaper` | `set <path>` | check, apply and save an absolute or `~/` path; returns a status line | `services/Wallpaper.qml` |
-| | `get` | return the current path | |
+| `wallpaper` | `set <path>` | check, apply and save an absolute or `~/` path; a successful selection turns off Earth mode | `services/Wallpaper.qml` |
+| | `get` | return the selected static image path | |
 | `media` | `playPause`, `next`, `previous` | act on the player the Control Center shows (playing, else paused with a track); returns false if there is none or it cannot | `services/Media.qml` |
 | `keepawake` | `toggle`, `get` | Keep Awake on/off (returns the new state) | `services/KeepAwake.qml` |
 | `settings` | `open`, `close`, `toggle` | the settings window | `services/Settings.qml` |

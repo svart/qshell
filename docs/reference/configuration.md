@@ -38,6 +38,14 @@ address. To provide country data on a fresh setup, place the
 [DB-IP country IPv4 MMDB](https://github.com/sapics/ip-location-db/releases/latest)
 at that cache path. QShell reads the database locally.
 
+The **Wallpaper** page stores the Earth mode in `wallpaper.earth` (off
+by default). Set `wallpaper.latitude` to a number from −90 to 90 and
+`wallpaper.longitude` from −180 to 180, with north and east positive.
+Each defaults to `null`. QShell uses both coordinates together to show the
+pin and calculate solar times. The desktop and overview use the bundled
+[Blue Marble map](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/)
+from Reto Stöckli, NASA Earth Observatory.
+
 ## Environment variables
 
 Read once at start (`Features.qml`). Every feature is on unless its

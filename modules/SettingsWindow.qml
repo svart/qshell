@@ -158,7 +158,7 @@ Singleton {
         id: thumb
 
         required property string filePath
-        readonly property bool current: Services.Wallpaper.path === filePath
+        readonly property bool current: !Services.Solar.active && Services.Wallpaper.path === filePath
         readonly property var sources: Services.Wallpaper.thumbnailSources(filePath)
         // The source tried now; a missing one moves on to the next.
         property int tried: 0
@@ -218,6 +218,67 @@ Singleton {
                 size: 14
                 color: Theme.accentText
             }
+        }
+    }
+
+    component CoordinateField: ColumnLayout {
+        id: field
+
+        required property string label
+        required property string key
+        required property real limit
+        readonly property var value: ConfigLib.get(Config.values, key)
+        readonly property string input: entry.text.trim()
+        readonly property bool valid: input === "" ||
+            (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(input) && Math.abs(Number(input)) <= limit)
+
+        Layout.fillWidth: true
+        Layout.alignment: Qt.AlignTop
+        spacing: 4
+
+        UiText {
+            text: field.label
+            font.pixelSize: Theme.settingsTextSize
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: Theme.settingsRowHeight
+            radius: 10
+            color: Theme.groupFill
+            border.width: 1
+            border.color: entry.activeFocus ? Theme.accentOutline : Theme.glassBorder
+
+            TextInput {
+                id: entry
+
+                anchors.fill: parent
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
+                verticalAlignment: TextInput.AlignVCenter
+                clip: true
+                selectByMouse: true
+                maximumLength: 16
+                color: Theme.text
+                selectionColor: Theme.accent
+                selectedTextColor: Theme.accentText
+                font.family: Theme.uiFontFamily
+                font.pixelSize: Theme.settingsTextSize
+                Accessible.name: field.label
+                text: field.value === null ? "" : String(field.value)
+                onEditingFinished: {
+                    if (field.valid) {
+                        const next = field.input === "" ? null : Number(field.input);
+                        if (next !== field.value)
+                            Config.set(field.key, next);
+                    }
+                }
+            }
+        }
+
+        Note {
+            visible: !field.valid
+            text: "Enter a number from " + (-field.limit) + " to " + field.limit + "."
         }
     }
 
@@ -929,6 +990,40 @@ Singleton {
 
                             PageTitle {
                                 text: "Wallpaper"
+                            }
+
+                            SwitchRow {
+                                key: "wallpaper.earth"
+                                title: "Earth wallpaper"
+                                description: "Show the current day and night zones."
+                            }
+
+                            Group {
+                                visible: Services.Solar.active
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 12
+                                    uniformCellSizes: true
+
+                                    CoordinateField {
+                                        label: "Latitude"
+                                        key: "wallpaper.latitude"
+                                        limit: 90
+                                    }
+
+                                    CoordinateField {
+                                        label: "Longitude"
+                                        key: "wallpaper.longitude"
+                                        limit: 180
+                                    }
+                                }
+
+                                Note {
+                                    text: Services.Solar.hasLocation
+                                        ? Services.Solar.times + "  (system time)"
+                                        : "Enter both coordinates to show a pin and its sunrise and sunset."
+                                }
                             }
 
                             Note {

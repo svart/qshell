@@ -61,6 +61,7 @@ imported as `import qs.services as Services`.
 | `CapsLock` (lock screen) | `/sys/class/leds/*::capslock/brightness` | every 200 ms | — | — |
 | `Temperature` | thermal zone `x86_pkg_temp`, found with `grep` at start; threshold from `Config` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
 | `Time` | `SystemClock`; tzdata `zone.tab`, `iso3166.tab`; `date +%z` per zone; zones from `Config` | every minute (offsets of the added zones too); all offsets on `loadCatalogOffsets()` | — (bar zone and calendar zones) | `lib/tz.js` |
+| `Solar` | wallpaper settings and `Time.now` | every minute for illumination, each civil day for sunrise and sunset | subsolar point and solar times | `lib/solar.js` |
 | `Wallpaper` | `Theme.wallpaper`, `wallpaper.json` | on IPC | IPC `wallpaper`; the folder to choose from, thumbnail sources | `lib/wallpaper.js` |
 | `Settings` | — | — | settings window open, page; IPC `settings` | — |
 | `NiriTheme` | `Theme` (light/dark) and Window placement settings | on change | writes `niri.kdl` for niri's switcher and opening rules | `lib/niritheme.js`, `lib/windowplacement.js` |
@@ -90,7 +91,7 @@ imported as `import qs.services as Services`.
 | `NotificationPopups`, `NotificationCenter` | own layers | Notifications, Osd |
 | `Osd` | own layer | Osd, Audio, Backlight |
 | `PolkitDialog` | own layer | Polkit |
-| `Wallpaper` | background layer, overview backdrop | Wallpaper |
+| `Wallpaper`, `EarthWallpaper` | background layer, overview backdrop | Wallpaper, Solar |
 | `LockView` | each screen of the lock screen (in `lock.qml`) | Auth, Faillock, CapsLock, Niri, Xkb, Wallpaper |
 | `SettingsWindow` (singleton) | own window; open and page from `Services.Settings` | Settings, Config, Idle, Time, Wallpaper, IconFiles |
 | `Launcher`, `LauncherCard` | own layer on the focused screen (the window); the card in it is a plain Item, so a preview can render it | Launcher, IconFiles |

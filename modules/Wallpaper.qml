@@ -5,6 +5,7 @@
 // surfaces, so the compositor does not (see Menus.qml).
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import qs
@@ -39,9 +40,16 @@ Variants {
                 onPressed: Menus.close()
             }
 
-            Image {
+            Loader {
                 anchors.fill: parent
-                source: screenScope.source
+                active: Services.Solar.active
+                sourceComponent: EarthWallpaper {}
+            }
+
+            Image {
+                visible: !Services.Solar.active
+                anchors.fill: parent
+                source: visible ? screenScope.source : ""
                 fillMode: Image.PreserveAspectCrop
                 sourceSize.width: screenScope.modelData.width * screenScope.modelData.devicePixelRatio
                 sourceSize.height: screenScope.modelData.height * screenScope.modelData.devicePixelRatio
@@ -67,9 +75,27 @@ Variants {
                 WlrLayershell.namespace: "qshell-backdrop"
                 color: "black"
 
-                BlurredWallpaper {
+                Loader {
                     anchors.fill: parent
-                    source: screenScope.source
+                    active: Services.Solar.active
+                    sourceComponent: EarthWallpaper {
+                        showDetails: false
+                        layer.enabled: true
+                        layer.textureSize: Qt.size(Math.max(1, width / 4), Math.max(1, height / 4))
+                        layer.effect: MultiEffect {
+                            blurEnabled: true
+                            blur: Theme.wallpaperBackdropBlur
+                            blurMax: 64
+                            brightness: -Theme.wallpaperBackdropDim
+                            autoPaddingEnabled: false
+                        }
+                    }
+                }
+
+                BlurredWallpaper {
+                    visible: !Services.Solar.active
+                    anchors.fill: parent
+                    source: visible ? screenScope.source : ""
                 }
 
                 MouseArea {
