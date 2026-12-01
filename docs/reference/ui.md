@@ -252,7 +252,9 @@ Pages:
 - **Wallpaper** (with the wallpaper feature on): **Earth wallpaper** shows
   the full world map with a day–night boundary that updates every minute.
   Enter latitude and longitude to mark a place and show its sunrise and
-  sunset. **Satellite clouds** adds a separate cloud layer and shows
+  sunset. The time zone defaults to system time. Choose another zone
+  from those added on the **Clock** page. **Satellite clouds** adds a
+  separate cloud layer and shows
   when QShell cached the image. After a failed download, a fresh cached
   image stays visible until it expires. The feed blends infrared and
   visible satellite observations. It updates every three hours, allows

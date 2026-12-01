@@ -1019,9 +1019,22 @@ Singleton {
                                     }
                                 }
 
+                                DropdownRow {
+                                    visible: Services.Solar.hasLocation
+                                    title: "Sunrise and sunset time zone"
+                                    description: "Add more time zones on the Clock page."
+                                    current: Services.Solar.settings.timeZone
+                                    options: {
+                                        const zones = Config.values.clock.zones;
+                                        const ids = current === "local" || zones.includes(current) ? zones : zones.concat([current]);
+                                        return [{ key: "local", label: "System time" }].concat(ids.map(id => ({ key: id, label: id })));
+                                    }
+                                    onSelected: key => Config.set("wallpaper.timeZone", key)
+                                }
+
                                 Note {
                                     text: Services.Solar.hasLocation
-                                        ? Services.Solar.times + "  (system time)"
+                                        ? Services.Solar.times
                                         : "Enter both coordinates to show a pin and its sunrise and sunset."
                                 }
 

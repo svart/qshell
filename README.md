@@ -57,7 +57,8 @@ systemd (`niri-session`, or the niri entry of a display manager).
 
    For the launcher's Files tab, install `localsearch tinysparql python-gobject xdg-utils`
    and run LocalSearch in your user session.
-   Satellite clouds in the Earth wallpaper use `python` and `coreutils`.
+   Satellite clouds and named solar time zones in the Earth wallpaper use
+   `python` and `coreutils`. Named zones use the system `tzdata`.
    The calendar agenda uses `python-gobject` with GNOME Calendar's
    `evolution-data-server` dependency.
    `iwgtk` (for Wi-Fi networks that need a passphrase) is in the AUR.

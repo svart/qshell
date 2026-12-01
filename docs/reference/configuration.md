@@ -42,7 +42,9 @@ The **Wallpaper** page stores the Earth mode in `wallpaper.earth` (off
 by default). Set `wallpaper.latitude` to a number from −90 to 90 and
 `wallpaper.longitude` from −180 to 180, with north and east positive.
 Each defaults to `null`. QShell uses both coordinates together to show the
-pin and calculate solar times. The desktop and overview use the bundled
+pin and calculate solar times. `wallpaper.timeZone` defaults to `"local"`
+for system time and also accepts an installed IANA time zone name such
+as `"America/New_York"`. The desktop and overview use the bundled
 [Blue Marble map](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/)
 from Reto Stöckli, NASA Earth Observatory.
 

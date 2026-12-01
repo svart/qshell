@@ -40,7 +40,7 @@ matching value or control does not work.
 | `qs` | `quickshell` | everything |
 | `timeout`, `tail`, `sh` | `coreutils`, `bash` | `Services.Automation`: bounded nested-desktop title queries; `Services.KeepAwake`: the lid inhibitor lives only as long as the shell |
 | `niri msg` | `niri` | `Services.Niri` actions; the launcher starts apps with `niri msg action spawn` |
-| `python3`, `timeout` | `python`, `coreutils` | Optional Earth wallpaper cloud downloads |
+| `python3`, `timeout`, IANA time zone files | `python`, `coreutils`, `tzdata` | Optional Earth wallpaper cloud downloads and named solar time zones |
 | `python3`, `xdg-open` | `python-gobject`, `tinysparql`, `xdg-utils` | Files tab; the helper queries LocalSearch through TinySPARQL, and niri spawns `xdg-open` for the selected path |
 | `iw` | `iw` | `Services.Network` (SSID, signal) |
 | `ip` | `iproute2` | `Services.Network` (change events) |

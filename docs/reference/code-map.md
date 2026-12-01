@@ -62,7 +62,7 @@ imported as `import qs.services as Services`.
 | `Temperature` | thermal zone `x86_pkg_temp`, found with `grep` at start; threshold from `Config` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |
 | `Time` | `SystemClock`; tzdata `zone.tab`, `iso3166.tab`; `date +%z` per zone; zones from `Config` | every minute (offsets of the added zones too); all offsets on `loadCatalogOffsets()` | — (bar zone and calendar zones) | `lib/tz.js` |
 | `EarthClouds` | `wallpaper.clouds`, cache and Live Cloud Maps | hourly while enabled, five minutes after a failure | cached image URL and status | `scripts/earth-clouds.py` |
-| `Solar` | wallpaper settings and `Time.now` | every minute for illumination, each civil day for sunrise and sunset | subsolar point and solar times | `lib/solar.js` |
+| `Solar` | wallpaper settings and `Time.now` | every minute for illumination, each civil day for sunrise and sunset | subsolar point and solar times | `lib/solar.js`, `scripts/earth-timezone.py` |
 | `Wallpaper` | `Theme.wallpaper`, `wallpaper.json` | on IPC | IPC `wallpaper`; the folder to choose from, thumbnail sources | `lib/wallpaper.js` |
 | `Settings` | — | — | settings window open, page; IPC `settings` | — |
 | `NiriTheme` | `Theme` (light/dark) and Window placement settings | on change | writes `niri.kdl` for niri's switcher and opening rules | `lib/niritheme.js`, `lib/windowplacement.js` |
