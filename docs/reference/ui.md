@@ -251,8 +251,8 @@ Pages:
   removes an app from the list.
 - **Wallpaper** (with the wallpaper feature on): **Earth wallpaper** shows
   the full world map with a day–night boundary that updates every minute.
-  Enter latitude and longitude to mark a place and show its sunrise and
-  sunset. The time zone defaults to system time. Choose another zone
+  Enter latitude and longitude to mark a place with a blue pin and show
+  its sunrise and sunset. The time zone defaults to system time. Choose another zone
   from those added on the **Clock** page. **Satellite clouds** adds a
   separate cloud layer and shows
   when QShell cached the image. After a failed download, a fresh cached

@@ -280,9 +280,12 @@ Singleton {
     readonly property color earthShade: "#020817"
     readonly property color earthLabel: "#ecf4ff"
     readonly property color earthLabelFill: "#dd0d1624"
-    readonly property color earthPin: "#ffd16b"
+    readonly property color earthPin: "#2582f2"
+    readonly property color earthPinEdge: "#cce8ff"
+    readonly property color earthPinCenter: "#f4faff"
     readonly property int earthLabelMargin: 16
-    readonly property int earthPinSize: 13
+    readonly property int earthPinWidth: 24
+    readonly property int earthPinHeight: 34
     readonly property real earthCloudOpacity: 0.82
     readonly property real wallpaperBackdropBlur: 1.0
     readonly property real wallpaperBackdropDim: 0.25
