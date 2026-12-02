@@ -357,41 +357,6 @@ Singleton {
         }
     }
 
-    // Title and description, then a segmented choice across the full width.
-    component ChoiceRow: ColumnLayout {
-        id: choiceRow
-
-        property string title: ""
-        property string description: ""
-        property var options: []
-        property string current: ""
-        signal selected(string key)
-
-        Layout.fillWidth: true
-        spacing: 6
-
-        UiText {
-            Layout.fillWidth: true
-            text: choiceRow.title
-            font.pixelSize: Theme.settingsTextSize
-        }
-
-        Note {
-            visible: choiceRow.description !== ""
-            text: choiceRow.description
-        }
-
-        Segmented {
-            Layout.fillWidth: true
-            implicitHeight: Theme.settingsRowHeight
-            fontSize: Theme.settingsSmallSize
-            options: choiceRow.options
-            accessibleName: choiceRow.title
-            current: choiceRow.current
-            onSelected: key => choiceRow.selected(key)
-        }
-    }
-
     // Title and description on the left; on the right a button with the
     // current option that opens the list of options (the window's
     // choiceLayer, through root.choice).
@@ -534,7 +499,7 @@ Singleton {
 
     // A threshold for one config key: presets and the value in use; values
     // that would break the warning/critical order are disabled.
-    component ThresholdRow: ChoiceRow {
+    component ThresholdRow: DropdownRow {
         id: thresholdRow
 
         property string key: ""
@@ -1473,7 +1438,7 @@ Singleton {
                             }
 
                             Note {
-                                text: "Where the bar and the status button change color. A choice that would put the warning past the critical value is not offered."
+                                text: "Where the bar and the status button change color. The dropdowns disable choices that would break the warning and critical order."
                             }
 
                             SectionTitle {
@@ -1612,6 +1577,8 @@ Singleton {
 
                                 width: parent.width
                                 height: Theme.settingsRowHeight
+                                enabled: modelData.enabled !== false
+                                opacity: enabled ? 1 : Theme.settingsDisabledOpacity
                                 hoverEnabled: true
                                 onClicked: {
                                     choiceLayer.row.selected(modelData.key);
@@ -1622,6 +1589,8 @@ Singleton {
                                 Accessible.checkable: true
                                 Accessible.checked: isCurrent
                                 Accessible.onPressAction: {
+                                    if (!option.enabled)
+                                        return;
                                     choiceLayer.row.selected(modelData.key);
                                     root.choice = null;
                                 }

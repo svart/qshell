@@ -232,10 +232,10 @@ Pages:
   of every tzdata city with its country and current offset. Click a city
   and Add, double-click it, or press Enter (the pick, else the first
   match). Cancel, Escape or a click outside closes it.
-- **Thresholds**: temperature yellow and red at; disk yellow and red at; battery
-  blink on white and on red at (on battery power). Presets, or a value set
-  by hand in `config.json`; a preset that would put the warning past the
-  critical value is disabled.
+- **Thresholds**: dropdowns for the warning and critical values for
+  temperature, disk use, and battery charge. Each dropdown includes presets
+  and any current value set by hand in `config.json`. Choices that would
+  break the warning and critical order are disabled.
 - **Appearance**: an Opacity slider for the glass (bar, dropdowns, menus,
   tooltips, notifications, launcher): 0 % clear, 100 % solid, 50 % the
   default look; the change shows at once.
