@@ -32,7 +32,7 @@ Singleton {
     // The DropdownRow whose list is open, or null.
     property var choice: null
     readonly property string page: Services.Settings.page
-    // Labels and icons of Services.Settings.pages, in its order.
+    // Available pages, ordered by their sidebar labels.
     readonly property var pages: [
         {
             key: "idle",
@@ -70,6 +70,7 @@ Singleton {
             label: "Wallpaper"
         }
     ].filter(p => Services.Settings.pages.includes(p.key))
+        .sort((a, b) => a.label.localeCompare(b.label))
 
     // The bar shows this zone ("local" or an added zone). Only the bar's
     // display changes, not the system time.

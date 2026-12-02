@@ -212,7 +212,7 @@ Pages:
 | OSD [`modules/Osd.qml`] | volume, brightness or microphone mute, top right of the focused screen, for 1.5 s; only when called over IPC (key binds); never takes input |
 | Polkit dialog [`modules/PolkitDialog.qml`] | centered over a dimmed screen; Enter authenticates, Escape cancels; clicks outside do nothing |
 | Wallpaper [`modules/Wallpaper.qml`] | on every screen, cropped to fill; a blurred, dimmed copy in niri's overview backdrop; a press closes an open menu or dropdown |
-| Settings window [`modules/SettingsWindow.qml`] | a normal window (niri floats it by title); pages on the left; every change is saved to `config.json` at once; Escape closes; opens from the control center's gear, the launcher's Commands, IPC `settings` |
+| Settings window [`modules/SettingsWindow.qml`](../../modules/SettingsWindow.qml) | a normal window (niri floats it by title); pages appear alphabetically on the left; every change is saved to `config.json` at once; Escape closes; opens from the control center's gear, the launcher's Commands, IPC `settings` |
 
 ### Settings pages
 
