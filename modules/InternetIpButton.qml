@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import qs
 import qs.components
@@ -69,10 +70,49 @@ BarButton {
             wrapMode: Text.WordWrap
         }
 
-        Rectangle {
+        Item {
+            id: divider
+
+            // The button fits in the spacing around the divider.
             Layout.fillWidth: true
             implicitHeight: 1
-            color: Theme.divider
+
+            Rectangle {
+                width: parent.width - refreshButton.width - Theme.internetIpRefreshGap
+                height: parent.height
+                color: Theme.divider
+            }
+        }
+
+        // Use the overlay so the full button receives clicks outside the line.
+        overlay: Controls.Button {
+            id: refreshButton
+
+            x: divider.x + divider.width - width + Theme.panelPadding
+            y: divider.y + (divider.height - height) / 2 + Theme.panelPadding
+            width: Theme.internetIpRefreshSize
+            height: width
+            padding: 0
+            enabled: Services.InternetIp.canRefresh
+            hoverEnabled: true
+            Accessible.name: "Refresh public IP"
+            Accessible.description: Services.InternetIp.checking ? "Checking public IPv4" : ""
+            onClicked: Services.InternetIp.refresh()
+
+            background: Rectangle {
+                radius: height / 2
+                color: refreshButton.down ? Theme.pressed : refreshButton.hovered || refreshButton.visualFocus ? Theme.hover : Theme.tile
+            }
+
+            contentItem: Item {
+                Icon {
+                    anchors.centerIn: parent
+                    name: "restart"
+                    size: Theme.menuIconSize
+                    color: refreshButton.enabled ? Theme.text : Theme.textSecondary
+                    opacity: refreshButton.enabled ? 1 : 0.5
+                }
+            }
         }
 
         UiText {

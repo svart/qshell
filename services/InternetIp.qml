@@ -9,6 +9,7 @@ Singleton {
 
     readonly property bool enabled: Config.ready && Config.values.widgets.internetIp.enabled
     readonly property bool unavailable: backend.status === Loader.Error
+    readonly property bool canRefresh: enabled && !checking && backend.status === Loader.Ready
     readonly property var nativeBackend: backend.item
     property var result: null
     readonly property string countryName: {

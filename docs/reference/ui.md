@@ -130,7 +130,7 @@ icon) stays a floating card.
 - Updated every 5 s and on open. Refreshing values keeps the row controls
   in place, so the × stays highlighted under a stationary pointer.
 
-### Internet IP
+### Internet IP [`modules/InternetIpButton.qml`]
 
 Hover over the flag to see the detected country. The dropdown shows the
 country flag and name below the public IPv4 address when GeoIP data is
@@ -138,6 +138,9 @@ available. It also shows the responding host and
 its DNS, TCP, TLS, HTTP, and total timings. The local completion time
 appears next to the responding host. A dash marks an unavailable phase.
 A failed check shows an error message and the completion time.
+Click the refresh icon at the right end of the divider to start a check immediately.
+The button is disabled during a check and the previous result stays visible
+until the new check completes.
 
 ### Window menu [`modules/WindowMenu.qml`]
 
