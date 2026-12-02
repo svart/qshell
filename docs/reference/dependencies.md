@@ -15,6 +15,7 @@ qshell runs only under niri: it needs `$NIRI_SOCKET`.
 | `/sys/class/power_supply/AC*` | power helper's AC check |
 | the `/sys/class/thermal` zone of type `x86_pkg_temp` (Intel CPU package; zone 0 if none) | temperature |
 | a device in `/sys/class/backlight` | brightness |
+| `/proc/acpi/button/lid/LID/state` | [disable the brightness slider while the lid is closed](../../services/Backlight.qml); systems without this file leave the slider enabled |
 | a wireless interface managed by iwd | Wi-Fi |
 
 These paths are fixed in the services. On hardware without them, the

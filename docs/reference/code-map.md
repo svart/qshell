@@ -37,7 +37,7 @@ imported as `import qs.services as Services`.
 | `InternetIp` | [Qt plugin and Rust checker library](../../native/internet-ip) | once on enable, then on the configured interval | — | — |
 | `Agents` | `ps -C claude,codex,opencode,node,node-MainThread` (dsh and qwen by their scripts), `/proc/<pid>/cwd` | every 5 s while enabled; on dropdown open | `kill(pids)`: SIGTERM | `lib/agents.js` |
 | `Automation` | deskctl's `$XDG_RUNTIME_DIR/deskctl/stop` (exists) and `session.last` (Unix ms) via `FileView`; nested desktops from `Niri` (windows with app_id `niri`) | every second; niri events; nested window titles every 3 s while open | `closeDesktop(entry)`: close a matching nested host window | `lib/automation.js` |
-| `Backlight` | sysfs | `udevadm monitor` events | set percent (`brightnessctl`) | — |
+| [`Backlight`](../../services/Backlight.qml) | backlight sysfs; ACPI lid state | `udevadm monitor` for brightness; lid read every 1 s and before a brightness write | set percent (`brightnessctl`) with the lid open | — |
 | `Battery` | UPower (native); thresholds from `Config` | events | full charge / restore limit (power helper) | `lib/battery.js` |
 | `Bluetooth` | BlueZ (native `Quickshell.Bluetooth`) | events | power, scan, connect, pair | `lib/bluetooth.js` |
 | `Cpu` | `/proc/stat` | every 2 s, 2-min history | — | `lib/proc.js`, `lib/graph.js` |

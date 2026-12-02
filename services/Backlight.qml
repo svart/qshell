@@ -15,13 +15,21 @@ Singleton {
     readonly property bool ready: brightness >= 0 && maxBrightness > 0
     // waybar: round(actual * 100 / max)
     readonly property int percent: ready ? Math.round(brightness * 100 / maxBrightness) : 0
+    // Keep the slider disabled until the initial lid read completes.
+    property bool lidClosed: true
 
     // Absolute brightness from the control center slider (never 0). While a
     // brightnessctl runs, only the latest value waits: dragging does not
     // start a process per mouse move.
     property int pendingPercent: -1
+    onLidClosedChanged: {
+        if (lidClosed)
+            pendingPercent = -1;
+    }
 
     function setPercent(percent) {
+        if (lidClosed)
+            return;
         pendingPercent = Math.max(1, Math.min(100, Math.round(percent)));
         if (!setter.running)
             applyPending();
@@ -30,8 +38,29 @@ Singleton {
     function applyPending() {
         if (pendingPercent < 0)
             return;
-        setter.exec(["brightnessctl", "-q", "-n", "-d", device, "set", pendingPercent + "%"]);
+        const percent = pendingPercent;
         pendingPercent = -1;
+        // Check again before writing, including when a drag queued a value
+        // and the lid closed before the next poll.
+        lidState.reload();
+        if (!lidState.text().trim().endsWith("closed"))
+            setter.exec(["brightnessctl", "-q", "-n", "-d", device, "set", percent + "%"]);
+    }
+
+    FileView {
+        id: lidState
+        path: "/proc/acpi/button/lid/LID/state"
+        blockAllReads: true
+        printErrors: false
+        onLoaded: root.lidClosed = text().trim().endsWith("closed")
+        onLoadFailed: root.lidClosed = false
+    }
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: lidState.reload()
     }
 
     FileView {

@@ -20,6 +20,9 @@ it is done; the commit is the record.
 
 ## Waiting for a user check
 
+- [ ] With an external display connected and the control center open,
+  close and reopen the laptop lid. Check that the Display slider dims
+  and ignores input when closed, then works again when open.
 - [ ] Physically disconnect the recorded monitor, then reopen a configured
   app and check that it fits the remaining screen. The two-display test
   verified tiled and floating restoration on `HDMI-A-1` after launching

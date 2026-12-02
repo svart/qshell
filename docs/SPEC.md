@@ -250,7 +250,7 @@ Reasons in prose: [explanation/decisions.md](explanation/decisions.md).
 | Network | IPv4 default route only | `/proc/net/route` is IPv4 |
 | Power profile | changes from outside show within 1 s; `ipc call powerprofile refresh` shows them at once | sysfs has no change event |
 | Battery time | UPower's smoothed estimate | UPower gives instant plug/unplug updates |
-| Brightness | never below 1 % (`brightnessctl -n`) | 0 turns the panel off |
+| Brightness | never below 1 % (`brightnessctl -n`); the [control center slider](reference/ui.md#control-center-modulescontrolcenterqml) is disabled while the laptop lid is closed | 0 turns the panel off; the slider controls the internal panel |
 | Tray order | may change when items re-register | Quickshell's watcher order |
 | Unknown keyboard layout | full layout name instead of a short code | no short name in the XKB registry |
 | OSD | only for key binds, not for changes from the control center or apps | the keys run their tools in niri |

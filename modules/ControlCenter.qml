@@ -394,6 +394,10 @@ Dropdown {
         Slider {
             Layout.fillWidth: true
             icon: "sun"
+            accessibleName: "Display brightness"
+            Accessible.description: Services.Backlight.lidClosed ? "Laptop lid is closed" : ""
+            enabled: !Services.Backlight.lidClosed
+            opacity: enabled ? 1 : 0.5
             value: Services.Backlight.percent
             onMoved: value => Services.Backlight.setPercent(value)
         }
