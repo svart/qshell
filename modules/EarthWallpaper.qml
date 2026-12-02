@@ -36,8 +36,8 @@ Rectangle {
 
         ShaderEffect {
             readonly property var sun: Services.Solar.sun
-            readonly property real sunLatitude: sun ? sun.latitude * Math.PI / 180 : 0
-            readonly property real sunLongitude: sun ? sun.longitude * Math.PI / 180 : 0
+            readonly property real sunLatitude: sun.latitude * Math.PI / 180
+            readonly property real sunLongitude: sun.longitude * Math.PI / 180
             readonly property color shadeColor: Theme.earthShade
             readonly property Item clouds: cloudTexture
             readonly property real cloudOpacity: cloudTexture.status === Image.Ready ? Theme.earthCloudOpacity : 0

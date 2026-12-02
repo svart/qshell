@@ -249,15 +249,17 @@ Pages:
   Each selected app remembers placement.
   **Open floating** controls how its new windows open. The trash button
   removes an app from the list.
-- **Wallpaper** (with the wallpaper feature on): **Earth wallpaper** shows
-  the full world map with a day–night boundary that updates every minute.
-  Enter latitude and longitude to mark a place with a blue pin and show
-  its sunrise and sunset. The time zone defaults to system time. Choose another zone
-  from those added on the **Clock** page. **Satellite clouds** adds a
-  separate cloud layer and shows
-  when QShell cached the image. After a failed download, a fresh cached
-  image stays visible until it expires. The feed blends infrared and
-  visible satellite observations. It updates every three hours, allows
+- **Wallpaper** (with the wallpaper feature on) shows an Earth preview the
+  same size as the photo thumbnails. Its day–night boundary updates every
+  minute. The **Earth wallpaper** switch to its right applies the map to
+  the desktop. While it is off, the settings below the switch are dimmed
+  and disabled. Enter **Latitude** and **Longitude** to mark a place on the
+  desktop map with a blue pin and show its sunrise and sunset. The time zone
+  defaults to system time. Choose another zone from those added on the
+  **Clock** page. **Satellite clouds** adds clouds to both the preview and
+  the desktop and shows when QShell cached the image. After a failed
+  download, a fresh cached image stays visible until it expires. The feed
+  blends infrared and visible satellite observations. It updates every three hours, allows
   gaps, and QShell fades it out toward the poles. Contains modified
   EUMETSAT data, via [Live Cloud Maps](https://github.com/matteason/live-cloud-maps).
   The image picker shows every picture (jpg,
@@ -268,7 +270,7 @@ Pages:
   screen, switches back to the picture, and saves it (as IPC
   `wallpaper set`). Thumbnails come from the
   file manager's cache (`~/.cache/thumbnails/x-large`, `large`) when there,
-  else from the picture.
+  else from the picture. [Settings code](../../modules/SettingsWindow.qml).
 
 ## Lock screen [`lock.qml`, `modules/LockView.qml`]
 

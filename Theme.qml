@@ -323,6 +323,7 @@ Singleton {
     readonly property int settingsThumbGap: 10
     readonly property int settingsThumbRadius: 10
     readonly property int settingsThumbInset: 3
+    readonly property real settingsDisabledOpacity: 0.45
     // Thumbnails are decoded this wide (about twice a cell, for dense
     // screens); JPEGs decode at a reduced size directly.
     readonly property int settingsThumbDecodeWidth: 360

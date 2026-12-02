@@ -164,8 +164,6 @@ Singleton {
         // The source tried now; a missing one moves on to the next.
         property int tried: 0
 
-        width: Math.floor((parent.width - (Theme.settingsThumbColumns - 1) * Theme.settingsThumbGap) / Theme.settingsThumbColumns)
-        height: Math.round(width * 9 / 16)
         hoverEnabled: true
         onClicked: Services.Wallpaper.set(filePath)
         Accessible.role: Accessible.Button
@@ -351,7 +349,10 @@ Singleton {
         Switch {
             accessibleName: switchRow.title
             checked: ConfigLib.get(Config.values, switchRow.key) === true
-            onToggled: Config.set(switchRow.key, !checked)
+            onToggled: {
+                if (switchRow.enabled)
+                    Config.set(switchRow.key, !checked);
+            }
         }
     }
 
@@ -435,7 +436,10 @@ Singleton {
             Accessible.role: Accessible.ComboBox
             Accessible.name: dropdownRow.title
             Accessible.description: dropdownRow.currentOption ? dropdownRow.currentOption.label : ""
-            Accessible.onPressAction: root.choice = dropdownRow.isOpen ? null : dropdownRow
+            Accessible.onPressAction: {
+                if (dropdownRow.enabled)
+                    root.choice = dropdownRow.isOpen ? null : dropdownRow;
+            }
 
             Rectangle {
                 anchors.fill: parent
@@ -992,6 +996,12 @@ Singleton {
 
                         // ---- Wallpaper ----
                         ColumnLayout {
+                            id: wallpaperPage
+
+                            readonly property int thumbnailWidth: Math.max(0,
+                                Math.floor((width - (Theme.settingsThumbColumns - 1) * Theme.settingsThumbGap) / Theme.settingsThumbColumns))
+                            readonly property int thumbnailHeight: Math.round(thumbnailWidth * 9 / 16)
+
                             visible: root.page === "wallpaper"
                             Layout.fillWidth: true
                             spacing: 8
@@ -1000,35 +1010,90 @@ Singleton {
                                 text: "Wallpaper"
                             }
 
-                            SwitchRow {
-                                key: "wallpaper.earth"
-                                title: "Earth wallpaper"
-                                description: "Show the current day and night zones."
-                            }
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: Theme.settingsThumbGap
 
-                            Group {
-                                visible: Services.Solar.active
+                                Item {
+                                    Layout.alignment: Qt.AlignTop
+                                    Layout.preferredWidth: wallpaperPage.thumbnailWidth
+                                    Layout.preferredHeight: wallpaperPage.thumbnailHeight
 
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 12
-                                    uniformCellSizes: true
+                                    ClippingRectangle {
+                                        anchors.fill: parent
+                                        anchors.margins: Theme.settingsThumbInset
+                                        radius: Theme.settingsThumbRadius - Theme.settingsThumbInset
+                                        color: Theme.earthBackground
 
-                                    CoordinateField {
-                                        label: "Latitude"
-                                        key: "wallpaper.latitude"
-                                        limit: 90
+                                        Loader {
+                                            anchors.fill: parent
+                                            active: wallpaperPage.visible && Features.wallpaper
+                                            sourceComponent: EarthWallpaper { showDetails: false }
+                                        }
                                     }
 
-                                    CoordinateField {
-                                        label: "Longitude"
-                                        key: "wallpaper.longitude"
-                                        limit: 180
+                                    Rectangle {
+                                        visible: Services.Solar.active
+                                        anchors.fill: parent
+                                        radius: Theme.settingsThumbRadius
+                                        color: "transparent"
+                                        border.width: Theme.settingsThumbInset
+                                        border.color: Theme.accent
                                     }
                                 }
 
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    Layout.alignment: Qt.AlignTop
+                                    spacing: Theme.settingsThumbGap
+
+                                    SwitchRow {
+                                        key: "wallpaper.earth"
+                                        title: "Earth wallpaper"
+                                    }
+
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        enabled: Services.Solar.active
+                                        opacity: enabled ? 1 : Theme.settingsDisabledOpacity
+                                        spacing: Theme.settingsThumbGap
+
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            spacing: Theme.settingsThumbGap
+                                            uniformCellSizes: true
+
+                                            CoordinateField {
+                                                label: "Latitude"
+                                                key: "wallpaper.latitude"
+                                                limit: 90
+                                            }
+
+                                            CoordinateField {
+                                                label: "Longitude"
+                                                key: "wallpaper.longitude"
+                                                limit: 180
+                                            }
+                                        }
+
+                                        SwitchRow {
+                                            key: "wallpaper.clouds"
+                                            title: "Satellite clouds"
+                                            description: Services.EarthClouds.active
+                                                ? Services.EarthClouds.status + ". " + Services.EarthClouds.attribution + "."
+                                                : "Download a cloud image when online."
+                                        }
+                                    }
+                                }
+                            }
+
+                            ColumnLayout {
+                                visible: Services.Solar.hasLocation
+                                Layout.fillWidth: true
+                                enabled: Services.Solar.active
+                                opacity: enabled ? 1 : Theme.settingsDisabledOpacity
+
                                 DropdownRow {
-                                    visible: Services.Solar.hasLocation
                                     title: "Sunrise and sunset time zone"
                                     description: "Add more time zones on the Clock page."
                                     current: Services.Solar.settings.timeZone
@@ -1041,18 +1106,14 @@ Singleton {
                                 }
 
                                 Note {
-                                    text: Services.Solar.hasLocation
-                                        ? Services.Solar.times
-                                        : "Enter both coordinates to show a pin and its sunrise and sunset."
+                                    visible: text !== ""
+                                    text: Services.Solar.times
                                 }
+                            }
 
-                                SwitchRow {
-                                    key: "wallpaper.clouds"
-                                    title: "Satellite clouds"
-                                    description: Services.EarthClouds.active
-                                        ? Services.EarthClouds.status + ". " + Services.EarthClouds.attribution + "."
-                                        : "Download a cloud image when online."
-                                }
+                            Note {
+                                visible: Services.Solar.active && !Services.Solar.hasLocation
+                                text: "Enter both coordinates to show a pin and its sunrise and sunset."
                             }
 
                             Note {
@@ -1077,7 +1138,10 @@ Singleton {
                                             sortField: FolderListModel.Name
                                         }
 
-                                        WallpaperThumb {}
+                                        WallpaperThumb {
+                                            width: wallpaperPage.thumbnailWidth
+                                            height: wallpaperPage.thumbnailHeight
+                                        }
                                     }
                                 }
                             }

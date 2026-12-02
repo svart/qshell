@@ -12,7 +12,8 @@ Singleton {
     readonly property bool active: Features.wallpaper && settings.earth
     readonly property bool hasLocation: settings.latitude !== null && settings.longitude !== null
     readonly property real now: Time.now.getTime()
-    readonly property var sun: active ? SolarLib.subsolarPoint(now) : null
+    // The Settings preview shows the same illumination with Earth mode off.
+    readonly property var sun: SolarLib.subsolarPoint(now)
     readonly property bool remote: settings.timeZone !== "local"
     readonly property string localDay: active && hasLocation && !remote ? Qt.formatDate(Time.now, "yyyy-MM-dd") : ""
     readonly property var localEvents: {
