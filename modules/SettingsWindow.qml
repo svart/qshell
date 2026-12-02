@@ -7,6 +7,7 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import Qt.labs.folderlistmodel
 import Quickshell
@@ -856,6 +857,13 @@ Singleton {
                     boundsBehavior: Flickable.StopAtBounds
                     clip: true
                     onPageChanged: contentY = 0
+
+                    Controls.ScrollBar.vertical: Controls.ScrollBar {
+                        policy: pageArea.page === "wallpaper" ? Controls.ScrollBar.AsNeeded : Controls.ScrollBar.AlwaysOff
+                        hoverEnabled: false
+                        palette.mid: Theme.textSecondary
+                        palette.dark: Theme.text
+                    }
 
                     // Every page; a layout skips the hidden ones.
                     ColumnLayout {

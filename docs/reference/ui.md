@@ -262,8 +262,9 @@ Pages:
   EUMETSAT data, via [Live Cloud Maps](https://github.com/matteason/live-cloud-maps).
   The image picker shows every picture (jpg,
   png, webp) in the default wallpaper's folder (`~/Pictures/walls`) as a
-  16:9 thumbnail, 3 per row, by name; new files show up by themselves. The
-  one in use has an accent border and a check. A click sets it on every
+  16:9 thumbnail, 3 per row, by name; new files show up by themselves.
+  The scrollbar appears while scrolling and fades after scrolling stops.
+  The picture in use has an accent border and a check. A click sets it on every
   screen, switches back to the picture, and saves it (as IPC
   `wallpaper set`). Thumbnails come from the
   file manager's cache (`~/.cache/thumbnails/x-large`, `large`) when there,
