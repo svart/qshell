@@ -199,6 +199,28 @@ TestCase {
         compare(titles(Launcher.rank(p, "term", {}, 0, undefined, ["action"])), ["Toggle Remote"]);
     }
 
+    function test_sortResults_combinesTabRankings() {
+        const apps = { id: "apps", items: [
+                item("t", "Terminal"),
+                item("a#x", "Toggle Remote", { kind: "action" })
+            ] };
+        const commands = { id: "commands", items: [item("t", "Terminal Settings", { kind: "command" })] };
+        const files = { id: "files", items: [item("t", "Terminal.txt", { kind: "file" })] };
+        const sources = [apps, commands, files];
+        const usage = Launcher.recordUse(
+            Launcher.recordUse({}, "commands:t", 0), "files:t", 0);
+        const results = ["app", "action", "command", "file"].map(
+            kind => Launcher.rank(sources, "term", usage, 0, undefined, [kind])[0]);
+
+        compare(titles(Launcher.sortResults(results, true)),
+            ["Terminal.txt", "Terminal Settings", "Terminal", "Toggle Remote"]);
+
+        const emptyResults = ["app", "action", "command"].map(
+            kind => Launcher.rank(sources, "", usage, 0, undefined, [kind])[0]);
+        compare(titles(Launcher.sortResults(emptyResults, false)),
+            ["Terminal Settings", "Terminal", "Toggle Remote"]);
+    }
+
     function test_rank_matchQualityThenUsage() {
         const items = [item("files", "Files"), item("firefox", "Firefox"), item("fx", "Effects Fixer")];
         let usage = {};

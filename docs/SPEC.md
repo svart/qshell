@@ -164,10 +164,10 @@ with no password for local `wheel` users.
 - Opens on the focused screen from IPC (`launcher toggle`, bound to
   `Mod+D` in niri); a frosted card in the upper third, one search field,
   the results under it. The field never moves while the list changes.
-- Tabs under the field, one set of item kinds each: Applications,
-  Actions, Commands and Files. Each tab ranks on its own. Tabs show the
-  number of available results while searching. Alt+H / Alt+Left and
-  Alt+L / Alt+Right switch tabs; the launcher opens on Applications.
+- The launcher opens on All, the first tab. All mixes ranked results
+  from Applications, Actions, Commands, and Files. Tabs show the number
+  of available results while searching. Alt+H / Alt+Left and
+  Alt+L / Alt+Right switch tabs.
 - A provider gives items (title, subtitle, icon, search terms, kind) and
   runs the chosen one; ranking, usage history and the look are shared, so
   a new provider needs no UI change beyond its tab.
@@ -178,9 +178,9 @@ with no password for local `wheel` users.
   Applications, their actions (Firefox "New Private Window") in Actions,
   found by their own name or their app's.
 - Files provider: searches indexed file and folder basenames in LocalSearch
-  after a short pause in typing, while Files is active. It matches a
-  case-insensitive substring, shows the parent directory, and opens the
-  selected result with `xdg-open`. An empty query shows no file results.
+  after a short pause in typing, with at least three characters in All
+  or Files. It matches a case-insensitive substring, shows the parent
+  directory, and opens the selected result with `xdg-open`.
 - Application, action and command matching: whole words, word starts, initials ("vc" → Volume Control),
   substrings and in-order letters, over the title and the search terms;
   every word of the query must match. Matched letters are bold. A query

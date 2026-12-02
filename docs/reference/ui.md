@@ -291,19 +291,19 @@ field, the tabs, the results as a list or as icons, a footer with the
 view switch and key hints. The card has one size in both views, every
 tab and any number of results: switching or typing never resizes it.
 Opens from `Mod+D` (niri) or IPC `launcher toggle`, always with an empty
-query on the Applications tab, in the view chosen last (saved across
+query on the All tab, in the view chosen last (saved across
 restarts).
 
 | Part | Shows |
 |---|---|
-| Tabs | Applications, Actions (an app's extra entries: Firefox "New Private Window"), Commands, and Files; the current one filled |
+| Tabs | All, Applications, Actions (an app's extra entries like Firefox's "New Private Window"), Commands, and Files. All combines the other tabs' results in one list. The selected tab is filled. |
 | Commands | Light mode, Dark mode ("On now" for the current), Do Not Disturb and Keep Awake (the title says what Enter does: "Turn on …"), Notification center, Clear notifications, Power saver, Balanced power, Performance (on AC only; with the power helper), Lock screen, Sleep, Restart, Shut down, Settings and one command per settings page (Wallpaper opens the Wallpaper page); each with a stroke icon on a tile |
 | Confirm | Restart and Shut down run on the second Enter or click; the first one turns their subtitle into "Press Enter again to confirm" and the footer verb into Confirm; another selection, typing or closing cancels |
 | List view: row | icon, title (matched letters bold), subtitle (an app's generic name or comment; an action's app); 9 rows, more scroll |
 | Icons view: cell | big icon, title under it (matched letters bold); for anything but an app also the subtitle (an action's app); 6 per row, 4 rows, more scroll (macOS Launchpad) |
 | Icons | the best installed file for the size shown on that screen: an SVG, else the smallest PNG at least that big (scaled down, never up); the theme's lookup only when no file is found |
-| Files | case-insensitive basename matches for indexed files and folders; the subtitle shows the parent directory; Enter opens the result |
-| Empty query | Files waits for a query. Other tabs list every item, most used first, then by name (actions: grouped by their app) |
+| Files | All and Files search indexed file and folder names after at least three characters. Matching is case-insensitive. The subtitle shows the parent directory, and Enter opens the result. |
+| Empty query | All mixes applications, actions, and commands by how often and recently they were used. Each dedicated tab shows its own results, and Files waits for a query. |
 | No match | "No matches in Applications", and the count of another tab that has matches ("· 6 in Actions") |
 | Footer | left: the List / Icons switch; right: `↵` and the verb for the selection (Open, Run), the select keys, `alt ←→` Tab, `esc` Clear or Close |
 
@@ -316,8 +316,10 @@ typed in the Russian layout also matches as if typed in the English one
 ("ашку" → Firefox). An action's search terms are its app's name:
 "firefox" in Actions lists every Firefox action.
 
-Order: match quality, then use (each launch counts, halving every
-14 days); ties go to the shorter title.
+With a query, match quality and usage determine the order, with shorter
+titles first when scores tie. All uses the same usage history as the
+dedicated tabs. Usage counts decay with a 14-day half-life.
+See [launcher ranking](../../lib/launcher.js).
 
 | Input | Does |
 |---|---|

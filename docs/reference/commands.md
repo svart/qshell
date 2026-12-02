@@ -42,9 +42,9 @@ For a `make run` instance use `qs -p <repo> ipc …`.
 | `settings` | `open`, `close`, `toggle` | the settings window | `services/Settings.qml` |
 | | `page <idle\|clock\|thresholds\|appearance\|widgets\|window-placement\|wallpaper>` | open the window on that page (an unknown one: where it was; `wallpaper` only with the wallpaper feature on) | |
 | `powerprofile` | `refresh` | re-read the platform profile now | `services/PowerProfile.qml` |
-| `launcher` | `toggle`, `open`, `close` | the launcher, on the focused screen; `open` starts with an empty query | `services/Launcher.qml` |
-| | `search <text>` | open with this query (on Applications); return the shown tab's first 10 results, one per line: kind, title, subtitle (tab-separated) | |
-| | `tab <apps\|actions\|commands\|files>` | show that tab; other values are ignored | |
+| `launcher` | `toggle`, `open`, `close` | the launcher on the focused screen. Opening starts on All with an empty query. | [`services/Launcher.qml`](../../services/Launcher.qml) |
+| | `search <text>` | open All with this query and return up to 10 immediately available results as tab-separated kind, title, and subtitle. Files arrive asynchronously in the launcher. | |
+| | `tab <all\|apps\|actions\|commands\|files>` | show the selected tab | |
 | | `view <list\|grid>` | show the results as a list or as icons; saved; other values are ignored | |
 
 Targets exist only while their feature is on (for example, no

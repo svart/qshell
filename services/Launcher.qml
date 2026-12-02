@@ -22,9 +22,11 @@ Singleton {
     property string view: "list"
     // Every source of items implements providerId, items and activate().
     readonly property var providers: [LauncherApps, LauncherCommands, LauncherFiles]
-    // Tabs in order, each with the item kinds it shows. A new provider adds
-    // a tab here (labels: modules/LauncherCard.qml) or joins one.
+    // All combines the results from the tabs that specify item kinds.
     readonly property var tabs: [
+        {
+            id: "all"
+        },
         {
             id: "apps",
             kinds: ["app"]
@@ -43,20 +45,27 @@ Singleton {
         }
     ]
     // The shown tab; the first one each time the launcher opens.
-    property string tab: "apps"
-    readonly property string fileQuery: open && tab === "files" ? query.trim() : ""
+    property string tab: tabs[0].id
+    readonly property int minFileQueryLength: 3
+    readonly property string fileQuery: {
+        const text = query.trim();
+        return open && (tab === "all" || tab === "files") && text.length >= minFileQueryLength ? text : "";
+    }
     readonly property string fileStatus: LauncherFiles.statusText
-    // Tab id → its ranked results (each tab ranks on its own: a weak match
-    // in one never hides behind strong ones in another).
+    // Rank each kind independently so All keeps each tab's fallback matches.
     readonly property var tabResults: {
         const sources = providers.map(p => ({
                     id: p.providerId,
-                    items: p.items
+                    items: p === LauncherFiles && (fileQuery === "" || p.query !== fileQuery) ? [] : p.items
                 }));
         const now = Date.now();
         const out = {};
-        for (const t of tabs)
+        const combined = [];
+        for (const t of tabs.slice(1)) {
             out[t.id] = LauncherLib.rank(sources, query, usage, now, undefined, t.kinds);
+            combined.push(...out[t.id]);
+        }
+        out.all = LauncherLib.sortResults(combined, query.trim() !== "");
         return out;
     }
     readonly property var results: tabResults[tab] ?? []
@@ -183,13 +192,13 @@ Singleton {
             root.setView(name);
         }
 
-        // "apps", "actions", "commands" or "files"; other values are ignored.
+        // "all", "apps", "actions", "commands" or "files".
         function tab(id: string): void {
             root.setTab(id);
         }
 
-        // Opens with this query; returns the shown tab's first results, one
-        // per line ("<kind>\t<title>\t<subtitle>"), for scripts and checks.
+        // Opens All with this query; returns the first results available
+        // immediately, one per line ("<kind>\t<title>\t<subtitle>").
         function search(text: string): string {
             root.show();
             root.query = text;

@@ -162,12 +162,14 @@ the first. [Projects are planned](../../tasks/plan.md#now-launcher).
   keywords, generic name, id), `kind` (which tab shows it, and the verb
   for Enter), `group` (sorts an empty tab: an action's app), plus the
   provider's own fields for `activate`.
-- Tabs are in `Launcher.tabs`: an id and the kinds it shows. Each tab
-  ranks on its own, so strong matches in one never hide weak ones in
-  another, and every tab shows its count. A new kind joins a tab or adds
-  one (its label in `modules/LauncherCard.qml`).
+- [`Launcher.tabs`](../../services/Launcher.qml) defines the dedicated
+  tabs and the kinds they show. Each ranks its own matches. All merges
+  those results by score, including fallback matches from any tab.
+  Each tab shows its count. A new kind joins a tab or adds one with a
+  label in [`LauncherCard.qml`](../../modules/LauncherCard.qml).
 - [LauncherFiles](../../services/LauncherFiles.qml) receives a query only
-  while the Files tab is open. It debounces changes and replaces the
+  when the trimmed query has at least three characters and the launcher
+  is open on All or Files. It debounces changes and replaces the
   query process on new input. The [helper](../../scripts/launcher-files.py)
   queries LocalSearch's filesystem graph and returns up to 100 basename
   matches. LocalSearch owns the index and its update policy.

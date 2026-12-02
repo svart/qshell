@@ -1,4 +1,4 @@
-// The launcher's card: search field, tabs (Applications, Actions,
+// The launcher's card: search field, tabs (All, Applications, Actions,
 // Commands, Files; Alt+H/L or Alt+Left/Right), results as a list or as a grid of big icons (the
 // switch in the footer, Ctrl+1 / Ctrl+2; saved), key hints.
 // State: services/Launcher.qml. A plain Item, shown by modules/Launcher.qml
@@ -31,12 +31,14 @@ Rectangle {
 
     // Tab labels (tabs and their kinds: services/Launcher.qml).
     readonly property var tabLabels: ({
+            all: "All",
             apps: "Applications",
             actions: "Actions",
             commands: "Commands",
             files: "Files"
         })
     readonly property var placeholders: ({
+            all: "Search apps, actions, commands and files",
             apps: "Search applications",
             actions: "Search actions",
             commands: "Search commands",
@@ -314,8 +316,7 @@ Rectangle {
             }
         }
 
-        // Tabs: one set of item kinds each, with the number of matches
-        // while searching (so a hit in the other tab is visible).
+        // Tabs show the number of matches while searching.
         RowLayout {
             Layout.fillWidth: true
             Layout.leftMargin: Theme.launcherPadding
@@ -548,13 +549,17 @@ Rectangle {
 
             UiText {
                 anchors.centerIn: parent
-                visible: root.results.length === 0 && field.text.trim() !== ""
+                visible: root.results.length === 0 && (Services.Launcher.tab === "files" || field.text.trim() !== "")
                 // Points to another tab that has matches.
                 text: {
                     const launcher = Services.Launcher;
-                    if (launcher.tab === "files" && launcher.fileStatus !== "")
+                    if (launcher.fileQuery !== "" && launcher.fileStatus !== "")
                         return launcher.fileStatus;
-                    const other = launcher.tabs.find(t => t.id !== launcher.tab && (launcher.tabResults[t.id]?.length ?? 0) > 0);
+                    if (launcher.tab === "files" && launcher.fileQuery === "")
+                        return "Type at least " + launcher.minFileQueryLength + " characters to search files";
+                    if (launcher.tab === "all")
+                        return "No matches";
+                    const other = launcher.tabs.find(t => t.kinds && t.id !== launcher.tab && (launcher.tabResults[t.id]?.length ?? 0) > 0);
                     const here = "No matches in " + (root.tabLabels[launcher.tab] ?? "");
                     return other ? here + "  ·  " + launcher.tabResults[other.id].length + " in " + (root.tabLabels[other.id] ?? "") : here;
                 }
