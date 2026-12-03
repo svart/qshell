@@ -52,11 +52,6 @@ Dropdown {
         weekList.positionViewAtIndex(index, ListView.Beginning);
     }
 
-    function go(delta) {
-        const month = Calendar.shiftMonth(view.year, view.month, delta);
-        showMonth(month.year, month.month);
-    }
-
     function goToday() {
         showMonth(now.getFullYear(), now.getMonth());
         markStart = markEnd = null;
@@ -74,13 +69,21 @@ Dropdown {
         property alias icon: navIcon.name
         property alias label: navLabel.text
 
-        implicitWidth: navLabel.text !== "" ? navLabel.implicitWidth + 20 : 30
-        implicitHeight: 30
+        implicitWidth: navLabel.text !== "" ? navLabel.implicitWidth + 2 * Theme.calendarButtonPadding : Theme.calendarButtonSize
+        implicitHeight: Theme.calendarButtonSize
         hoverEnabled: true
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: label
+        Accessible.onPressAction: clicked(null)
+        Keys.onSpacePressed: clicked(null)
+        Keys.onReturnPressed: clicked(null)
 
         Rectangle {
             anchors.fill: parent
-            radius: 8
+            radius: Theme.calendarButtonRadius
+            border.width: nav.activeFocus ? 1 : 0
+            border.color: Theme.accentOutline
             color: nav.pressed ? Theme.pressed : nav.containsMouse ? Theme.hover : Theme.tile
         }
 
@@ -88,8 +91,7 @@ Dropdown {
             id: navIcon
             visible: name !== ""
             anchors.centerIn: parent
-            size: 16
-            strokeWidth: 2.4
+            size: Theme.calendarButtonIconSize
         }
 
         UiText {
@@ -103,7 +105,7 @@ Dropdown {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 6
+        spacing: Theme.calendarAgendaSpacing
 
         UiText {
             Layout.fillWidth: true
@@ -113,18 +115,17 @@ Dropdown {
         }
 
         NavButton {
-            icon: "chevron-left"
-            onClicked: root.go(-1)
-        }
-
-        NavButton {
-            label: "Today"
+            label: qsTr("Today")
             onClicked: root.goToday()
         }
 
         NavButton {
-            icon: "chevron-right"
-            onClicked: root.go(1)
+            icon: "calendar"
+            Accessible.name: qsTr("Open Calendar")
+            onClicked: {
+                root.dismiss();
+                Quickshell.execDetached(["gnome-calendar"]);
+            }
         }
     }
 
@@ -310,6 +311,55 @@ Dropdown {
 
     Rectangle {
         Layout.fillWidth: true
+        visible: Services.Time.clockZones.others.length > 0
+        implicitHeight: 1
+        color: Theme.glassBorder
+    }
+
+    // Every zone but the bar's; day and offset relative to the bar's zone
+    // (fixed UTC offsets, see lib/tz.js).
+    Repeater {
+        model: Services.Time.clockZones.others
+
+        RowLayout {
+            id: zone
+
+            required property var modelData
+            readonly property var info: Tz.relative(root.now, Tz.offsetOf(modelData, root.now), Tz.offsetOf(Services.Time.barZone, root.now))
+
+            Layout.preferredWidth: root.panelWidth - 2 * Theme.panelPadding
+
+            ColumnLayout {
+                spacing: 0
+
+                UiText {
+                    text: zone.modelData.city
+                    font.pixelSize: Theme.panelTextSize
+                    font.weight: Font.DemiBold
+                }
+
+                UiText {
+                    text: zone.info.day + ", " + zone.info.offset + (zone.modelData.local ? " · " + Qt.formatDateTime(root.now, "t") : "")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.panelSmallSize
+                }
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
+
+            UiText {
+                text: Qt.formatDateTime(zone.modelData.local ? root.now : Tz.inZone(root.now, zone.modelData.offsetMinutes), "HH:mm")
+                font.pixelSize: 24
+                font.weight: Font.Medium
+                tabular: true
+            }
+        }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
         implicitHeight: 1
         color: Theme.glassBorder
     }
@@ -398,77 +448,6 @@ Dropdown {
                     elide: Text.ElideRight
                 }
             }
-        }
-    }
-
-    Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: 1
-        color: Theme.glassBorder
-    }
-
-    // Every zone but the bar's; day and offset relative to the bar's zone
-    // (fixed UTC offsets, see lib/tz.js).
-    Repeater {
-        model: Services.Time.clockZones.others
-
-        RowLayout {
-            id: zone
-
-            required property var modelData
-            readonly property var info: Tz.relative(root.now, Tz.offsetOf(modelData, root.now), Tz.offsetOf(Services.Time.barZone, root.now))
-
-            Layout.preferredWidth: root.panelWidth - 2 * Theme.panelPadding
-
-            ColumnLayout {
-                spacing: 0
-
-                UiText {
-                    text: zone.modelData.city
-                    font.pixelSize: Theme.panelTextSize
-                    font.weight: Font.DemiBold
-                }
-
-                UiText {
-                    text: zone.info.day + ", " + zone.info.offset + (zone.modelData.local ? " · " + Qt.formatDateTime(root.now, "t") : "")
-                    color: Theme.textSecondary
-                    font.pixelSize: Theme.panelSmallSize
-                }
-            }
-
-            Item {
-                Layout.fillWidth: true
-            }
-
-            UiText {
-                text: Qt.formatDateTime(zone.modelData.local ? root.now : Tz.inZone(root.now, zone.modelData.offsetMinutes), "HH:mm")
-                font.pixelSize: 24
-                font.weight: Font.Medium
-                tabular: true
-            }
-        }
-    }
-
-    MouseArea {
-        Layout.fillWidth: true
-        implicitHeight: 34
-        hoverEnabled: true
-        onClicked: {
-            root.dismiss();
-            Quickshell.execDetached(["gnome-calendar"]);
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: 10
-            color: parent.pressed ? Theme.pressed : parent.containsMouse ? Theme.hover : Theme.tile
-        }
-
-        UiText {
-            anchors.centerIn: parent
-            text: "Open Calendar"
-            font.pixelSize: Theme.panelSmallSize + 1
-            font.weight: Font.Medium
         }
     }
 }

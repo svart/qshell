@@ -54,12 +54,6 @@ TestCase {
         compare(Calendar.isoWeek(Calendar.dayKey(date.getFullYear(), date.getMonth(), date.getDate())), data.expected);
     }
 
-    function test_shiftMonth() {
-        compare(Calendar.shiftMonth(2026, 10, 1), { year: 2026, month: 11 });
-        compare(Calendar.shiftMonth(2026, 11, 1), { year: 2027, month: 0 });
-        compare(Calendar.shiftMonth(2026, 0, -1), { year: 2025, month: 11 });
-    }
-
     function test_dayKey() {
         compare(Calendar.dayKey(1970, 0, 1), 0);
         compare(Calendar.dayKey(2026, 10, 2) - Calendar.dayKey(2026, 9, 31), 2);

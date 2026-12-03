@@ -113,6 +113,10 @@ Singleton {
     readonly property int panelTextSize: 15
     readonly property int panelSmallSize: 13
     readonly property int calendarWidth: 380
+    readonly property int calendarButtonSize: 30
+    readonly property int calendarButtonPadding: 10
+    readonly property int calendarButtonRadius: 8
+    readonly property int calendarButtonIconSize: 16
     readonly property int calendarWeekHeight: 36
     readonly property int calendarDayMarkerSize: 32
     readonly property int calendarMarkedTodaySize: 26
