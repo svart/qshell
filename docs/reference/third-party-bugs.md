@@ -43,6 +43,7 @@ not additional bug entries.
 | [QT-4](#qt-4) | Qt | QML's `toLocaleString` ignores `timeZone`; no `Intl` | to confirm | 2026-11-02 |
 | [SM-1](#sm-1) | Smithay / niri | virtual-keyboard events bypass popup-grab input handling | not reported | 2026-11-13 |
 | [SD-1](#sd-1) | systemd-logind | a closed-lid laptop can suspend when its external monitor blanks | reported: [#41898](https://github.com/systemd/systemd/issues/41898) | 2026-11-25 |
+| [LS-1](#ls-1) | LocalSearch | replacing an indexed directory with a symlink can leave stale child paths | not reported | 2026-12-04 |
 
 Status values: `not reported`; `to confirm` (it may be intended:
 confirm before you report); `reported` (with the link); `fixed in <version>`
@@ -549,3 +550,36 @@ file index as the launcher.
   the fix, let the HDMI display blank with the lid closed on AC.
   Wake it with the external keyboard and check the logind journal for
   suspend entries during the test.
+
+## LocalSearch
+
+### LS-1
+
+**Replacing an indexed directory with a symlink can leave stale child paths.**
+
+- **Seen:** LocalSearch 3.12.0 with GLib 2.90.2, 2026-12-04.
+- **Status:** not reported.
+- **What happens:** If a directory is moved while the indexer is stopped
+  and a compatibility symlink takes its old path, starting the indexer
+  can leave the children indexed under both paths. Unlinking the symlink
+  removes its own row and leaves the old child rows. The
+  [indexer](https://gitlab.gnome.org/GNOME/localsearch/-/blob/3.12.0/src/indexer/tracker-indexer.c)
+  deletes descendants only for a directory deletion.
+- **Expected:** Removing the old path clears the indexed descendants
+  whose paths no longer resolve.
+- **Reproduce:** In a private LocalSearch session and index, configure a
+  recursive root containing `old/nested/example.txt`. Wait for indexing
+  to finish and stop the private indexer. Within the root, create a
+  symlink named `new` pointing to `new`, then exchange the two directory
+  entries with `mv --no-copy --exchange old new`. Start the indexer,
+  wait for indexing and unlink `old`. Query the raw
+  `tracker:FileSystem` graph for `example.txt`. QShell uses that graph
+  in its [file provider](../../scripts/launcher-files.py).
+- **Workaround (verified):** After removing the old symlink, run
+  `systemctl --user restart localsearch-3.service`. The startup scan
+  cleared the orphan rows in the private index. On the laptop, the
+  restart cleared all 2,873 rows under the former path. QShell's file
+  provider returned one result under the new path for a previously
+  duplicated document.
+- **Check:** Repeat the reproduction after an upgrade. Check that the
+  old child URL disappears after unlinking and that the new URL remains.
