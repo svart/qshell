@@ -78,6 +78,15 @@ owners' trademarks).
   Uses `niri` and `grim`. qshell does not run it; `Services.Automation`
   only reads the files it writes.
 
+## GPU engine monitoring
+
+Run `make build-gpu-monitor` with CMake, a C++ compiler, and the Qt 6
+declarative development files, then restart QShell. The
+[sampler](../../native/gpu-monitor/GpuCounter.cpp) opens the available Intel
+i915 engine busy counters directly in the Quickshell process. Access to
+system-wide perf events may require `CAP_PERFMON` on that process.
+Quickshell package upgrades can replace a binary that has a file capability.
+
 ## Internet IP widget
 
 Building the optional plugin requires Cargo and Rust (edition 2024), CMake,

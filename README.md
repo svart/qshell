@@ -103,6 +103,11 @@ The installed config is a link to the repo: every saved file reloads the
 running shell. To remove: `systemctl --user disable --now qshell`, then
 `make uninstall` (and `sudo make uninstall-power-helper`).
 
+For the **GPU Engines** chart, install `cmake`, `gcc`, and
+`qt6-declarative`, then run `make build-gpu-monitor` and restart QShell.
+See [GPU engine monitoring](docs/reference/dependencies.md#gpu-engine-monitoring)
+for the supported counter and permissions.
+
 For the optional **Internet IP** widget, install the build dependencies
 (`cmake`, `gcc`, `rust`, `qt6-declarative`, and `noto-fonts-emoji` for flag
 rendering). Run `make build-internet-ip`, then enable it in **Settings → Widgets**.

@@ -86,7 +86,7 @@ imported as `import qs.services as Services`.
 | `AutomationIndicator`, `AutomationPanel` | bar right; dropdown with per-desktop close confirmation and shortcut hint | Automation |
 | `InternetIpButton` | bar right, dropdown | InternetIp |
 | `AgentsButton`, `AgentsPanel` | bar right, dropdown | Agents |
-| `SystemValues`, `SystemPanel` | bar right, dropdown | Cpu, Memory, Temperature, Disk; panel also Network, NetSpeed, DiskSpeed |
+| `SystemValues`, `SystemPanel` | bar right, dropdown | Cpu, Memory, Temperature, Disk; panel also [Gpu](../../services/Gpu.qml), Network, NetSpeed, DiskSpeed |
 | `StatusButton`, `ControlCenter` | bar right, dropdown | Network, Wifi, Bluetooth, Audio, Backlight, Battery, PowerProfile, Media, Session, Notifications |
 | `BellButton` | bar right | Notifications |
 | `NotificationPopups`, `NotificationCenter` | own layers | Notifications, Osd |

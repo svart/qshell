@@ -1,5 +1,5 @@
 // System activity from the bar's values: CPU (graph and a bar per thread),
-// memory, temperature, network and disk speed graphs over the last 2
+// GPU engine load, memory, temperature, network and disk speed over the last 2
 // minutes, usage of / and /home, and a process monitor.
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -207,6 +207,86 @@ Dropdown {
                     }
                 }
             }
+        }
+    }
+
+    Card {
+        id: gpuCard
+
+        readonly property string error: Services.Gpu.error
+
+        function engineColor(index) {
+            return Theme.gpuGraphColors[index % Theme.gpuGraphColors.length];
+        }
+
+        CardHeader {
+            title: "GPU Engines"
+            value: !Services.Gpu.ready && gpuCard.error !== "" ? "Unavailable" : ""
+            valueColor: Theme.warning
+        }
+
+        Graph {
+            visible: Services.Gpu.ready
+            Layout.fillWidth: true
+            filled: false
+            series: Services.Gpu.engines.map((engine, index) => ({
+                        values: engine.history,
+                        color: gpuCard.engineColor(index)
+                    }))
+            guides: [0, 100]
+        }
+
+        GridLayout {
+            visible: Services.Gpu.ready
+            Layout.fillWidth: true
+            columns: 3
+            uniformCellWidths: true
+            rowSpacing: 4
+            columnSpacing: 8
+
+            Repeater {
+                model: Services.Gpu.engines
+
+                RowLayout {
+                    id: engine
+
+                    required property int index
+                    required property var modelData
+
+                    Layout.fillWidth: true
+                    spacing: 4
+
+                    Rectangle {
+                        implicitWidth: Theme.graphLegendSwatch
+                        implicitHeight: implicitWidth
+                        radius: implicitWidth / 2
+                        color: gpuCard.engineColor(engine.index)
+                    }
+
+                    UiText {
+                        Layout.fillWidth: true
+                        text: engine.modelData.label
+                        font.pixelSize: Theme.panelSmallSize
+                    }
+
+                    UiText {
+                        text: engine.modelData.usage === undefined ? "—" : engine.modelData.usage.toFixed(0) + "%"
+                        font.pixelSize: Theme.panelSmallSize
+                        tabular: true
+                    }
+                }
+            }
+        }
+
+        UiText {
+            visible: !Services.Gpu.ready || gpuCard.error !== ""
+            Layout.fillWidth: true
+            Layout.minimumHeight: Services.Gpu.ready ? implicitHeight : Theme.graphHeight
+            verticalAlignment: Text.AlignVCenter
+            wrapMode: Text.WordWrap
+            text: gpuCard.error || "Waiting for the first GPU load sample…"
+            color: Theme.textSecondary
+            font.pixelSize: Theme.panelTextSize
         }
     }
 

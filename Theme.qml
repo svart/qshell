@@ -57,6 +57,8 @@ Singleton {
     readonly property color critical: dark ? "#ff453a" : "#d70015"
     // Second line of a two-series graph (network upload; the first is accent).
     readonly property color graphSecondary: dark ? "#30d158" : "#248a3d"
+    readonly property var gpuGraphColors: [accent, graphSecondary, dark ? "#c799fb" : "#7938ae", dark ? "#43d7d0" : "#007d76", dark ? "#ffac63" : "#a64c00"]
+    readonly property int graphLegendSwatch: 7
     // Thin solid lines at the ends of a fixed graph scale (0 and 100 %).
     readonly property color graphGuide: divider
 

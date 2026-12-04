@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 // A filled line graph of recent values (newest at the right), drawn with
 // QtQuick.Shapes; `capacity` samples span the width. One series (`values`,
-// `color`) or several (`series`), on one scale.
+// `color`) or several (`series`), on one scale. Set `filled: false` for lines only.
 //
 // Fixed scale (minValue..maxValue): optional thin solid `guides`.
 //
@@ -33,6 +33,7 @@ Item {
     property real maxValue: 100
     property int capacity: 60
     property var guides: []
+    property bool filled: true
 
     property bool autoScale: false
     property real floor: 0
@@ -136,10 +137,10 @@ Item {
 
                         ShapePath {
                             strokeColor: "transparent"
-                            fillColor: Qt.rgba(strip.tint.r, strip.tint.g, strip.tint.b, 0.22)
+                            fillColor: root.filled ? Qt.rgba(strip.tint.r, strip.tint.g, strip.tint.b, 0.22) : "transparent"
 
                             PathPolyline {
-                                path: plot.pts.length > 1 ? [Qt.point(plot.pts[0].x, root.height)].concat(plot.pts).concat([Qt.point(root.width, root.height)]) : []
+                                path: root.filled && plot.pts.length > 1 ? [Qt.point(plot.pts[0].x, root.height)].concat(plot.pts).concat([Qt.point(root.width, root.height)]) : []
                             }
                         }
 

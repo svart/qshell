@@ -230,6 +230,7 @@ can run next to the installed one
 | Polkit | `PolkitAgent` | native |
 | Power profile | `FileView` on sysfs every 1 s + `IpcHandler`; set through the helper | sysfs has no change event |
 | CPU, memory, temperature | `FileView` on `/proc`, `/sys` | native |
+| GPU engine load | optional [in-process sampler](../native/gpu-monitor/GpuCounter.cpp) for the Intel i915 engine busy counters | native |
 | Backlight | read: `FileView` on sysfs, re-read on `udevadm monitor` events; write: `brightnessctl` | sysfs has no inotify; QML has no udev or logind API |
 | Disk | `df` via `Process`, every 60 s | QML has no `statvfs` |
 | Internet IP | Qt QML plugin linked to the `internet_ip_checker` Rust library | runs outside the QML thread |

@@ -6,6 +6,7 @@ Run from the repo root.
 
 | Target | Does |
 |---|---|
+| `make build-gpu-monitor` | builds the in-process Intel i915 GPU engine sampler in `.build/gpu-monitor` |
 | `make build-internet-ip` | builds the optional in-process QML plugin in `.build/internet-ip`; Cargo fetches the pinned `internet_ip_checker` source from GitHub |
 | `make install` | links the repo to `~/.config/quickshell/qshell`, installs `qshell.service`, `qshell-idle.service`, `qshell-lock.service` and `qshell-lock-fallback.service` to `~/.local/share/systemd/user`, reloads systemd, enables `qshell-idle.service`; refuses to replace anything at the link path that is not its own link |
 | `make uninstall` | disables and stops `qshell-idle.service`, removes the link and the units (disable `qshell.service` first) |

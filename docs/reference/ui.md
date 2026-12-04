@@ -71,6 +71,11 @@ icon) stays a floating card.
 
 - Graphs for CPU, memory and temperature over the last 2 minutes. CPU
   has thin lines at 0 and 100 %.
+- **GPU Engines** shows each available Intel i915 engine as a separate
+  line on a shared 0–100 % scale. The chart covers the last 2 minutes,
+  sampled every 2 seconds. The legend shows each engine's latest value.
+  If a counter fails, the tile shows the reason alongside any remaining
+  lines. See [GPU engine monitoring](dependencies.md#gpu-engine-monitoring).
 - Network: download (blue) and upload (green) of the default-route
   interface over the last 2 minutes, on one scale. Rates are shown in
   bits per second (kbit/s, Mbit/s).
