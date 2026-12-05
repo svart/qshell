@@ -30,8 +30,10 @@ Both lists start empty. See [Remember window placement](../how-to/configure-niri
 
 The **System monitor** page saves `systemMonitor.tiles` (all enabled by
 default), `systemMonitor.hiddenGpuEngines` (engine IDs such as `rcs0`,
-empty by default), and `systemMonitor.diskPaths` (unique absolute paths,
-`/` and `/home` by default).
+empty by default), `systemMonitor.diskPaths` (unique absolute paths,
+`/` and `/home` by default), and `systemMonitor.barDiskPath` (which of those
+paths supplies the bar percentage). If the selected path is empty or absent
+from the list, the [disk service](../../services/Disk.qml) uses the first path.
 
 The **Battery** page saves charging limits through the
 [power helper](../../contrib/polkit/qshell-power-profile) in

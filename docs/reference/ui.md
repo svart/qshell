@@ -23,7 +23,7 @@ One frosted strip along the top of every screen (`Bar.qml`).
 | Automation [`modules/AutomationIndicator.qml`] | a pointer while desktop automation (deskctl) runs: red while it drives this session (a `deskctl session` command in the last 60 s), purple while nested niri desktops run; a crossed-out pointer while automation is forbidden (`Mod+Shift+Escape` toggles it); nothing otherwise | Automation dropdown | tooltip says which, and how many nested desktops run |
 | AI agents [`modules/AgentsButton.qml`] | sparkle and the number of running agents (Claude Code, Codex, OpenCode, DeepSeek Harness, Qwen Code), daemons included (Codex app server, OpenCode server, dsh web, qwen serve) | AI agents dropdown | grey sparkle, no number, when none runs; tooltip names the daemons |
 | Internet IP [`modules/InternetIpButton.qml`] | country flag for the public IPv4 address, a globe if the country is unavailable, or a red warning when the check fails | Internet IP dropdown | enabled from Settings → Widgets |
-| System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fullest configured filesystem); each number at least two digits wide, right-aligned, so 9 → 10 does not move the bar | system activity dropdown | temperature (CPU package) yellow at ≥ 70 °C, red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % (defaults; settings, Thresholds page) |
+| System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the filesystem selected under **Disk folders**); each number at least two digits wide, right-aligned, so 9 → 10 does not move the bar | system activity dropdown | temperature (CPU package) yellow at ≥ 70 °C, red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % (defaults; settings, Thresholds page) |
 | Status button [`modules/StatusButton.qml`] | Wi-Fi or Ethernet state, Bluetooth (when on), volume, battery % | control center | on battery power, the battery icon and % blink on a white background at 20–11 % and on red at ≤ 10 % (defaults; settings, Thresholds page); bolt while charging |
 | Bell [`modules/BellButton.qml`] | unread count; crossed out under Do Not Disturb | notification center | right click: toggle Do Not Disturb |
 
@@ -248,8 +248,9 @@ Pages:
   including when Full charge temporarily raises them.
 - **System monitor** controls which tiles and GPU engines appear. New GPU
   engines are shown by default. Add or remove absolute paths under
-  **Disk folders**. Each row reports the usage of that folder's filesystem,
-  and the bar shows the fullest configured filesystem.
+  **Disk folders**. Use a folder's radio button to show its filesystem
+  usage in the bar. The first folder is selected by default. The Disks
+  tile in the system activity dropdown shows all configured folders.
 - **Thresholds**: dropdowns for the warning and critical values for
   temperature, disk use, and battery charge. Each dropdown includes presets
   and any current value set by hand in `config.json`. Choices that would

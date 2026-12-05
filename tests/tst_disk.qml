@@ -22,9 +22,11 @@ TestCase {
         compare(mounts.map(m => m.mount), ["/tmp/a folder", "/tmp"]);
     }
 
-    function test_fullest() {
-        compare(Disk.fullest(Disk.parseDf(sample)).mount, "/home");
-        compare(Disk.fullest([]), null);
+    function test_barPath() {
+        compare(Disk.barPath(["/", "/home"], "/home"), "/home");
+        compare(Disk.barPath(["/", "/home"], ""), "/");
+        compare(Disk.barPath(["/home"], "/"), "/home");
+        compare(Disk.barPath([], "/home"), "");
     }
 
     function test_garbage() {

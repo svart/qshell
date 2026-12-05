@@ -1,5 +1,5 @@
-// CPU, memory, temperature and disk in the bar. Temperature and disk (the
-// fullest configured filesystem) turn yellow and red at their thresholds. Click
+// CPU, memory, temperature and the selected filesystem in the bar.
+// Temperature and disk turn yellow and red at their thresholds. Click
 // opens system activity.
 import QtQuick
 import QtQuick.Layouts
@@ -11,7 +11,7 @@ import "../lib/format.js" as Format
 BarButton {
     id: root
 
-    readonly property var disk: Services.Disk.fullest
+    readonly property var disk: Services.Disk.barSample
     readonly property string diskState: disk ? Format.stateAtLeast(disk.percent, Services.Disk.states) : ""
     readonly property color diskColor: diskState === "critical" ? Theme.critical : diskState === "warning" ? Theme.warning : Theme.text
     readonly property color temperatureColor: Services.Temperature.level === "critical" ? Theme.critical : Services.Temperature.level === "warning" ? Theme.warning : Theme.text

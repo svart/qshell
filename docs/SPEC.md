@@ -133,7 +133,8 @@ with no password for local `wheel` users.
   edited by hand. A Wallpaper page chooses from the default wallpaper's
   folder.
 - **System monitor settings:** select visible tiles and GPU engines and
-  set the folders whose filesystem usage appears in Disks.
+  set the folders whose filesystem usage appears in Disks. Select one
+  of those folders for the disk percentage in the bar.
 - **Battery settings:** show UPower battery health and charge information.
   Apply start and stop limits through TLP on supported BAT0 hardware.
 - **Widgets:** the settings page enables or disables Agents monitoring and

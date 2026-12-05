@@ -14,10 +14,11 @@ Singleton {
     // (settings window, Thresholds page).
     readonly property var states: Config.values.thresholds.disk
     readonly property var paths: Config.values.systemMonitor.diskPaths
+    readonly property string barPath: DiskLib.barPath(paths, Config.values.systemMonitor.barDiskPath)
     readonly property string pathsKey: JSON.stringify(paths)
     property var samples: []
     readonly property var mounts: samples.filter(sample => paths.includes(sample.mount))
-    readonly property var fullest: DiskLib.fullest(mounts)
+    readonly property var barSample: mounts.find(sample => sample.mount === barPath)
 
     function refresh() {
         if (df.running || paths.length === 0)

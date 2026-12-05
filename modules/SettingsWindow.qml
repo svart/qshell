@@ -1819,7 +1819,7 @@ Singleton {
 
                             Group {
                                 Note {
-                                    text: "Each folder shows the usage of its filesystem. The bar shows the fullest one."
+                                    text: "Choose which folder's filesystem usage to show in the bar."
                                 }
 
                                 Repeater {
@@ -1831,17 +1831,55 @@ Singleton {
                                         required property string modelData
                                         Layout.fillWidth: true
 
-                                        UiText {
+                                        Controls.RadioButton {
+                                            id: diskChoice
+
                                             Layout.fillWidth: true
                                             text: pathRow.modelData
-                                            elide: Text.ElideMiddle
-                                            font.pixelSize: Theme.settingsTextSize
+                                            checked: Services.Disk.barPath === pathRow.modelData
+                                            spacing: Theme.px(8)
+                                            padding: 0
+                                            Accessible.name: diskChoice.text + " in the bar"
+                                            onClicked: Config.set("systemMonitor.barDiskPath", pathRow.modelData)
+
+                                            indicator: Rectangle {
+                                                x: diskChoice.leftPadding
+                                                y: (diskChoice.height - height) / 2
+                                                implicitWidth: Theme.px(18)
+                                                implicitHeight: implicitWidth
+                                                radius: width / 2
+                                                color: diskChoice.down ? Theme.pressed : diskChoice.hovered ? Theme.hover : "transparent"
+                                                border.width: diskChoice.activeFocus ? 2 : 1
+                                                border.color: diskChoice.checked || diskChoice.activeFocus ? Theme.accent : Theme.textSecondary
+
+                                                Rectangle {
+                                                    anchors.centerIn: parent
+                                                    width: Theme.px(8)
+                                                    height: width
+                                                    radius: width / 2
+                                                    color: Theme.accent
+                                                    visible: diskChoice.checked
+                                                }
+                                            }
+
+                                            contentItem: UiText {
+                                                leftPadding: diskChoice.indicator.width + diskChoice.spacing
+                                                text: diskChoice.text
+                                                elide: Text.ElideMiddle
+                                                verticalAlignment: Text.AlignVCenter
+                                                font.pixelSize: Theme.settingsTextSize
+                                            }
                                         }
 
                                         IconButton {
                                             icon: "x"
                                             accessibleName: "Remove " + pathRow.modelData
-                                            onClicked: Config.set("systemMonitor.diskPaths", Services.Disk.paths.filter(path => path !== pathRow.modelData))
+                                            onClicked: {
+                                                const removedPath = pathRow.modelData;
+                                                if (Config.values.systemMonitor.barDiskPath === removedPath)
+                                                    Config.set("systemMonitor.barDiskPath", "");
+                                                Config.set("systemMonitor.diskPaths", Services.Disk.paths.filter(path => path !== removedPath));
+                                            }
                                         }
                                     }
                                 }
