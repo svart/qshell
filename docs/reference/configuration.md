@@ -1,7 +1,10 @@
 # Configuration and files
 
-Behavior is set by the config file, environment variables, `Theme.qml`,
-and IPC. Which kind of setting goes where: [tasks/plan.md](../../tasks/plan.md#rules-for-settings).
+Use the config file for user preferences, environment variables for
+instance settings and feature switches, and `Theme.qml` for the
+shell's visual defaults. IPC controls a running instance. QShell uses
+state files for items such as launcher usage, wallpaper selection and
+notification history. Light and dark mode follow the system setting.
 
 ## Config file
 

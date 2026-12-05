@@ -169,9 +169,9 @@ Other ways to check, without a nested niri:
   initial `text:` in a field) or set singleton properties from a `Timer`
   in the preview file (`Services.CapsLock.on = true`). Never in the repo.
 
-The lid, a second monitor and real hardware keys (volume, brightness)
-stay for the user: list them under "Waiting for a user check" in
-`tasks/todo.md`.
+Record checks that need hardware access, such as the lid, a second
+monitor or physical volume and brightness keys, for the person who
+can run them.
 
 ## Test the lock screen in a nested niri
 
@@ -298,7 +298,6 @@ For a `make run` instance use `qs -p . ipc …` from the repo. Full list:
 1. `make check` passes.
 2. You checked the behavior in a running shell.
 3. You updated the doc page that describes the changed fact
-   ([table](../README.md#keep-the-docs-true)) and removed the task from
-   `tasks/todo.md`; checks only the user can do go under "Waiting for a
-   user check".
+   ([table](../README.md#keep-the-docs-true)) and recorded any checks
+   that still need hardware access.
 4. Conventional commit: `feat(clock): …`, `fix(tray): …`, `docs: …`.

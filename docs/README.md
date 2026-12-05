@@ -66,8 +66,6 @@ job. Pick the column that matches what you need now.
 
 - [SPEC.md](SPEC.md): objective, scope, requirements, native-vs-external
   sources, known limits, code style, boundaries.
-- [../tasks/plan.md](../tasks/plan.md), [../tasks/todo.md](../tasks/todo.md):
-  work planning and task status.
 - [../AGENTS.md](../AGENTS.md): rules for coding agents.
 
 ## Keep the docs true

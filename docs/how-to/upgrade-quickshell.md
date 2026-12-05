@@ -35,9 +35,8 @@ in a nested niri:
 
 ## 3. Walk the checklist
 
-For each row: check the condition in the new release. If it holds, make a
-task in `tasks/todo.md` to remove or simplify the workaround. Do not
-remove workarounds in the upgrade commit itself.
+Check each condition in the new release. If it holds, record a follow-up
+to remove or simplify the workaround after the upgrade commit.
 
 Then re-check the Quickshell and Qt entries in
 [Third-party bugs](../reference/third-party-bugs.md#re-check): it has the

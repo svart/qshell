@@ -5,8 +5,8 @@ Guidance for agents working in this repository.
 - Docs map: `docs/README.md` (Diátaxis: tutorial, how-to, reference,
   explanation). Find a file: `docs/reference/code-map.md`. Layer rules
   and mechanisms: `docs/explanation/architecture.md`.
-- What and why: `docs/SPEC.md`. Order of work: `tasks/plan.md`,
-  `tasks/todo.md` (remove a task there when done; the commit is the record).
+- What and why: `docs/SPEC.md`. Open work lives in the QShell project
+  note in PKMS. Mark tasks done there once verified.
 - When behavior, IPC, env vars, files or dependencies change, update the
   page named in the "Keep the docs true" table of `docs/README.md`. Link
   to code; do not paste it into docs.
@@ -35,8 +35,7 @@ Guidance for agents working in this repository.
   `docs/how-to/develop-and-test.md#check-without-a-keyboard-or-mouse`.
   IPC, `niri msg -j layers|windows` and `grabToImage` previews still
   help. Force states in the copy only. Put what needs hands (lid, second
-  monitor, hardware keys) under "Waiting for a user check" in
-  `tasks/todo.md`.
+  monitor, hardware keys) in the QShell project note as `WAITING` tasks.
 - Lock screen: never start the real `qshell-lock.service` in a test (it
   locks the session). Use a nested niri (deskctl), a test PAM service and
   test units; reset `faillock --user "$USER" --reset` after a wrong-password

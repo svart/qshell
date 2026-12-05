@@ -156,8 +156,9 @@ existing design scale by the interface scale.
 
 The launcher is one search over several sources. Each source is a
 *provider*: a service singleton listed in `Launcher.providers`
-(`services/Launcher.qml`). Applications (`services/LauncherApps.qml`) are
-the first. [Projects are planned](../../tasks/plan.md#now-launcher).
+([`services/Launcher.qml`](../../services/Launcher.qml)). The current
+providers cover desktop applications and their actions, built-in
+commands, and files.
 
 - A provider only produces candidates and runs the chosen one. It has
   `providerId` (short and stable: usage is saved under

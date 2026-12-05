@@ -63,10 +63,9 @@ quickshell qt6-base qt6-declarative`), and about once a month.
 
 1. For each entry that is not fixed, do the steps in **Check**.
 2. Still there: set "Last checked" to today, and the version in **Seen**.
-3. Fixed: set the status to `fixed in <version>` and add a task in
-   `tasks/todo.md` to remove the workaround. Do not remove the workaround
-   in the same commit as the update. Remove the entry when the workaround
-   is gone (and the checklist row in
+3. Fixed: set the status to `fixed in <version>` and record a follow-up to
+   remove the workaround after the update commit. Remove the entry when
+   the workaround is gone (and the checklist row in
    [upgrade-quickshell.md](../how-to/upgrade-quickshell.md#checklist)).
 
 ### Report upstream
@@ -517,9 +516,9 @@ file index as the launcher.
 - **Check:** repeat the reproduction after updating niri/Smithay. Escape
   must reach the popup without a prior physical key, and restore focus
   correctly when the popup closes.
-- **When fixed:** re-check the waiting AI agents confirmation-card Escape
-  task in [todo.md](../../tasks/todo.md); this alone does not fix the
-  parent layer's focus policy or accessibility-triggered activation.
+- **When fixed:** re-check that Escape closes only the confirmation card
+  in the AI agents dropdown. Also check the parent layer's focus policy
+  and accessibility-triggered activation.
 - **Investigation:** [keyboard routing, source references and traces](../explanation/dropdown-accessibility/README.md#keyboard-input).
 
 ## systemd-logind
