@@ -193,7 +193,7 @@ existing Qt reviews 783318 and 783317 for QTBUG-110624. Their pair passed
 233 accessibility tests and the separate combo-box/split-button checks
 in an isolated Linux/offscreen build. The original two-file candidate is
 archived as insufficient. A comment offering rebase and validation help
-was posted as `svart` on 2026-11-13. Waiting for a reply; see
+was posted on 2026-11-13. See the
 [resumption steps](upstream/existing-review.md#progress-and-resumption).
 No patch set has been uploaded and no fix is installed on the laptop.
 

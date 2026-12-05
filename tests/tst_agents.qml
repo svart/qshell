@@ -12,23 +12,23 @@ TestCase {
     // serve daemon (npm bin) with its runtime child and headless (npm
     // package entry), other Node scripts and broken lines.
     readonly property string sample: [
-        "111452\t/home/svart/work/my-projects/qshell\t82972 pts/6 4011 claude claude",
-        "115322\t/home/svart/work/my-projects/all-scenario\t1476 ? 3953 codex /home/svart/.codex/packages/app-server-daemon/releases/0.167.0/bin/codex app-server --listen unix:// --managed-daemon",
-        "115388\t/home/svart/work/my-projects/all-scenario\t1476 ? 3951 codex /home/svart/.codex/packages/app-server-daemon/releases/0.167.0/bin/codex app-server daemon pid-update-loop",
-        "130804\t/home/svart/work/temp/system-packages\t130592 pts/8 2802 claude claude",
-        "130900\t/home/svart/work/temp/system-packages\t130804 pts/8 100 claude claude --child",
+        "111452\t/home/example/projects/examples/desktop-shell\t82972 pts/6 4011 claude claude",
+        "115322\t/home/example/projects/examples/workflow-demo\t1476 ? 3953 codex /home/example/.codex/packages/app-server-daemon/releases/0.167.0/bin/codex app-server --listen unix:// --managed-daemon",
+        "115388\t/home/example/projects/examples/workflow-demo\t1476 ? 3951 codex /home/example/.codex/packages/app-server-daemon/releases/0.167.0/bin/codex app-server daemon pid-update-loop",
+        "130804\t/home/example/projects/sandbox/package-builder\t130592 pts/8 2802 claude claude",
+        "130900\t/home/example/projects/sandbox/package-builder\t130804 pts/8 100 claude claude --child",
         "201858\t/tmp/x y\t1476 ? 30 opencode opencode serve --port 0",
-        "202000\t/home/svart/work/bot\t1476 ? 5 claude claude -p hello",
-        "202001\t/home/svart\t1476 ? 5 python3 python3 claude.py",
-        "203000\t/home/svart/work/ds\t83223 pts/7 300 node node /home/svart/.local/bin/dsh tui",
-        "213066\t/home/svart/work/ds\t1476 ? 120 node-MainThread node /home/svart/.local/bin//dsh web --no-open --port 0",
-        "220000\t/home/svart/work/qw\t83223 pts/9 600 node node /home/svart/.local/lib/qwen-code/lib/cli-entry.js",
-        "220001\t/home/svart/work/qw\t1476 ? 45 node-MainThread node /home/svart/.local/bin/qwen serve --port 0",
-        "220004\t/home/svart/work/qw\t220001 ? 40 node node --max-old-space-size=15877 --expose-gc /home/svart/.local/lib/qwen-code/lib/cli.js --acp",
-        "220002\t/home/svart/work/qw2\t1476 ? 20 node node /usr/lib/node_modules/@qwen-code/qwen-code/cli-entry.js",
-        "220003\t/home/svart\t1476 ? 50 node node /home/svart/bin/notqwen",
-        "213100\t/home/svart\t1476 ? 50 node node /usr/lib/node_modules/typescript/lib/typingsInstaller.js",
-        "213101\t/home/svart\t1476 ? 50 node node /home/svart/bin/notdsh",
+        "202000\t/home/example/work/bot\t1476 ? 5 claude claude -p hello",
+        "202001\t/home/example\t1476 ? 5 python3 python3 claude.py",
+        "203000\t/home/example/work/ds\t83223 pts/7 300 node node /home/example/.local/bin/dsh tui",
+        "213066\t/home/example/work/ds\t1476 ? 120 node-MainThread node /home/example/.local/bin//dsh web --no-open --port 0",
+        "220000\t/home/example/work/qw\t83223 pts/9 600 node node /home/example/.local/lib/qwen-code/lib/cli-entry.js",
+        "220001\t/home/example/work/qw\t1476 ? 45 node-MainThread node /home/example/.local/bin/qwen serve --port 0",
+        "220004\t/home/example/work/qw\t220001 ? 40 node node --max-old-space-size=15877 --expose-gc /home/example/.local/lib/qwen-code/lib/cli.js --acp",
+        "220002\t/home/example/work/qw2\t1476 ? 20 node node /usr/lib/node_modules/@qwen-code/qwen-code/cli-entry.js",
+        "220003\t/home/example\t1476 ? 50 node node /home/example/bin/notqwen",
+        "213100\t/home/example\t1476 ? 50 node node /usr/lib/node_modules/typescript/lib/typingsInstaller.js",
+        "213101\t/home/example\t1476 ? 50 node node /home/example/bin/notdsh",
         "garbage",
         "1\t/\tx ? 5 claude claude",
         ""
@@ -44,7 +44,7 @@ TestCase {
             seconds: 4011,
             agent: "claude",
             args: ["claude"],
-            cwd: "/home/svart/work/my-projects/qshell"
+            cwd: "/home/example/projects/examples/desktop-shell"
         });
         compare(p[1].tty, "", "no terminal");
         compare(p[5].cwd, "/tmp/x y", "a path with a space");
@@ -72,11 +72,11 @@ TestCase {
         compare(Agents.daemonRole({ agent: "dsh", args: ["node", "/x/dsh", "headless", "web"] }), "", "the first word is the profile");
         compare(Agents.daemonRole(p[9]), "", "qwen session");
         compare(Agents.daemonRole(p[10]), "server", "qwen serve");
-        compare(Agents.daemonRole({ agent: "qwen", args: ["node", "--max-old-space-size=15877", "/home/svart/.local/bin/qwen", "serve", "--port", "0"] }), "server", "serve after a node flag");
+        compare(Agents.daemonRole({ agent: "qwen", args: ["node", "--max-old-space-size=15877", "/home/example/.local/bin/qwen", "serve", "--port", "0"] }), "server", "serve after a node flag");
     }
 
     function test_group() {
-        const g = Agents.group(Agents.parse(sample), "/home/svart");
+        const g = Agents.group(Agents.parse(sample), "/home/example");
         compare(g.sessions.map(e => e.pid), [111452, 130804, 202000, 203000, 220000, 220002], "by agent, oldest first; the child folded in");
         compare(g.sessions[3].name, "DeepSeek Harness");
         compare(g.sessions[3].icon, "deepseek");
@@ -85,8 +85,8 @@ TestCase {
         compare(g.sessions[4].kind, "terminal");
         compare(g.sessions[5].kind, "headless", "npm package entry, no terminal");
         compare(g.sessions[0].kind, "terminal");
-        compare(g.sessions[0].path, "~/work/my-projects/qshell");
-        compare(g.sessions[0].dir, "qshell");
+        compare(g.sessions[0].path, "~/projects/examples/desktop-shell");
+        compare(g.sessions[0].dir, "desktop-shell");
         compare(g.sessions[1].processes, 2, "session and its child");
         compare(g.sessions[1].pids, [130804, 130900], "every process, to kill");
         compare(g.sessions[2].kind, "headless");
@@ -104,11 +104,11 @@ TestCase {
         compare(g.daemons[3].processes, 2, "daemon and its runtime child");
         compare(g.daemons[3].pids, [220001, 220004]);
 
-        compare(Agents.group([], "/home/svart"), { sessions: [], daemons: [] });
+        compare(Agents.group([], "/home/example"), { sessions: [], daemons: [] });
     }
 
     function test_sections() {
-        const s = Agents.sections(Agents.group(Agents.parse(sample), "/home/svart").sessions);
+        const s = Agents.sections(Agents.group(Agents.parse(sample), "/home/example").sessions);
         compare(s.map(x => x.name), ["Claude Code", "DeepSeek Harness", "Qwen Code"]);
         compare(s.map(x => x.icon), ["anthropic", "deepseek", "qwen"]);
         compare(s[0].entries.length, 3);
@@ -116,8 +116,8 @@ TestCase {
     }
 
     function test_paths() {
-        compare(Agents.shortPath("/home/svart", "/home/svart"), "~");
-        compare(Agents.shortPath("/home/svartx/a", "/home/svart"), "/home/svartx/a", "not a prefix match");
+        compare(Agents.shortPath("/home/example", "/home/example"), "~");
+        compare(Agents.shortPath("/home/examplex/a", "/home/example"), "/home/examplex/a", "not a prefix match");
         compare(Agents.shortPath("/etc", ""), "/etc");
         compare(Agents.baseName("/"), "/");
         compare(Agents.baseName("~"), "~");

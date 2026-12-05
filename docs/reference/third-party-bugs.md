@@ -459,7 +459,7 @@ file index as the launcher.
   no fix is deployed and the exact pair's Qt Quick/AT-SPI lifecycle still
   needs qualification.
 - **Progress (2026-11-13):** posted [this comment](../explanation/dropdown-accessibility/upstream/review-comment.md)
-  as `svart` on 783318/1, offering to resolve conflicts, validate Qt Quick/AT-SPI
+  on 783318/1, offering to resolve conflicts, validate Qt Quick/AT-SPI
   behaviour and upload rebased patch sets. Waiting for an author/reviewer reply.
   Both changes were open on patch set 1; no rebased commit stack is prepared,
   and no patch set or vote has been submitted. See the

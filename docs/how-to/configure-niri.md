@@ -58,9 +58,9 @@ installed.
 
 ## Bind the automation stop key
 
-deskctl (`~/work/my-projects/deskctl`) drives the desktop for coding agents. While
-`$XDG_RUNTIME_DIR/deskctl/stop` exists it refuses all input on the
-session, and the bar's automation indicator shows a crossed-out
+[deskctl](../reference/dependencies.md#testing-tools) drives the desktop for coding
+agents. While `$XDG_RUNTIME_DIR/deskctl/stop` exists it refuses all input
+on the session, and the bar's automation indicator shows a crossed-out
 pointer. One key toggles the file:
 
 ```kdl

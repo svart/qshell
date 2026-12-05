@@ -23,13 +23,13 @@ TestCase {
         compare(Faillock.parseConf("unlock_time = never\n").unlockTime, 0);
     }
 
-    readonly property string tally: "svart:\nWhen                Type  Source                                           Valid\n" + "2026-11-05 16:20:00 SVC   login                                                V\n" + "2026-11-05 16:24:26 SVC   login                                                V\n" + "2026-11-05 16:10:00 TTY   /dev/tty1                                            I\n"
+    readonly property string tally: "example:\nWhen                Type  Source                                           Valid\n" + "2026-11-05 16:20:00 SVC   login                                                V\n" + "2026-11-05 16:24:26 SVC   login                                                V\n" + "2026-11-05 16:10:00 TTY   /dev/tty1                                            I\n"
 
     function test_parseTally() {
         const f = Faillock.parseTally(tally);
         compare(f.length, 2, "only valid records");
         compare(f[1], new Date(2026, 10, 5, 16, 24, 26).getTime());
-        compare(Faillock.parseTally("svart:\nWhen Type Source Valid\n").length, 0);
+        compare(Faillock.parseTally("example:\nWhen Type Source Valid\n").length, 0);
         compare(Faillock.parseTally("").length, 0);
     }
 

@@ -80,8 +80,7 @@ between your edits, and a missing import breaks that reload.
 
 An agent cannot use the user's keyboard and mouse, and must not drive
 the user's desktop for a test. It drives a **nested niri** instead, with
-[deskctl](../../../deskctl/README.md) (`~/work/my-projects/deskctl`;
-Claude Code loads its `deskctl` skill): a niri as a window on its own
+[deskctl](../reference/dependencies.md#testing-tools): a niri as a window on its own
 workspace, with screenshots, clicks, typing and key combos that never
 reach the user's session.
 

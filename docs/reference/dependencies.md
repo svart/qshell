@@ -72,7 +72,7 @@ owners' trademarks).
 
 ## Testing tools
 
-- **deskctl** (`~/work/my-projects/deskctl`, not packaged): drives a
+- **[deskctl](https://github.com/svart/deskctl)**: drives a
   nested niri for checks that need clicks, typing and screenshots
   ([How to develop and test](../how-to/develop-and-test.md#check-without-a-keyboard-or-mouse)).
   Uses `niri` and `grim`. qshell does not run it; `Services.Automation`
@@ -91,7 +91,7 @@ Quickshell package upgrades can replace a binary that has a file capability.
 
 Building the optional plugin requires Cargo and Rust (edition 2024), CMake,
 a C++ compiler, and Qt 6 declarative and concurrent development files. Cargo
-fetches the pinned [internet_ip_checker](https://github.com/svart/internet_ip_checker)
+fetches the [pinned internet_ip_checker dependency](../../native/internet-ip/Cargo.toml)
 source. Country flags use an emoji font such as `noto-fonts-emoji`
 and the [local GeoIP database](configuration.md#config-file).
 

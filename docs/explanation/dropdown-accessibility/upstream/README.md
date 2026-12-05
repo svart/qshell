@@ -8,8 +8,8 @@ the split-button prerequisite
 [783317](https://codereview.qt-project.org/c/qt/qtbase/+/783317).
 See the [comparison and validation](existing-review.md).
 
-A [review comment](review-comment.md) was posted as `svart` on 2026-11-13
-with the user's approval, offering to rebase and help validate the pair.
+A [review comment](review-comment.md) was posted on 2026-11-13,
+offering to rebase and help validate the pair.
 Waiting for an author/reviewer response. No patch set, vote, new change or
 issue has been submitted. See [progress and resumption steps](existing-review.md#progress-and-resumption).
 
@@ -85,7 +85,7 @@ rebuilt-library tests above.
 
 - [Existing-issue reproduction](bug-report.md): a minimal visible-popup
   example for QTBUG-110624. Do not file it as a new issue.
-- [Published review comment](review-comment.md): exact text posted as `svart`,
+- [Published review comment](review-comment.md): exact text,
   offering rebase and validation help. Detailed evidence limits remain in
   [the validation record](existing-review.md).
 - [Original commit message](commit-message.txt): archived candidate's

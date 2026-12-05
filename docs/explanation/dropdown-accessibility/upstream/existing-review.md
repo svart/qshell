@@ -1,7 +1,7 @@
 # Existing Qt review and candidate comparison
 
 Checked 2026-11-13 through authenticated Gerrit SSH queries and read-only
-Git archives. A comment was subsequently posted as `svart`; see
+Git archives. See the posted comment under
 [progress and resumption](#progress-and-resumption). No vote, patch set,
 new change or issue has been submitted.
 
@@ -97,8 +97,8 @@ this exact pair and cross-platform Qt CI remain separate qualification.
 - The user observed merge conflicts in Gerrit. The local validation above
   adapted the test declaration placement, but **a proper rebased Git
   commit stack has not been prepared or uploaded**.
-- With explicit user approval, posted [this comment](review-comment.md)
-  as `svart` on 783318/1, offering conflict resolution, Qt Quick/AT-SPI
+- Posted [this comment](review-comment.md) on 783318/1, offering conflict
+  resolution, Qt Quick/AT-SPI
   validation and rebased patch sets. Read-back confirmed publication.
 - Waiting for an author/reviewer response. No response has yet been
   recorded in these notes; re-read the discussion when resuming.
@@ -134,8 +134,8 @@ Local workspace at handoff (temporary paths may disappear):
 - `/tmp/qt3-upstream/existing-validation-build/tst_qaccessibility`:
   the 233-test suite for that pair.
 - `/tmp/qt3-upstream/additional-popup-checks`: independent checks.
-- Gerrit remote: `ssh://svart@codereview.qt-project.org:29418/qt/qtbase`.
-  SSH authentication was verified. The temporary verified known-host file
+- Gerrit remote is `ssh://codereview.qt-project.org:29418/qt/qtbase`.
+  Use your Gerrit SSH username. The temporary verified known-host file
   is `/tmp/qt3-upstream/gerrit_known_hosts`; recreate and verify it if lost.
 
 Durable revisions, evidence and build instructions are in this directory.

@@ -1,6 +1,6 @@
 # Published comment on Gerrit 783318
 
-Posted 2026-11-13 as `svart`, with the user's approval, on
+Posted 2026-11-13 on
 [patch set 1](https://codereview.qt-project.org/c/qt/qtbase/+/783318/1).
 Publication was verified by reading the review discussion back from Gerrit.
 No vote, patch set, new change or issue was submitted.
