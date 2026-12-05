@@ -29,6 +29,21 @@ set_profile() {
     fi
 }
 
+full_charge() {
+    if tlp fullcharge BAT0; then
+        return 0
+    else
+        result=$?
+    fi
+
+    # The Edge E330 can reject the new start threshold on the first write.
+    # The stop threshold is applied by that attempt, so retry once.
+    if [ "$result" -eq 5 ] && grep -qsx 'ThinkPad Edge E330' /sys/class/dmi/id/product_version && on_ac; then
+        exec tlp fullcharge BAT0
+    fi
+    return "$result"
+}
+
 case "${1:-}" in
 low-power | balanced)
     set_profile "$1"
@@ -41,7 +56,7 @@ performance | fullcharge)
     if [ "$1" = performance ]; then
         set_profile "$1"
     else
-        exec tlp fullcharge BAT0
+        full_charge
     fi
     ;;
 setcharge)

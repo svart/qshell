@@ -595,8 +595,11 @@ thresholds reports 75 in both files. [TLP documents the incorrect
 readback](https://linrunner.de/tlp/faq/battery.html#charge-thresholds-shown-by-tlp-stat-b-do-not-correspond-to-the-configured-ones)
 on the ThinkPad Edge series.
 
-[QShell interprets](../../lib/battery.js) the E330's 96/96 readback as the
-firmware default. To recheck, run `sudo tlp fullcharge BAT0` on AC, read
-both threshold files, then use `sudo tlp setcharge BAT0` to restore the
-configured limits. Remove the workaround if the firmware reports 96/100
-correctly.
+From the configured 75/80 limits, the first `tlp fullcharge BAT0`
+returns status 5 because it fails to write the 96% start threshold.
+The same call succeeds on the second attempt. [The power helper](../../contrib/polkit/qshell-power-profile)
+retries this write error once on the E330, and [QShell](../../lib/battery.js)
+interprets the 96/96 readback as the firmware default. To recheck, run
+`sudo tlp setcharge BAT0`, then `sudo tlp fullcharge BAT0` on AC, and
+read both threshold files. Remove each workaround once its firmware
+behavior no longer reproduces.
