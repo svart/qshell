@@ -10,7 +10,7 @@ Item {
 
     property string name: ""
     property color color: Theme.text
-    property real size: 16
+    property real size: Theme.px(16)
     property real strokeWidth: 2
 
     readonly property var paths: IconPaths.paths(name)

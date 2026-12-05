@@ -10,8 +10,8 @@ import "../lib/iconpaths.js" as IconPaths
 BarButton {
     id: root
 
-    spacing: 11
-    padding: 10
+    spacing: Theme.px(11)
+    padding: Theme.px(10)
     open: controlCenter.visible
     accessibleName: "Status"
     onClicked: Menus.toggle(controlCenter)
@@ -77,7 +77,7 @@ BarButton {
         RowLayout {
             id: batteryRow
             anchors.fill: parent
-            spacing: 5
+            spacing: Theme.px(5)
 
             BatteryIcon {
                 size: Theme.barIconSize - 2

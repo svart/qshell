@@ -11,7 +11,7 @@ BarButton {
 
     readonly property int unread: Services.Notifications.unread
 
-    padding: 7
+    padding: Theme.px(7)
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     active: Services.Notifications.centerOpen
     accessibleName: "Notifications"
@@ -38,8 +38,8 @@ BarButton {
         x: root.width - width - 2
         y: 2
         width: Math.max(17, count.implicitWidth + 8)
-        height: 17
-        radius: 8.5
+        height: Theme.px(17)
+        radius: 8.5 * Theme.uiScale
         color: Theme.accent
 
         UiText {
@@ -47,7 +47,7 @@ BarButton {
             anchors.centerIn: parent
             text: root.unread > 99 ? "99+" : String(root.unread)
             color: Theme.accentText
-            font.pixelSize: 11
+            font.pixelSize: Theme.px(11)
             font.weight: Font.Bold
             tabular: true
         }

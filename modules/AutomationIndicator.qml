@@ -25,7 +25,7 @@ BarButton {
     }
 
     visible: mode !== ""
-    padding: 6
+    padding: Theme.px(6)
     open: panel.visible
     accessibleName: "Automation"
     onClicked: Menus.toggle(panel)

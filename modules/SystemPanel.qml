@@ -14,7 +14,7 @@ Dropdown {
     id: root
 
     panelWidth: Theme.systemPanelWidth
-    spacing: 10
+    spacing: Theme.px(10)
 
     // Color of a threshold level ("warning", "critical"), else `normal`.
     function levelColor(level, normal) {
@@ -26,7 +26,7 @@ Dropdown {
 
         Layout.fillWidth: true
         implicitHeight: cardColumn.implicitHeight + 24
-        radius: 14
+        radius: Theme.px(14)
         color: Theme.tile
 
         ColumnLayout {
@@ -34,7 +34,7 @@ Dropdown {
             x: 12
             y: 12
             width: parent.width - 24
-            spacing: 8
+            spacing: Theme.px(8)
         }
     }
 
@@ -45,7 +45,7 @@ Dropdown {
         property color valueColor: Theme.text
 
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Theme.px(8)
 
         UiText {
             Layout.fillWidth: true
@@ -64,7 +64,7 @@ Dropdown {
         UiText {
             text: parent.value
             color: parent.valueColor
-            font.pixelSize: 20
+            font.pixelSize: Theme.px(20)
             font.weight: Font.DemiBold
             tabular: true
         }
@@ -94,7 +94,7 @@ Dropdown {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Theme.px(8)
 
             UiText {
                 Layout.fillWidth: true
@@ -118,7 +118,7 @@ Dropdown {
 
                     required property int index
 
-                    spacing: 2
+                    spacing: Theme.px(2)
 
                     UiText {
                         text: rateCard.labels[rate.index]
@@ -178,8 +178,8 @@ Dropdown {
         // Load per thread, on a track like the disk bars.
         RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 24
-            spacing: 3
+            Layout.preferredHeight: Theme.px(24)
+            spacing: Theme.px(3)
 
             Repeater {
                 model: Services.Cpu.usage.slice(1)
@@ -194,7 +194,7 @@ Dropdown {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 2
+                        radius: Theme.px(2)
                         color: Theme.hover
                     }
 
@@ -202,7 +202,7 @@ Dropdown {
                         anchors.bottom: parent.bottom
                         width: parent.width
                         height: Math.max(2, parent.height * Math.min(100, thread.modelData) / 100)
-                        radius: 2
+                        radius: Theme.px(2)
                         color: Theme.accent
                     }
                 }
@@ -241,8 +241,8 @@ Dropdown {
             Layout.fillWidth: true
             columns: 3
             uniformCellWidths: true
-            rowSpacing: 4
-            columnSpacing: 8
+            rowSpacing: Theme.px(4)
+            columnSpacing: Theme.px(8)
 
             Repeater {
                 model: Services.Gpu.engines
@@ -254,7 +254,7 @@ Dropdown {
                     required property var modelData
 
                     Layout.fillWidth: true
-                    spacing: 4
+                    spacing: Theme.px(4)
 
                     Rectangle {
                         implicitWidth: Theme.graphLegendSwatch
@@ -387,7 +387,7 @@ Dropdown {
                 readonly property color barColor: level === "critical" ? Theme.critical : level === "warning" ? Theme.warning : Theme.accent
 
                 Layout.fillWidth: true
-                spacing: 5
+                spacing: Theme.px(5)
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -409,14 +409,14 @@ Dropdown {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    implicitHeight: 8
-                    radius: 4
+                    implicitHeight: Theme.px(8)
+                    radius: Theme.px(4)
                     color: Theme.hover
 
                     Rectangle {
                         width: parent.width * Math.min(100, disk.modelData.percent) / 100
                         height: parent.height
-                        radius: 4
+                        radius: Theme.px(4)
                         color: disk.barColor
                     }
                 }
@@ -428,7 +428,7 @@ Dropdown {
         id: monitor
 
         Layout.fillWidth: true
-        implicitHeight: 38
+        implicitHeight: Theme.px(38)
         hoverEnabled: true
         onClicked: {
             root.dismiss();
@@ -437,7 +437,7 @@ Dropdown {
 
         Rectangle {
             anchors.fill: parent
-            radius: 12
+            radius: Theme.px(12)
             color: monitor.pressed ? Theme.pressed : monitor.containsMouse ? Theme.hover : Theme.tile
         }
 

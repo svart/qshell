@@ -105,7 +105,7 @@ FocusedPanelWindow {
 
         implicitWidth: Math.max(96, label.implicitWidth + 28)
         implicitHeight: label.implicitHeight + 14
-        radius: 8
+        radius: Theme.px(8)
         opacity: enabled ? 1 : 0.5
         color: primary ? Theme.notificationLink : area.containsMouse ? Theme.notificationButtonHover : Theme.notificationButton
 
@@ -172,11 +172,11 @@ FocusedPanelWindow {
             x: 20
             y: 20
             width: parent.width - 40
-            spacing: 14
+            spacing: Theme.px(14)
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 14
+                spacing: Theme.px(14)
 
                 IconImage {
                     Layout.alignment: Qt.AlignTop
@@ -186,7 +186,7 @@ FocusedPanelWindow {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 4
+                    spacing: Theme.px(4)
 
                     Label {
                         Layout.fillWidth: true
@@ -206,7 +206,7 @@ FocusedPanelWindow {
             Flow {
                 Layout.fillWidth: true
                 visible: (root.flow?.identities.length ?? 0) > 1
-                spacing: 6
+                spacing: Theme.px(6)
 
                 Repeater {
                     model: root.flow?.identities ?? []
@@ -224,7 +224,7 @@ FocusedPanelWindow {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: field.implicitHeight + 16
-                radius: 8
+                radius: Theme.px(8)
                 color: Theme.notificationField
                 border.width: 1
                 border.color: root.error !== "" ? Theme.notificationCritical : field.activeFocus ? Theme.notificationLink : Theme.notificationBorder
@@ -278,7 +278,7 @@ FocusedPanelWindow {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: Theme.px(8)
 
                 Item {
                     Layout.fillWidth: true

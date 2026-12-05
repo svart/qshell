@@ -24,6 +24,32 @@ Singleton {
     id: root
 
     readonly property bool open: Services.Settings.open
+    property bool resizingForScale: false
+    property bool restoreScaleFocus: false
+
+    function applyInterfaceScale(value) {
+        const scale = Math.round(value);
+        if (scale === Config.values.appearance.scale)
+            return;
+        Config.set("appearance.scale", scale);
+        // Quickshell applies a floating window's implicit size at creation.
+        // Leave the slider's input handler before replacing its window.
+        Qt.callLater(reopenAtNewScale);
+    }
+
+    function reopenAtNewScale() {
+        if (!open)
+            return;
+        restoreScaleFocus = page === "appearance";
+        resizingForScale = true;
+        reopenTimer.start();
+    }
+
+    Timer {
+        id: reopenTimer
+        interval: 0
+        onTriggered: root.resizingForScale = false
+    }
     // The Add a time zone dialog is open; the zone picked in it.
     property bool adding: false
     property string pick: ""
@@ -207,15 +233,15 @@ Singleton {
             anchors.top: parent.top
             anchors.right: parent.right
             anchors.margins: 2 * Theme.settingsThumbInset + 4
-            width: 22
-            height: 22
-            radius: 11
+            width: Theme.px(22)
+            height: Theme.px(22)
+            radius: Theme.px(11)
             color: Theme.accent
 
             Icon {
                 anchors.centerIn: parent
                 name: "check"
-                size: 14
+                size: Theme.px(14)
                 color: Theme.accentText
             }
         }
@@ -234,7 +260,7 @@ Singleton {
 
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignTop
-        spacing: 4
+        spacing: Theme.px(4)
 
         UiText {
             text: field.label
@@ -244,7 +270,7 @@ Singleton {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: Theme.settingsRowHeight
-            radius: 10
+            radius: Theme.px(10)
             color: Theme.groupFill
             border.width: 1
             border.color: entry.activeFocus ? Theme.accentOutline : Theme.glassBorder
@@ -253,8 +279,8 @@ Singleton {
                 id: entry
 
                 anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
+                anchors.leftMargin: Theme.px(12)
+                anchors.rightMargin: Theme.px(12)
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 selectByMouse: true
@@ -288,7 +314,7 @@ Singleton {
     }
 
     component SectionTitle: UiText {
-        Layout.topMargin: 10
+        Layout.topMargin: Theme.px(10)
         font.pixelSize: Theme.settingsSmallSize
         font.weight: Font.DemiBold
         color: Theme.textSecondary
@@ -307,16 +333,16 @@ Singleton {
         property alias spacing: groupColumn.spacing
 
         Layout.fillWidth: true
-        implicitHeight: groupColumn.implicitHeight + 28
-        radius: 14
+        implicitHeight: groupColumn.implicitHeight + Theme.px(28)
+        radius: Theme.px(14)
         color: Theme.tile
 
         ColumnLayout {
             id: groupColumn
-            x: 14
-            y: 14
+            x: Theme.px(14)
+            y: Theme.px(14)
             width: parent.width - 28
-            spacing: 16
+            spacing: Theme.px(16)
         }
     }
 
@@ -329,11 +355,11 @@ Singleton {
         property string description: ""
 
         Layout.fillWidth: true
-        spacing: 16
+        spacing: Theme.px(16)
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 2
+            spacing: Theme.px(2)
 
             UiText {
                 Layout.fillWidth: true
@@ -374,11 +400,11 @@ Singleton {
         signal selected(string key)
 
         Layout.fillWidth: true
-        spacing: 16
+        spacing: Theme.px(16)
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 2
+            spacing: Theme.px(2)
 
             UiText {
                 Layout.fillWidth: true
@@ -409,7 +435,7 @@ Singleton {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 10
+                radius: Theme.px(10)
                 color: choiceButton.pressed ? Theme.pressed : Theme.hover
                 border.width: 1
                 border.color: dropdownRow.isOpen ? Theme.accentOutline : choiceButton.containsMouse ? Theme.divider : "transparent"
@@ -417,9 +443,9 @@ Singleton {
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 14
-                anchors.rightMargin: 12
-                spacing: 8
+                anchors.leftMargin: Theme.px(14)
+                anchors.rightMargin: Theme.px(12)
+                spacing: Theme.px(8)
 
                 UiText {
                     Layout.fillWidth: true
@@ -431,7 +457,7 @@ Singleton {
 
                 Icon {
                     name: "chevron-down"
-                    size: 18
+                    size: Theme.px(18)
                     color: Theme.textSecondary
                 }
             }
@@ -450,11 +476,11 @@ Singleton {
         readonly property int value: ConfigLib.get(Config.values, key)
 
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Theme.px(8)
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 16
+            spacing: Theme.px(16)
 
             UiText {
                 Layout.fillWidth: true
@@ -520,9 +546,9 @@ Singleton {
 
         property bool checked: false
 
-        implicitWidth: 20
-        implicitHeight: 20
-        radius: 10
+        implicitWidth: Theme.px(20)
+        implicitHeight: Theme.px(20)
+        radius: Theme.px(10)
         color: "transparent"
         border.width: 2
         border.color: checked ? Theme.accent : Theme.textSecondary
@@ -530,9 +556,9 @@ Singleton {
         Rectangle {
             visible: radio.checked
             anchors.centerIn: parent
-            width: 10
-            height: 10
-            radius: 5
+            width: Theme.px(10)
+            height: Theme.px(10)
+            radius: Theme.px(5)
             color: Theme.accent
         }
     }
@@ -544,8 +570,8 @@ Singleton {
         property string icon: ""
         property string accessibleName: ""
 
-        implicitWidth: 32
-        implicitHeight: 32
+        implicitWidth: Theme.px(32)
+        implicitHeight: Theme.px(32)
         hoverEnabled: true
         Accessible.role: Accessible.Button
         Accessible.name: accessibleName
@@ -553,7 +579,7 @@ Singleton {
 
         Rectangle {
             anchors.fill: parent
-            radius: 16
+            radius: Theme.px(16)
             border.width: iconButton.activeFocus ? 1 : 0
             border.color: Theme.accentOutline
             color: iconButton.pressed ? Theme.pressed : iconButton.containsMouse ? Theme.hover : "transparent"
@@ -562,7 +588,7 @@ Singleton {
         Icon {
             anchors.centerIn: parent
             name: iconButton.icon
-            size: 16
+            size: Theme.px(16)
             color: Theme.textSecondary
         }
     }
@@ -575,8 +601,8 @@ Singleton {
         property bool primary: false
         property bool usable: true
 
-        implicitWidth: Math.max(84, buttonLabel.implicitWidth + 28)
-        implicitHeight: Math.round(34 * Theme.settingsFontScale)
+        implicitWidth: Math.max(Theme.px(84), buttonLabel.implicitWidth + Theme.px(28))
+        implicitHeight: Theme.px(Math.round(34 * Theme.settingsFontScale))
         enabled: usable
         hoverEnabled: true
         opacity: usable ? 1 : 0.45
@@ -586,7 +612,7 @@ Singleton {
 
         Rectangle {
             anchors.fill: parent
-            radius: 10
+            radius: Theme.px(10)
             border.width: dialogButton.activeFocus ? 1 : 0
             border.color: Theme.accentOutline
             color: dialogButton.primary ? Theme.accent : dialogButton.pressed ? Theme.pressed : dialogButton.containsMouse ? Theme.hover : Theme.tile
@@ -606,7 +632,7 @@ Singleton {
         id: appLabel
 
         required property var app
-        spacing: 10
+        spacing: Theme.px(10)
 
         Image {
             Layout.preferredWidth: Theme.settingsTextSize + 4
@@ -640,7 +666,7 @@ Singleton {
         readonly property string detail: local ? "System time zone, " + Tz.utcLabel(offset) + " now" : missing ? "Not in the system's time zone database (" + zone.id + ")" : !known ? zone.country : (zone.country !== "" ? zone.country + ", " : "") + Tz.utcLabel(offset) + ", " + fromLocal
 
         Layout.fillWidth: true
-        spacing: 16
+        spacing: Theme.px(16)
 
         MouseArea {
             Layout.fillWidth: true
@@ -654,7 +680,7 @@ Singleton {
 
             RowLayout {
                 anchors.fill: parent
-                spacing: 14
+                spacing: Theme.px(14)
 
                 Radio {
                     checked: Services.Time.barZone.id === zoneRow.zone.id
@@ -665,7 +691,7 @@ Singleton {
                     id: zoneText
 
                     Layout.fillWidth: true
-                    spacing: 2
+                    spacing: Theme.px(2)
 
                     UiText {
                         Layout.fillWidth: true
@@ -734,19 +760,19 @@ Singleton {
 
         Rectangle {
             anchors.fill: parent
-            radius: 8
+            radius: Theme.px(8)
             color: pageButton.current ? Theme.accentSoft : pageButton.containsMouse ? Theme.hover : "transparent"
         }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-            spacing: 10
+            anchors.leftMargin: Theme.px(10)
+            anchors.rightMargin: Theme.px(10)
+            spacing: Theme.px(10)
 
             Icon {
                 name: pageButton.modelData.icon
-                size: 16
+                size: Theme.px(16)
             }
 
             UiText {
@@ -761,7 +787,7 @@ Singleton {
     }
 
     LazyLoader {
-        active: root.open
+        active: root.open && !root.resizingForScale
 
         FloatingWindow {
             readonly property ShellScreen display: screen
@@ -769,12 +795,12 @@ Singleton {
             title: Theme.settingsTitle
             implicitWidth: display ? Math.min(Theme.settingsWidth, display.width - 2 * Theme.settingsScreenMargin) : Theme.settingsWidth
             implicitHeight: display ? Math.min(Theme.settingsHeight, display.height - Theme.barHeight - 2 * Theme.settingsScreenMargin) : Theme.settingsHeight
-            minimumSize: Qt.size(Theme.settingsSidebarWidth + 400, 360)
+            minimumSize: Qt.size(Theme.settingsSidebarWidth + Theme.px(400), Theme.px(360))
             color: Theme.settingsBackground
             visible: true
             // Closed by the compositor (e.g. a close-window bind).
             onVisibleChanged: {
-                if (!visible)
+                if (!visible && !root.resizingForScale)
                     Services.Settings.open = false;
             }
 
@@ -803,8 +829,8 @@ Singleton {
 
                     ColumnLayout {
                         anchors.fill: parent
-                        anchors.margins: 12
-                        spacing: 2
+                        anchors.margins: Theme.px(12)
+                        spacing: Theme.px(2)
 
                         Repeater {
                             model: root.pages
@@ -849,7 +875,7 @@ Singleton {
                         ColumnLayout {
                             visible: root.page === "idle"
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Theme.px(8)
 
                             PageTitle {
                                 text: "Lock and idle"
@@ -900,7 +926,7 @@ Singleton {
                         ColumnLayout {
                             visible: root.page === "clock"
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Theme.px(8)
 
                             PageTitle {
                                 text: "Clock"
@@ -933,7 +959,7 @@ Singleton {
                                     id: addRow
 
                                     Layout.fillWidth: true
-                                    implicitHeight: Math.round(32 * Theme.settingsFontScale)
+                                    implicitHeight: Theme.px(Math.round(32 * Theme.settingsFontScale))
                                     hoverEnabled: true
                                     onClicked: root.adding = true
                                     Accessible.role: Accessible.Button
@@ -942,11 +968,11 @@ Singleton {
 
                                     RowLayout {
                                         anchors.fill: parent
-                                        spacing: 14
+                                        spacing: Theme.px(14)
 
                                         Icon {
                                             name: "plus"
-                                            size: 20
+                                            size: Theme.px(20)
                                             color: Theme.accent
                                         }
 
@@ -972,7 +998,7 @@ Singleton {
 
                             visible: root.page === "wallpaper"
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Theme.px(8)
 
                             PageTitle {
                                 text: "Wallpaper"
@@ -1091,7 +1117,7 @@ Singleton {
                             // Built only while the page shows (decodes every picture).
                             Loader {
                                 Layout.fillWidth: true
-                                Layout.topMargin: 6
+                                Layout.topMargin: Theme.px(6)
                                 active: root.page === "wallpaper" && Features.wallpaper
 
                                 sourceComponent: Flow {
@@ -1119,20 +1145,92 @@ Singleton {
                         ColumnLayout {
                             visible: root.page === "appearance"
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Theme.px(8)
 
                             PageTitle {
                                 text: "Appearance"
                             }
 
                             SectionTitle {
-                                text: "BAR"
+                                text: "SIZE"
                             }
 
                             Group {
-                                SwitchRow {
-                                    key: "appearance.compactBar"
-                                    title: "Compact bar"
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: Theme.px(12)
+
+                                    UiText {
+                                        Layout.fillWidth: true
+                                        text: "Interface scale"
+                                        font.pixelSize: Theme.settingsTextSize
+                                    }
+
+                                    UiText {
+                                        text: Math.round(interfaceScale.value) + "%"
+                                        font.pixelSize: Theme.settingsSmallSize
+                                    }
+
+                                    DialogButton {
+                                        label: "Reset"
+                                        Accessible.name: "Reset interface scale to 100%"
+                                        usable: Config.values.appearance.scale !== ConfigLib.SCALE_DEFAULT
+                                        onClicked: root.applyInterfaceScale(ConfigLib.SCALE_DEFAULT)
+                                    }
+                                }
+
+                                Controls.Slider {
+                                    id: interfaceScale
+
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: Theme.px(28)
+                                    from: ConfigLib.SCALE_MIN
+                                    to: ConfigLib.SCALE_MAX
+                                    stepSize: ConfigLib.SCALE_STEP
+                                    snapMode: Controls.Slider.SnapAlways
+                                    value: Config.values.appearance.scale
+                                    Accessible.name: "Interface scale"
+                                    onMoved: {
+                                        if (!pressed)
+                                            root.applyInterfaceScale(value);
+                                    }
+                                    onPressedChanged: {
+                                        if (!pressed)
+                                            root.applyInterfaceScale(value);
+                                    }
+                                    Component.onCompleted: {
+                                        if (root.restoreScaleFocus) {
+                                            root.restoreScaleFocus = false;
+                                            forceActiveFocus();
+                                        }
+                                    }
+
+                                    background: Rectangle {
+                                        y: (interfaceScale.height - height) / 2
+                                        width: interfaceScale.width
+                                        implicitHeight: Theme.px(8)
+                                        height: implicitHeight
+                                        radius: height / 2
+                                        color: Theme.hover
+
+                                        Rectangle {
+                                            width: parent.width * interfaceScale.visualPosition
+                                            height: parent.height
+                                            radius: parent.radius
+                                            color: Theme.accent
+                                        }
+                                    }
+
+                                    handle: Rectangle {
+                                        x: interfaceScale.visualPosition * (interfaceScale.width - width)
+                                        y: (interfaceScale.height - height) / 2
+                                        implicitWidth: Theme.px(20)
+                                        implicitHeight: implicitWidth
+                                        radius: width / 2
+                                        color: Theme.settingsBackground
+                                        border.color: interfaceScale.activeFocus ? Theme.accent : Theme.settingsPickerBorder
+                                        border.width: interfaceScale.activeFocus ? 2 : 1
+                                    }
                                 }
                             }
 
@@ -1154,7 +1252,7 @@ Singleton {
                         ColumnLayout {
                             visible: root.page === "window-placement"
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Theme.px(8)
 
                             PageTitle {
                                 text: "Window placement"
@@ -1189,7 +1287,7 @@ Singleton {
 
                                 Group {
                                     visible: root.addingPlacementApp
-                                    spacing: 6
+                                    spacing: Theme.px(6)
                                     color: Theme.settingsBackground
                                     border.width: 1
                                     border.color: Theme.settingsPickerBorder
@@ -1211,7 +1309,7 @@ Singleton {
                                     Rectangle {
                                         Layout.fillWidth: true
                                         implicitHeight: Theme.settingsRowHeight
-                                        radius: 10
+                                        radius: Theme.px(10)
                                         color: Theme.tile
                                         border.width: 1
                                         border.color: appSearch.activeFocus ? Theme.accentOutline : Theme.glassBorder
@@ -1220,8 +1318,8 @@ Singleton {
                                             id: appSearch
 
                                             anchors.fill: parent
-                                            anchors.leftMargin: 12
-                                            anchors.rightMargin: 12
+                                            anchors.leftMargin: Theme.px(12)
+                                            anchors.rightMargin: Theme.px(12)
                                             verticalAlignment: TextInput.AlignVCenter
                                             clip: true
                                             selectByMouse: true
@@ -1277,14 +1375,14 @@ Singleton {
 
                                             Rectangle {
                                                 anchors.fill: parent
-                                                radius: 8
+                                                radius: Theme.px(8)
                                                 color: appResult.current ? Theme.accentSoft : appResult.containsMouse ? Theme.hover : "transparent"
                                             }
 
                                             RowLayout {
                                                 anchors.fill: parent
-                                                anchors.leftMargin: 10
-                                                anchors.rightMargin: 10
+                                                anchors.leftMargin: Theme.px(10)
+                                                anchors.rightMargin: Theme.px(10)
 
                                                 PlacementAppLabel {
                                                     Layout.fillWidth: true
@@ -1363,7 +1461,7 @@ Singleton {
                         ColumnLayout {
                             visible: root.page === "widgets"
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Theme.px(8)
 
                             PageTitle {
                                 text: "Widgets"
@@ -1396,7 +1494,7 @@ Singleton {
                                     Rectangle {
                                         Layout.preferredWidth: Theme.settingsIntervalWidth
                                         implicitHeight: Theme.settingsRowHeight
-                                        radius: 10
+                                        radius: Theme.px(10)
                                         color: Theme.hover
                                         border.width: 1
                                         border.color: intervalInput.activeFocus ? Theme.accentOutline : Theme.divider
@@ -1407,7 +1505,7 @@ Singleton {
                                             readonly property int configured: Config.values.widgets.internetIp.intervalSeconds
 
                                             anchors.fill: parent
-                                            anchors.margins: 4
+                                            anchors.margins: Theme.px(4)
                                             horizontalAlignment: TextInput.AlignHCenter
                                             verticalAlignment: TextInput.AlignVCenter
                                             selectByMouse: true
@@ -1444,7 +1542,7 @@ Singleton {
                         ColumnLayout {
                             visible: root.page === "thresholds"
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Theme.px(8)
 
                             PageTitle {
                                 text: "Thresholds"
@@ -1529,7 +1627,7 @@ Singleton {
 
                 readonly property var row: root.choice
                 readonly property var options: row ? row.options : []
-                readonly property int gap: 4
+                readonly property int gap: Theme.px(4)
                 // Under the button, or above it when the window has no
                 // room below. Set on open: the page does not scroll while
                 // the list is open, and a resize closes it.
@@ -1569,14 +1667,14 @@ Singleton {
                     // From the count, not the delegates: place() needs it
                     // before the Repeater has built them.
                     height: choiceLayer.options.length * Theme.settingsRowHeight + 12
-                    radius: 12
+                    radius: Theme.px(12)
                     color: Theme.settingsBackground
                     border.width: 1
                     border.color: Theme.glassBorder
 
                     Column {
-                        x: 6
-                        y: 6
+                        x: Theme.px(6)
+                        y: Theme.px(6)
                         width: parent.width - 12
 
                         Repeater {
@@ -1610,15 +1708,15 @@ Singleton {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: 8
+                                    radius: Theme.px(8)
                                     color: option.isCurrent ? Theme.accentSoft : option.containsMouse ? Theme.hover : "transparent"
                                 }
 
                                 RowLayout {
                                     anchors.fill: parent
-                                    anchors.leftMargin: 10
-                                    anchors.rightMargin: 10
-                                    spacing: 8
+                                    anchors.leftMargin: Theme.px(10)
+                                    anchors.rightMargin: Theme.px(10)
+                                    spacing: Theme.px(8)
 
                                     UiText {
                                         Layout.fillWidth: true
@@ -1631,7 +1729,7 @@ Singleton {
                                     Icon {
                                         visible: option.isCurrent
                                         name: "check"
-                                        size: 16
+                                        size: Theme.px(16)
                                         color: Theme.accent
                                     }
                                 }
@@ -1687,9 +1785,9 @@ Singleton {
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: Math.min(parent.width - 48, Theme.settingsDialogWidth)
-                    height: Math.min(parent.height - 48, Theme.settingsDialogHeight)
-                    radius: 14
+                    width: Math.min(parent.width - Theme.px(48), Theme.settingsDialogWidth)
+                    height: Math.min(parent.height - Theme.px(48), Theme.settingsDialogHeight)
+                    radius: Theme.px(14)
                     color: Theme.settingsBackground
                     border.width: 1
                     border.color: Theme.glassBorder
@@ -1701,8 +1799,8 @@ Singleton {
 
                     ColumnLayout {
                         anchors.fill: parent
-                        anchors.margins: 18
-                        spacing: 12
+                        anchors.margins: Theme.px(18)
+                        spacing: Theme.px(12)
 
                         UiText {
                             text: "Add a time zone"
@@ -1712,8 +1810,8 @@ Singleton {
 
                         Rectangle {
                             Layout.fillWidth: true
-                            implicitHeight: Math.round(38 * Theme.settingsFontScale)
-                            radius: 10
+                            implicitHeight: Theme.px(Math.round(38 * Theme.settingsFontScale))
+                            radius: Theme.px(10)
                             color: Theme.tile
                             border.width: 1
                             border.color: search.activeFocus ? Theme.accentOutline : Theme.glassBorder
@@ -1721,10 +1819,10 @@ Singleton {
                             Icon {
                                 id: searchIcon
                                 anchors.left: parent.left
-                                anchors.leftMargin: 12
+                                anchors.leftMargin: Theme.px(12)
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: "search"
-                                size: 16
+                                size: Theme.px(16)
                                 color: Theme.textSecondary
                             }
 
@@ -1733,8 +1831,8 @@ Singleton {
 
                                 anchors.left: searchIcon.right
                                 anchors.right: parent.right
-                                anchors.leftMargin: 8
-                                anchors.rightMargin: 12
+                                anchors.leftMargin: Theme.px(8)
+                                anchors.rightMargin: Theme.px(12)
                                 anchors.verticalCenter: parent.verticalCenter
                                 color: Theme.text
                                 selectionColor: Theme.accent
@@ -1775,7 +1873,7 @@ Singleton {
                                 readonly property var offset: Services.Time.catalogOffsets[modelData.id]
 
                                 width: list.width
-                                implicitHeight: Math.round(46 * Theme.settingsFontScale)
+                                implicitHeight: Theme.px(Math.round(46 * Theme.settingsFontScale))
                                 hoverEnabled: true
                                 onClicked: root.pick = modelData.id
                                 Accessible.role: Accessible.ListItem
@@ -1786,15 +1884,15 @@ Singleton {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: 8
+                                    radius: Theme.px(8)
                                     color: result.modelData.id === root.pick ? Theme.accentSoft : result.containsMouse ? Theme.hover : "transparent"
                                 }
 
                                 RowLayout {
                                     anchors.fill: parent
-                                    anchors.leftMargin: 10
-                                    anchors.rightMargin: 10
-                                    spacing: 12
+                                    anchors.leftMargin: Theme.px(10)
+                                    anchors.rightMargin: Theme.px(10)
+                                    spacing: Theme.px(12)
 
                                     ColumnLayout {
                                         Layout.fillWidth: true
@@ -1832,7 +1930,7 @@ Singleton {
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Theme.px(8)
 
                             Item {
                                 Layout.fillWidth: true

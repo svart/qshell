@@ -15,10 +15,10 @@ import "../lib/bluetooth.js" as BtLib
 ColumnLayout {
     id: root
 
-    spacing: 6
+    spacing: Theme.px(6)
 
     component SectionLabel: UiText {
-        Layout.leftMargin: 4
+        Layout.leftMargin: Theme.px(4)
         color: Theme.textSecondary
         font.pixelSize: Theme.panelSmallSize
         font.weight: Font.DemiBold
@@ -31,25 +31,25 @@ ColumnLayout {
         property string detail: BtLib.status(device)
 
         Layout.fillWidth: true
-        implicitHeight: 46
+        implicitHeight: Theme.px(46)
         hoverEnabled: true
 
         Rectangle {
             anchors.fill: parent
-            radius: 10
+            radius: Theme.px(10)
             color: row.containsMouse ? Theme.hover : "transparent"
         }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8
-            anchors.rightMargin: 8
-            spacing: 10
+            anchors.leftMargin: Theme.px(8)
+            anchors.rightMargin: Theme.px(8)
+            spacing: Theme.px(10)
 
             Rectangle {
-                implicitWidth: 32
-                implicitHeight: 32
-                radius: 16
+                implicitWidth: Theme.px(32)
+                implicitHeight: Theme.px(32)
+                radius: Theme.px(16)
                 color: row.device.connected ? Theme.accent : Theme.hover
 
                 IconImage {
@@ -106,7 +106,7 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.topMargin: 4
+        Layout.topMargin: Theme.px(4)
 
         SectionLabel {
             Layout.fillWidth: true
@@ -114,7 +114,7 @@ ColumnLayout {
         }
 
         UiText {
-            Layout.rightMargin: 4
+            Layout.rightMargin: Theme.px(4)
             text: Services.Bluetooth.scanning ? "Stop" : "Scan"
             color: Theme.accent
             font.pixelSize: Theme.panelSmallSize

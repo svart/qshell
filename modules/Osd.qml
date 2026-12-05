@@ -66,9 +66,9 @@ FocusedPanelWindow {
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 18
-            anchors.rightMargin: 18
-            spacing: 12
+            anchors.leftMargin: Theme.px(18)
+            anchors.rightMargin: Theme.px(18)
+            spacing: Theme.px(12)
 
             IconImage {
                 implicitSize: Theme.osdIconSize
@@ -86,8 +86,8 @@ FocusedPanelWindow {
             Rectangle {
                 visible: root.kind !== "mic"
                 Layout.fillWidth: true
-                implicitHeight: 6
-                radius: 3
+                implicitHeight: Theme.px(6)
+                radius: Theme.px(3)
                 color: Theme.notificationButton
 
                 Rectangle {

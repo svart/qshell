@@ -244,9 +244,11 @@ Pages:
   temperature, disk use, and battery charge. Each dropdown includes presets
   and any current value set by hand in `config.json`. Choices that would
   break the warning and critical order are disabled.
-- **Appearance**: an Opacity slider for the glass (bar, dropdowns, menus,
-  tooltips, notifications, launcher): 0 % clear, 100 % solid, 50 % the
-  default look; the change shows at once.
+- **Appearance**: **Interface scale** changes the size of the bar, dropdowns,
+  launcher, settings and other QShell controls. The scale applies when you
+  release the slider, and Settings reopens on the Appearance page at the new
+  size. **Reset** sets it to 100%. **Opacity** changes the glass immediately.
+  Use 0% for clear, 100% for solid, or 50% for the default look.
 - **Widgets** — toggle **Agents monitoring** and **Internet IP** independently.
   Agents are on by default. Internet IP is off by default and checks on
   enable, then every 30 seconds by default. Enter 1–3600 seconds to change

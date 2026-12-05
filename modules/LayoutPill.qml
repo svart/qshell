@@ -23,8 +23,8 @@ MouseArea {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        height: 26
-        radius: 6
+        height: Theme.px(26)
+        radius: Theme.px(6)
         color: root.pressed ? Theme.pressed : root.containsMouse ? Theme.hover : "transparent"
         border.width: 1
         border.color: Theme.divider

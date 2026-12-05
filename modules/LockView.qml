@@ -40,19 +40,19 @@ Item {
     ColumnLayout {
         anchors.centerIn: parent
         width: Theme.lockFieldWidth
-        spacing: 16
+        spacing: Theme.px(16)
 
         Icon {
             Layout.alignment: Qt.AlignHCenter
             name: "lock"
-            size: 28
+            size: Theme.px(28)
             color: "#ffffff"
         }
 
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: Theme.lockFieldHeight
-            radius: 14
+            radius: Theme.px(14)
             color: Theme.lockField
             border.width: 1
             border.color: password.activeFocus && !root.lockedOut ? Theme.accentOutline : Theme.glassBorder
@@ -63,8 +63,8 @@ Item {
 
                 anchors.left: parent.left
                 anchors.right: indicators.left
-                anchors.leftMargin: 20
-                anchors.rightMargin: 12
+                anchors.leftMargin: Theme.px(20)
+                anchors.rightMargin: Theme.px(12)
                 anchors.verticalCenter: parent.verticalCenter
                 // Read-only, not disabled: the field keeps the keyboard focus.
                 readOnly: root.lockedOut || Services.Auth.busy
@@ -96,15 +96,15 @@ Item {
                 id: indicators
 
                 anchors.right: parent.right
-                anchors.rightMargin: 16
+                anchors.rightMargin: Theme.px(16)
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 12
+                spacing: Theme.px(12)
 
                 Icon {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: Services.CapsLock.on
                     name: "alert-triangle"
-                    size: 20
+                    size: Theme.px(20)
                     color: Theme.warning
                 }
 

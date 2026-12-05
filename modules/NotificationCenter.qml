@@ -116,13 +116,13 @@ Scope {
                 anchors.margins: sheet.inset
                 anchors.leftMargin: sheet.border.width
                 anchors.rightMargin: sheet.border.width
-                spacing: 12
+                spacing: Theme.px(12)
 
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.leftMargin: sheet.sideInset
                     Layout.rightMargin: sheet.sideInset
-                    spacing: 8
+                    spacing: Theme.px(8)
 
                     Label {
                         Layout.fillWidth: true
@@ -162,7 +162,7 @@ Scope {
                     Layout.fillHeight: true
                     visible: count > 0
                     clip: true
-                    spacing: 16
+                    spacing: Theme.px(16)
                     boundsBehavior: Flickable.StopAtBounds
                     model: Services.Notifications.groups
 
@@ -172,14 +172,14 @@ Scope {
                         required property var modelData
 
                         width: list.width
-                        spacing: 6
+                        spacing: Theme.px(6)
 
                         // Group header: app icon, name, count, clear the group.
                         RowLayout {
                             Layout.fillWidth: true
                             Layout.leftMargin: sheet.sideInset
                             Layout.rightMargin: sheet.sideInset
-                            spacing: 6
+                            spacing: Theme.px(6)
 
                             IconImage {
                                 readonly property var first: group.modelData.items[0]

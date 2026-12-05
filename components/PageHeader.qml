@@ -12,12 +12,12 @@ RowLayout {
     signal back
 
     Layout.fillWidth: true
-    spacing: 8
+    spacing: Theme.px(8)
 
     MouseArea {
         id: backArea
-        implicitWidth: 30
-        implicitHeight: 30
+        implicitWidth: Theme.px(30)
+        implicitHeight: Theme.px(30)
         hoverEnabled: true
         onClicked: root.back()
         Accessible.role: Accessible.Button
@@ -26,14 +26,14 @@ RowLayout {
 
         Rectangle {
             anchors.fill: parent
-            radius: 8
+            radius: Theme.px(8)
             color: backArea.pressed ? Theme.pressed : backArea.containsMouse ? Theme.hover : Theme.tile
         }
 
         Icon {
             anchors.centerIn: parent
             name: "chevron-left"
-            size: 16
+            size: Theme.px(16)
             strokeWidth: 2.4
         }
     }

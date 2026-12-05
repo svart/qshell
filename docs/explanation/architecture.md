@@ -145,6 +145,13 @@ state with the running bar. Why apart:
 state of its own. `Theme.qml` picks every color with `dark ? … : …`.
 Modules never check the mode themselves.
 
+## Interface scale
+
+[Theme.qml](../../Theme.qml) reads the scale from Config and converts design
+sizes to logical pixels with `Theme.px()`. Surface sizes, popup anchors and
+the controls inside them use the scaled geometry. The launcher multiplies its
+existing design scale by the interface scale.
+
 ## The launcher and its providers
 
 The launcher is one search over several sources. Each source is a

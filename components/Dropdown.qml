@@ -157,7 +157,7 @@ PopupWindow {
                 id: column
 
                 width: scrollArea.width
-                spacing: 12
+                spacing: Theme.px(12)
             }
         }
 

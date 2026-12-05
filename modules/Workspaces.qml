@@ -49,7 +49,7 @@ Item {
     RowLayout {
         id: row
         anchors.fill: parent
-        spacing: 6
+        spacing: Theme.px(6)
 
         Repeater {
             model: root.groups

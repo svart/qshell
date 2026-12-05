@@ -22,7 +22,7 @@ Item {
     property int scrollRest: 0
     readonly property color fillColor: Theme.dark ? "#ffffff" : Theme.accent
 
-    implicitHeight: 30
+    implicitHeight: Theme.px(30)
     Accessible.role: Accessible.Slider
     Accessible.name: accessibleName
     Accessible.onIncreaseAction: root.moved(Math.min(100, root.value + stepSize))
@@ -49,7 +49,7 @@ Item {
             x: 8
             anchors.verticalCenter: parent.verticalCenter
             name: root.icon
-            size: 16
+            size: Theme.px(16)
             color: Theme.dark ? "#1e1e22" : "#ffffff"
         }
     }

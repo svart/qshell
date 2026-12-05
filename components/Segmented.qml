@@ -15,8 +15,8 @@ Rectangle {
     property string accessibleName: ""
     signal selected(string key)
 
-    implicitHeight: 36
-    radius: 10
+    implicitHeight: Theme.px(36)
+    radius: Theme.px(10)
     color: Theme.hover
     opacity: usable ? 1 : 0.55
     Accessible.role: Accessible.Grouping
@@ -24,8 +24,8 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.margins: 3
-        spacing: 3
+        anchors.margins: Theme.px(3)
+        spacing: Theme.px(3)
 
         Repeater {
             model: root.options
@@ -50,7 +50,7 @@ Rectangle {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 8
+                    radius: Theme.px(8)
                     color: segment.isCurrent ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : "#ffffff") : segment.containsMouse ? Theme.hover : "transparent"
                 }
 

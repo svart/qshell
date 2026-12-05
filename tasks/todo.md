@@ -20,6 +20,9 @@ it is done; the commit is the record.
 
 ## Waiting for a user check
 
+- [ ] On svart-laptop-old, compare QShell at 65–70% with the main laptop's
+  built-in display and choose the scale that reads best on the physical panel.
+
 - [ ] With an external display connected and the control center open,
   close and reopen the laptop lid. Check that the Display slider dims
   and ignores input when closed, then works again when open.

@@ -603,3 +603,14 @@ interprets the 96/96 readback as the firmware default. To recheck, run
 `sudo tlp setcharge BAT0`, then `sudo tlp fullcharge BAT0` on AC, and
 read both threshold files. Remove each workaround once its firmware
 behavior no longer reproduces.
+
+## Quickshell floating window size applies when opened
+
+With Quickshell 0.3.2 on Wayland, changing a visible `FloatingWindow`'s
+`implicitWidth` or `implicitHeight` leaves its frame at the original size.
+The [floating window proxy](https://git.outfoxxed.me/quickshell/quickshell/src/commit/783b97152a25739340845c479d539bdd2a7c4d9c/src/window/floatingwindow.hpp)
+intentionally skips these resize requests while the window is visible.
+To check a newer version, change either dimension in a minimal visible
+`FloatingWindow` and compare the compositor-reported size before and after.
+QShell recreates its Settings window when the user applies an interface
+scale so the frame adopts the new dimensions.

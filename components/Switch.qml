@@ -10,8 +10,8 @@ Rectangle {
     property string accessibleName: ""
     signal toggled
 
-    implicitWidth: 42
-    implicitHeight: 24
+    implicitWidth: Theme.px(42)
+    implicitHeight: Theme.px(24)
     radius: height / 2
     color: checked ? Theme.accent : Theme.pressed
     Accessible.role: Accessible.CheckBox

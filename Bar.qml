@@ -70,7 +70,7 @@ PanelWindow {
     Workspaces {
         id: workspaces
         anchors.left: parent.left
-        anchors.leftMargin: 4
+        anchors.leftMargin: Theme.px(4)
         anchors.verticalCenter: parent.verticalCenter
         screen: bar.screen
     }
@@ -85,21 +85,21 @@ PanelWindow {
     RowLayout {
         id: rightPart
         anchors.right: parent.right
-        anchors.rightMargin: 4
+        anchors.rightMargin: Theme.px(4)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 4
+        spacing: Theme.px(4)
 
         Tray {}
 
         Rectangle {
             Layout.preferredWidth: 1
-            Layout.preferredHeight: 16
+            Layout.preferredHeight: Theme.px(16)
             color: Theme.divider
         }
 
         LayoutPill {
-            Layout.leftMargin: 4
-            Layout.rightMargin: 2
+            Layout.leftMargin: Theme.px(4)
+            Layout.rightMargin: Theme.px(2)
         }
 
         AutomationIndicator {}
@@ -116,7 +116,7 @@ PanelWindow {
 
         Rectangle {
             Layout.preferredWidth: 1
-            Layout.preferredHeight: 16
+            Layout.preferredHeight: Theme.px(16)
             color: Theme.divider
         }
 
@@ -124,7 +124,7 @@ PanelWindow {
 
         Rectangle {
             Layout.preferredWidth: 1
-            Layout.preferredHeight: 16
+            Layout.preferredHeight: Theme.px(16)
             color: Theme.divider
         }
 

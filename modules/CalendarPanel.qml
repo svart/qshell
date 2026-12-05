@@ -351,7 +351,7 @@ Dropdown {
 
             UiText {
                 text: Qt.formatDateTime(zone.modelData.local ? root.now : Tz.inZone(root.now, zone.modelData.offsetMinutes), "HH:mm")
-                font.pixelSize: 24
+                font.pixelSize: Theme.px(24)
                 font.weight: Font.Medium
                 tabular: true
             }

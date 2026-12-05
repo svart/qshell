@@ -8,8 +8,8 @@ import qs.services as Services
 BarButton {
     id: root
 
-    padding: 11
-    spacing: 8
+    padding: Theme.px(11)
+    spacing: Theme.px(8)
     open: calendar.visible
     accessibleName: "Clock"
     onClicked: Menus.toggle(calendar)

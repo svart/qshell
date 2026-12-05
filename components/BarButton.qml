@@ -15,7 +15,7 @@ MouseArea {
     id: root
 
     default property alias content: row.data
-    property real padding: 9
+    property real padding: Theme.px(9)
     property alias spacing: row.spacing
     property bool active: false
     property bool open: false
@@ -42,6 +42,6 @@ MouseArea {
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 6
+        spacing: Theme.px(6)
     }
 }

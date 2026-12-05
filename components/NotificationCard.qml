@@ -241,7 +241,7 @@ Item {
 
         implicitWidth: label.implicitWidth + 24
         implicitHeight: label.implicitHeight + 10
-        radius: 8
+        radius: Theme.px(8)
         color: area.containsMouse ? Theme.notificationButtonHover : Theme.notificationButton
 
         Label {
@@ -325,7 +325,7 @@ Item {
             x: Theme.notificationPadding
             y: Theme.notificationPadding
             width: parent.width - 2 * Theme.notificationPadding
-            spacing: 10
+            spacing: Theme.px(10)
 
             // App icon, or the notification's image (e.g. a contact photo) with
             // the app icon as a badge, as macOS Messages does.
@@ -367,11 +367,11 @@ Item {
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 2
+                spacing: Theme.px(2)
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 6
+                    spacing: Theme.px(6)
 
                     Label {
                         Layout.fillWidth: true
@@ -392,16 +392,16 @@ Item {
                     // Close button, in place of the age while hovered.
                     Rectangle {
                         visible: root.hovered
-                        implicitWidth: 18
-                        implicitHeight: 18
-                        radius: 9
+                        implicitWidth: Theme.px(18)
+                        implicitHeight: Theme.px(18)
+                        radius: Theme.px(9)
                         color: closeArea.containsMouse ? Theme.notificationButtonHover : Theme.notificationButton
 
                         Label {
                             anchors.centerIn: parent
                             text: "✕"
                             color: Theme.notificationSecondary
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.px(10)
                             wrapMode: Text.NoWrap
                         }
 
@@ -429,9 +429,9 @@ Item {
 
                 Flow {
                     Layout.fillWidth: true
-                    Layout.topMargin: 6
+                    Layout.topMargin: Theme.px(6)
                     visible: root.expanded && actionRepeater.count > 0
-                    spacing: 6
+                    spacing: Theme.px(6)
 
                     Repeater {
                         id: actionRepeater
@@ -448,14 +448,14 @@ Item {
                 // Inline reply (e.g. Telegram). Enter sends; the popup then hides.
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.topMargin: 6
+                    Layout.topMargin: Theme.px(6)
                     visible: root.expanded && root.view.hasInlineReply
-                    spacing: 6
+                    spacing: Theme.px(6)
 
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: reply.implicitHeight + 12
-                        radius: 8
+                        radius: Theme.px(8)
                         color: Theme.notificationField
                         border.width: 1
                         border.color: reply.activeFocus ? Theme.notificationLink : Theme.notificationBorder

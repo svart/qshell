@@ -18,7 +18,7 @@ MouseArea {
     property bool compact: false
     signal toggled
 
-    implicitHeight: 62
+    implicitHeight: Theme.px(62)
     hoverEnabled: true
     Accessible.role: Accessible.Button
     Accessible.name: title
@@ -32,8 +32,8 @@ MouseArea {
         property string iconName: ""
         property bool isOn: false
 
-        implicitWidth: 36
-        implicitHeight: 36
+        implicitWidth: Theme.px(36)
+        implicitHeight: Theme.px(36)
         hoverEnabled: true
 
         Rectangle {
@@ -45,14 +45,14 @@ MouseArea {
         Icon {
             anchors.centerIn: parent
             name: iconArea.iconName
-            size: 18
+            size: Theme.px(18)
             color: iconArea.isOn ? Theme.accentText : Theme.text
         }
     }
 
     Rectangle {
         anchors.fill: parent
-        radius: 14
+        radius: Theme.px(14)
         color: root.pressed ? Theme.pressed : root.containsMouse ? Theme.hover : Theme.tile
     }
 
@@ -98,7 +98,7 @@ MouseArea {
         Icon {
             visible: root.chevron
             name: "chevron-right"
-            size: 16
+            size: Theme.px(16)
             color: Theme.textSecondary
         }
     }

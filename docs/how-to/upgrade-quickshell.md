@@ -124,6 +124,12 @@ Bump the tested version in `README.md` ("Tested with"),
 | `SystemClock.date` can be undefined during reload | `services/Time.qml` (`?? new Date()`) | always valid | drop the fallback |
 | UPower `PowerProfile` name clash | `services/Battery.qml` (`as UP`) | renamed or namespaced | optional |
 
+### Settings
+
+| Workaround | Where | Check in the new release | If fixed |
+|---|---|---|---|
+| reopen Settings after a scale change | [SettingsWindow.qml](../../modules/SettingsWindow.qml) | a visible `FloatingWindow` follows a change in its implicit size | remove the reopen step |
+
 ### Launcher
 
 | Workaround | Where | Check in the new release | If fixed |

@@ -12,8 +12,8 @@ BarButton {
     readonly property int sessions: Services.Agents.sessions.length
     readonly property int count: sessions + Services.Agents.daemons.length
 
-    padding: 8
-    spacing: 4
+    padding: Theme.px(8)
+    spacing: Theme.px(4)
     open: panel.visible
     accessibleName: "AI agents"
     Accessible.description: count > 0 ? count + " running" : "none running"

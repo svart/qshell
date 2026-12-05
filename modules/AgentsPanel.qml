@@ -32,7 +32,7 @@ Dropdown {
     }
 
     panelWidth: Theme.agentsPanelWidth
-    spacing: 10
+    spacing: Theme.px(10)
     modal: pending !== null
     overlayHeight: pending ? confirm.implicitHeight : 0
     onModalCancelled: pending = null
@@ -46,7 +46,7 @@ Dropdown {
 
         Layout.fillWidth: true
         implicitHeight: cardColumn.implicitHeight + 24
-        radius: 14
+        radius: Theme.px(14)
         color: Theme.tile
 
         ColumnLayout {
@@ -54,7 +54,7 @@ Dropdown {
             x: 12
             y: 12
             width: parent.width - 24
-            spacing: 10
+            spacing: Theme.px(10)
         }
     }
 
@@ -67,7 +67,7 @@ Dropdown {
         property string detail: ""
 
         Layout.fillWidth: true
-        spacing: 10
+        spacing: Theme.px(10)
 
         Icon {
             visible: sectionTitle.icon !== ""
@@ -127,7 +127,7 @@ Dropdown {
 
         Rectangle {
             anchors.fill: parent
-            radius: 8
+            radius: Theme.px(8)
             color: dialogButton.danger ? (dialogButton.containsMouse ? Qt.darker(Theme.critical, 1.12) : Theme.critical) : dialogButton.containsMouse ? Theme.pressed : Theme.hover
         }
 
@@ -155,7 +155,7 @@ Dropdown {
 
         Layout.fillWidth: true
         columns: 4
-        columnSpacing: 10
+        columnSpacing: Theme.px(10)
         rowSpacing: 1
 
         Icon {
@@ -200,8 +200,8 @@ Dropdown {
     }
 
     SectionTitle {
-        Layout.leftMargin: 4
-        Layout.rightMargin: 4
+        Layout.leftMargin: Theme.px(4)
+        Layout.rightMargin: Theme.px(4)
         title: "AI Agents"
         detail: root.count === 0 ? "none running" : root.count + " running"
     }
@@ -243,8 +243,8 @@ Dropdown {
 
     UiText {
         visible: Services.Agents.daemons.length > 0
-        Layout.leftMargin: 4
-        Layout.topMargin: 4
+        Layout.leftMargin: Theme.px(4)
+        Layout.topMargin: Theme.px(4)
         text: "Background daemons"
         color: Theme.textSecondary
         font.pixelSize: Theme.panelSmallSize
@@ -297,7 +297,7 @@ Dropdown {
             width: parent.width - 2 * Theme.panelPadding
             implicitHeight: confirmColumn.implicitHeight + 32
             height: implicitHeight
-            radius: 14
+            radius: Theme.px(14)
             color: Theme.agentsConfirmCard
             border.width: 1
             border.color: Theme.glassBorder
@@ -308,7 +308,7 @@ Dropdown {
                 x: 16
                 y: 16
                 width: parent.width - 32
-                spacing: 6
+                spacing: Theme.px(6)
 
                 UiText {
                     Layout.fillWidth: true
@@ -328,8 +328,8 @@ Dropdown {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.topMargin: 8
-                    spacing: 8
+                    Layout.topMargin: Theme.px(8)
+                    spacing: Theme.px(8)
 
                     Item {
                         Layout.fillWidth: true

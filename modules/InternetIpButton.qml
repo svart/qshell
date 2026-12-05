@@ -15,7 +15,7 @@ BarButton {
     readonly property string error: Services.InternetIp.unavailable ? "Internet IP backend is unavailable. Build it with make build-internet-ip." : result?.error ?? ""
     readonly property string status: error || (result?.ip ? "Public IPv4 available" : "Checking public IPv4…")
 
-    padding: 8
+    padding: Theme.px(8)
     open: panel.visible
     accessibleName: "Internet IP"
     Accessible.description: countryName || status
@@ -43,7 +43,7 @@ BarButton {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: Theme.px(10)
 
             UiText {
                 Layout.fillWidth: true
@@ -127,7 +127,7 @@ BarButton {
         RowLayout {
             Layout.fillWidth: true
             visible: !!root.result
-            spacing: 10
+            spacing: Theme.px(10)
 
             UiText {
                 Layout.fillWidth: true

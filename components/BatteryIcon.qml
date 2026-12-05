@@ -6,7 +6,7 @@ import qs
 Item {
     id: root
 
-    property real size: 12
+    property real size: Theme.px(12)
     property int level: 0
     property bool charging: false
     property color color: Theme.text

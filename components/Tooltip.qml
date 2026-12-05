@@ -56,6 +56,6 @@ PopupWindow {
         id: column
         x: Theme.tooltipPaddingX
         y: Theme.tooltipPaddingY
-        spacing: 2
+        spacing: Theme.px(2)
     }
 }

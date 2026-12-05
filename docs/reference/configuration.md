@@ -56,9 +56,11 @@ checks for a new frame hourly, and retries failed requests every five
 minutes. Cached frames expire after 12 hours from the first successful
 download of that frame.
 
-The **Appearance** page saves the Compact bar switch in
-`appearance.compactBar`. It reduces the bar height from 36 to 28 logical
-pixels and scales its text and icons.
+The **Appearance** page saves **Interface scale** in
+`appearance.scale`. It scales QShell's text, icons, spacing, and window
+sizes from 60% to 125% in 5-point steps. Reset restores 100%.
+When the new setting is absent, an existing `appearance.compactBar: true`
+starts at 80%.
 
 ## Environment variables
 

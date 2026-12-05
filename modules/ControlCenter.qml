@@ -25,7 +25,7 @@ Dropdown {
     property string confirm: ""
 
     panelWidth: Theme.controlCenterWidth
-    spacing: 10
+    spacing: Theme.px(10)
     onVisibleChanged: {
         page = "main";
         confirm = "";
@@ -46,7 +46,7 @@ Dropdown {
 
         Layout.fillWidth: true
         implicitHeight: sectionColumn.implicitHeight + 24
-        radius: 14
+        radius: Theme.px(14)
         color: Theme.tile
 
         ColumnLayout {
@@ -54,7 +54,7 @@ Dropdown {
             x: 12
             y: 12
             width: parent.width - 24
-            spacing: 10
+            spacing: Theme.px(10)
         }
     }
 
@@ -73,25 +73,25 @@ Dropdown {
         property bool locked: false
 
         Layout.fillWidth: true
-        implicitHeight: 42
+        implicitHeight: Theme.px(42)
         hoverEnabled: true
 
         Rectangle {
             anchors.fill: parent
-            radius: 10
+            radius: Theme.px(10)
             color: listRow.pressed ? Theme.pressed : listRow.containsMouse ? Theme.hover : "transparent"
         }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-            spacing: 10
+            anchors.leftMargin: Theme.px(10)
+            anchors.rightMargin: Theme.px(10)
+            spacing: Theme.px(10)
 
             Icon {
                 visible: listRow.icon !== ""
                 name: listRow.icon
-                size: 18
+                size: Theme.px(18)
             }
 
             UiText {
@@ -112,14 +112,14 @@ Dropdown {
             Icon {
                 visible: listRow.locked
                 name: "lock"
-                size: 14
+                size: Theme.px(14)
                 color: Theme.textSecondary
             }
 
             Icon {
                 visible: listRow.checked
                 name: "check"
-                size: 16
+                size: Theme.px(16)
                 strokeWidth: 2.6
                 color: Theme.accent
             }
@@ -134,24 +134,24 @@ Dropdown {
         property bool danger: false
 
         Layout.fillWidth: true
-        implicitHeight: 54
+        implicitHeight: Theme.px(54)
         hoverEnabled: true
 
         Rectangle {
             anchors.fill: parent
-            radius: 12
+            radius: Theme.px(12)
             color: action.danger ? Theme.critical : action.pressed ? Theme.pressed : action.containsMouse ? Theme.hover : Theme.tile
         }
 
         ColumnLayout {
             anchors.centerIn: parent
-            spacing: 3
+            spacing: Theme.px(3)
 
             Icon {
                 visible: action.icon !== ""
                 Layout.alignment: Qt.AlignHCenter
                 name: action.icon
-                size: 18
+                size: Theme.px(18)
                 color: action.danger ? "#ffffff" : Theme.text
             }
 
@@ -172,7 +172,7 @@ Dropdown {
         property string label: ""
 
         implicitWidth: pillText.implicitWidth + 24
-        implicitHeight: 28
+        implicitHeight: Theme.px(28)
         hoverEnabled: true
 
         Rectangle {
@@ -196,11 +196,11 @@ Dropdown {
     ColumnLayout {
         visible: root.page === "main"
         Layout.fillWidth: true
-        spacing: 10
+        spacing: Theme.px(10)
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: Theme.px(10)
 
             Tile {
                 Layout.fillWidth: true
@@ -235,7 +235,7 @@ Dropdown {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: Theme.px(10)
 
             Loader {
                 Layout.fillWidth: true
@@ -417,7 +417,7 @@ Dropdown {
             MouseArea {
                 id: outputButton
                 implicitWidth: outputRow.implicitWidth + 12
-                implicitHeight: 24
+                implicitHeight: Theme.px(24)
                 hoverEnabled: true
                 onClicked: {
                     Services.Audio.refreshSinks();
@@ -426,14 +426,14 @@ Dropdown {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 6
+                    radius: Theme.px(6)
                     color: outputButton.containsMouse ? Theme.hover : "transparent"
                 }
 
                 RowLayout {
                     id: outputRow
                     anchors.centerIn: parent
-                    spacing: 4
+                    spacing: Theme.px(4)
 
                     UiText {
                         text: Services.Audio.sinks.find(s => s.isDefault)?.label ?? Services.Audio.description
@@ -445,7 +445,7 @@ Dropdown {
 
                     Icon {
                         name: "chevron-right"
-                        size: 13
+                        size: Theme.px(13)
                         color: Theme.textSecondary
                     }
                 }
@@ -466,11 +466,11 @@ Dropdown {
         RowLayout {
             Layout.fillWidth: true
             visible: Services.Audio.sourceReady
-            spacing: 10
+            spacing: Theme.px(10)
 
             Icon {
                 name: Services.Audio.sourceMuted ? "mic-off" : "mic"
-                size: 18
+                size: Theme.px(18)
                 color: Services.Audio.sourceMuted ? Theme.textSecondary : Theme.text
             }
 
@@ -497,12 +497,12 @@ Dropdown {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 12
+            spacing: Theme.px(12)
 
             ClippingRectangle {
-                implicitWidth: 48
-                implicitHeight: 48
-                radius: 8
+                implicitWidth: Theme.px(48)
+                implicitHeight: Theme.px(48)
+                radius: Theme.px(8)
                 color: Theme.hover
 
                 Image {
@@ -521,7 +521,7 @@ Dropdown {
                     anchors.centerIn: parent
                     visible: art.status !== Image.Ready
                     name: "media"
-                    size: 20
+                    size: Theme.px(20)
                     color: Theme.textSecondary
                 }
             }
@@ -559,22 +559,22 @@ Dropdown {
 
                     required property var modelData
 
-                    implicitWidth: 30
-                    implicitHeight: 30
+                    implicitWidth: Theme.px(30)
+                    implicitHeight: Theme.px(30)
                     enabled: modelData.enabled
                     hoverEnabled: true
                     onClicked: modelData.act()
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 15
+                        radius: Theme.px(15)
                         color: control.containsMouse ? Theme.hover : "transparent"
                     }
 
                     Icon {
                         anchors.centerIn: parent
                         name: control.modelData.icon
-                        size: 16
+                        size: Theme.px(16)
                         color: control.enabled ? Theme.text : Theme.textFaint
                     }
                 }
@@ -587,10 +587,10 @@ Dropdown {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 12
+            spacing: Theme.px(12)
 
             BatteryIcon {
-                size: 14
+                size: Theme.px(14)
                 level: Services.Battery.capacity
                 charging: Services.Battery.status === "Charging"
             }
@@ -629,7 +629,7 @@ Dropdown {
     RowLayout {
         visible: root.page === "main" && root.confirm === ""
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Theme.px(8)
 
         ActionButton {
             Layout.fillWidth: false
@@ -676,11 +676,11 @@ Dropdown {
     RowLayout {
         visible: root.page === "main" && root.confirm !== ""
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Theme.px(8)
 
         UiText {
             Layout.fillWidth: true
-            Layout.leftMargin: 4
+            Layout.leftMargin: Theme.px(4)
             text: root.confirm === "reboot" ? "Restart now?" : "Shut down now?"
             font.pixelSize: Theme.panelTextSize
             font.weight: Font.DemiBold
@@ -688,16 +688,16 @@ Dropdown {
 
         ActionButton {
             Layout.fillWidth: false
-            Layout.preferredWidth: 100
-            implicitHeight: 40
+            Layout.preferredWidth: Theme.px(100)
+            implicitHeight: Theme.px(40)
             label: "Cancel"
             onClicked: root.confirm = ""
         }
 
         ActionButton {
             Layout.fillWidth: false
-            Layout.preferredWidth: 110
-            implicitHeight: 40
+            Layout.preferredWidth: Theme.px(110)
+            implicitHeight: Theme.px(40)
             danger: true
             label: root.confirm === "reboot" ? "Restart" : "Shut down"
             onClicked: {
@@ -727,10 +727,10 @@ Dropdown {
     ColumnLayout {
         visible: root.page === "wifi"
         Layout.fillWidth: true
-        spacing: 2
+        spacing: Theme.px(2)
 
         UiText {
-            Layout.leftMargin: 4
+            Layout.leftMargin: Theme.px(4)
             visible: Services.Wifi.powered && Services.Wifi.networks.length === 0
             text: Services.Wifi.scanning ? "Searching…" : "No networks"
             color: Theme.textSecondary
@@ -770,7 +770,7 @@ Dropdown {
         visible: active
 
         sourceComponent: ColumnLayout {
-            spacing: 10
+            spacing: Theme.px(10)
 
             PageHeader {
                 title: "Bluetooth"
@@ -811,7 +811,7 @@ Dropdown {
     ColumnLayout {
         visible: root.page === "output"
         Layout.fillWidth: true
-        spacing: 2
+        spacing: Theme.px(2)
 
         Repeater {
             model: Services.Audio.sinks

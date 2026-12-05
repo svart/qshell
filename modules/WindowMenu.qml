@@ -26,7 +26,7 @@ Dropdown {
     panelWidth: Theme.windowMenuWidth
     // A context menu: floats as a card below the icon.
     hanging: false
-    spacing: 2
+    spacing: Theme.px(2)
 
     component Item_: MouseArea {
         id: item
@@ -36,19 +36,19 @@ Dropdown {
         property bool danger: false
 
         Layout.fillWidth: true
-        implicitHeight: 36
+        implicitHeight: Theme.px(36)
         hoverEnabled: true
 
         Rectangle {
             anchors.fill: parent
-            radius: 8
+            radius: Theme.px(8)
             color: item.pressed ? Theme.pressed : item.containsMouse ? Theme.hover : "transparent"
         }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
+            anchors.leftMargin: Theme.px(10)
+            anchors.rightMargin: Theme.px(10)
 
             UiText {
                 Layout.fillWidth: true
@@ -67,16 +67,16 @@ Dropdown {
 
     component Divider: Rectangle {
         Layout.fillWidth: true
-        Layout.topMargin: 4
-        Layout.bottomMargin: 4
+        Layout.topMargin: Theme.px(4)
+        Layout.bottomMargin: Theme.px(4)
         implicitHeight: 1
         color: Theme.glassBorder
     }
 
     ColumnLayout {
         Layout.fillWidth: true
-        Layout.leftMargin: 10
-        Layout.bottomMargin: 6
+        Layout.leftMargin: Theme.px(10)
+        Layout.bottomMargin: Theme.px(6)
         spacing: 1
 
         UiText {

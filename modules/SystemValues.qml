@@ -16,7 +16,7 @@ BarButton {
     readonly property color diskColor: diskState === "critical" ? Theme.critical : diskState === "warning" ? Theme.warning : Theme.text
     readonly property color temperatureColor: Services.Temperature.level === "critical" ? Theme.critical : Services.Temperature.level === "warning" ? Theme.warning : Theme.text
 
-    spacing: 14
+    spacing: Theme.px(14)
     open: panel.visible
     accessibleName: "System"
     onClicked: Menus.toggle(panel)
@@ -31,7 +31,7 @@ BarButton {
         property alias text: valueText.text
         property color color: Theme.text
 
-        spacing: 5
+        spacing: Theme.px(5)
 
         Icon {
             id: valueIcon

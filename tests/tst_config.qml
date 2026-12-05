@@ -23,7 +23,7 @@ TestCase {
         compare(r.values.thresholds.battery.warning, 20);
         compare(r.values.thresholds.battery.critical, 10);
         compare(r.values.appearance.opacity, 50);
-        compare(r.values.appearance.compactBar, false);
+        compare(r.values.appearance.scale, 100);
         compare(r.values.widgets.agents.enabled, true);
         compare(r.values.widgets.internetIp.enabled, false);
         compare(r.values.widgets.internetIp.intervalSeconds, 30);
@@ -204,7 +204,12 @@ TestCase {
     function test_opacity() {
         compare(Config.merge({ appearance: { opacity: 0 } }).values.appearance.opacity, 0);
         compare(Config.merge({ appearance: { opacity: 100 } }).values.appearance.opacity, 100);
-        compare(Config.merge({ appearance: { compactBar: true } }).values.appearance.compactBar, true);
+        compare(Config.merge({ appearance: { compactBar: true } }).values.appearance.scale, 80);
+        compare(Config.merge({ appearance: { compactBar: true, scale: 100 } }).values.appearance.scale, 100);
+        for (const scale of [60, 65, 125])
+            compare(Config.merge({ appearance: { scale } }).values.appearance.scale, scale);
+        for (const scale of [55, 62, 130, "80"])
+            compare(Config.merge({ appearance: { scale } }).values.appearance.scale, 100);
     }
 
     function test_badOpacity_data() {

@@ -13,7 +13,7 @@ Dropdown {
 
     property var pending: null
     panelWidth: Theme.agentsPanelWidth
-    spacing: 10
+    spacing: Theme.px(10)
     modal: pending !== null
     onModalCancelled: pending = null
     onVisibleChanged: {
@@ -37,7 +37,7 @@ Dropdown {
             font.pixelSize: Theme.panelSmallSize
         }
         background: Rectangle {
-            radius: 8
+            radius: Theme.px(8)
             color: action.down ? Theme.pressed : action.hovered ? Theme.hover : Theme.tile
         }
     }
@@ -83,17 +83,17 @@ Dropdown {
             readonly property var entry: Services.Automation.desktops[index] ?? { id: 0, pid: 0, title: "" }
             Layout.fillWidth: true
             implicitHeight: details.implicitHeight + 24
-            radius: 14
+            radius: Theme.px(14)
             color: Theme.tile
 
             RowLayout {
                 anchors.fill: parent
-                anchors.margins: 12
-                spacing: 10
+                anchors.margins: Theme.px(12)
+                spacing: Theme.px(10)
                 ColumnLayout {
                     id: details
                     Layout.fillWidth: true
-                    spacing: 3
+                    spacing: Theme.px(3)
                     UiText {
                         Layout.fillWidth: true
                         text: desktop.entry.title + " · " + desktop.entry.pid
@@ -146,7 +146,7 @@ Dropdown {
         visible: root.pending !== null
         Layout.fillWidth: true
         implicitHeight: confirmation.implicitHeight + 24
-        radius: 14
+        radius: Theme.px(14)
         color: Theme.agentsConfirmCard
         border.width: 1
         border.color: Theme.glassBorder
@@ -155,7 +155,7 @@ Dropdown {
             x: 12
             y: 12
             width: parent.width - 24
-            spacing: 10
+            spacing: Theme.px(10)
             UiText {
                 Layout.fillWidth: true
                 text: root.pending ? "Close " + root.pending.title + " (" + root.pending.pid + ")? Apps inside will close; unsaved work may be lost." : ""
@@ -165,7 +165,7 @@ Dropdown {
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
-                spacing: 8
+                spacing: Theme.px(8)
                 Action {
                     text: "Cancel"
                     onClicked: root.pending = null
