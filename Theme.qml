@@ -233,8 +233,6 @@ Singleton {
     // The results area has one height in both views and for any number of
     // results, so the card never changes size (switching views, typing).
     readonly property int launcherResultsHeight: Math.round(414 * launcherScale)
-    // Rows the list shows (9), and the step of Page Up/Down there.
-    readonly property int launcherListRows: Math.floor(launcherResultsHeight / launcherRowHeight)
     readonly property int launcherFooterHeight: Math.round(34 * launcherScale)
     readonly property int launcherHintSpacing: Math.round(16 * launcherScale)
     readonly property int launcherKeySize: Math.round(11 * launcherScale)

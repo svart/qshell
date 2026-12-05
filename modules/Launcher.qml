@@ -44,7 +44,7 @@ FocusedPanelWindow {
 
         open: root.open
         width: Math.min(Theme.launcherWidth, root.width - 2 * Theme.panelEdgeMargin)
-        height: implicitHeight
+        height: Math.min(implicitHeight, root.height - y - Theme.panelEdgeMargin)
         x: Math.round((root.width - width) / 2)
         y: Math.round(root.height * Theme.launcherTop)
     }

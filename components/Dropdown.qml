@@ -15,6 +15,7 @@
 // closing the dropdown.
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell
@@ -38,6 +39,7 @@ PopupWindow {
 
     // The bar window of the anchor; the linter types it as QObject.
     readonly property var barWindow: anchorItem ? anchorItem.QsWindow.window : null
+    readonly property ShellScreen display: barWindow ? barWindow.screen : null // qmllint disable missing-property
     // The anchor's corner in bar window (= screen) coordinates. mapToItem
     // does not notify: the reads before it re-run the binding when the
     // anchor or its row moves or resizes, and on every open.
@@ -84,7 +86,9 @@ PopupWindow {
     }
 
     onVisibleChanged: {
-        if (!visible)
+        if (visible)
+            scrollArea.contentY = 0;
+        else
             Menus.hidden(root);
     }
 
@@ -92,7 +96,8 @@ PopupWindow {
         id: card
 
         width: parent.width
-        height: Math.max(column.implicitHeight, root.overlayHeight) + 2 * Theme.panelPadding
+        readonly property real naturalHeight: Math.max(column.implicitHeight, root.overlayHeight) + 2 * Theme.panelPadding
+        height: root.display ? Math.min(naturalHeight, root.display.height - Theme.barHeight - Theme.panelGap) : naturalHeight
 
         Rectangle {
             anchors.fill: parent
@@ -133,13 +138,27 @@ PopupWindow {
             }
         }
 
-        ColumnLayout {
-            id: column
+        Flickable {
+            id: scrollArea
 
-            x: Theme.panelPadding
-            y: Theme.panelPadding
-            width: parent.width - 2 * Theme.panelPadding
-            spacing: 12
+            anchors.fill: parent
+            anchors.margins: Theme.panelPadding
+            contentHeight: column.implicitHeight
+            flickableDirection: Flickable.VerticalFlick
+            boundsBehavior: Flickable.StopAtBounds
+            interactive: contentHeight > height
+            clip: interactive
+
+            Controls.ScrollBar.vertical: Controls.ScrollBar {
+                policy: Controls.ScrollBar.AsNeeded
+            }
+
+            ColumnLayout {
+                id: column
+
+                width: scrollArea.width
+                spacing: 12
+            }
         }
 
         Item {

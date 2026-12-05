@@ -227,7 +227,7 @@ Rectangle {
     ColumnLayout {
         id: column
 
-        width: parent.width
+        anchors.fill: parent
         spacing: 0
 
         // Search field.
@@ -268,7 +268,9 @@ Rectangle {
                     const k = event.key;
                     // One step down is a row: one result, or a grid row.
                     const down = root.grid ? Theme.launcherGridColumns : 1;
-                    const page = root.grid ? Theme.launcherGridColumns * Theme.launcherGridRows : Theme.launcherListRows;
+                    const rowHeight = root.grid ? Theme.launcherGridCellHeight : Theme.launcherRowHeight;
+                    const rows = Math.max(1, Math.floor((root.resultView.height - 2 * Theme.launcherPadding) / rowHeight));
+                    const page = root.grid ? rows * Theme.launcherGridColumns : rows;
                     if (alt && (k === Qt.Key_Left || k === Qt.Key_H))
                         Services.Launcher.moveTab(-1);
                     else if (alt && (k === Qt.Key_Right || k === Qt.Key_L))
@@ -390,6 +392,8 @@ Rectangle {
         // results, so the card keeps its size.
         Item {
             Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.minimumHeight: 0
             Layout.preferredHeight: Theme.launcherResultsHeight + 2 * Theme.launcherPadding
 
             ListView {
