@@ -1,8 +1,4 @@
-// ACPI platform profile (TLP sets it; no power-profiles-daemon here).
-// The file has no change notification QML can watch (no inotify, no udev
-// event), so it is read every second: any change, including TLP's own on
-// AC plug, shows within a second. `qs -c qshell ipc call powerprofile
-// refresh` updates at once.
+// Read the firmware power profile, falling back to TLP on older laptops.
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -12,12 +8,20 @@ Singleton {
     id: root
 
     property string profile: ""
+    property bool usesTlp: false
     // Switching needs root: a small helper run through pkexec writes the
     // profile to sysfs (Battery uses it for the charge limit too); a polkit
     // rule lets wheel users run it without a password (contrib/polkit,
     // `sudo make install-power-helper`).
     readonly property string helper: "/usr/local/bin/qshell-power-profile"
     property bool helperInstalled: false
+
+    function refreshProfile() {
+        if (usesTlp)
+            tlpMode.running = true;
+        else
+            file.reload();
+    }
 
     // name: "low-power", "balanced" or "performance" (sysfs names).
     function setProfile(name) {
@@ -33,27 +37,42 @@ Singleton {
 
     Process {
         id: switcher
-        onExited: file.reload()
+        onExited: root.refreshProfile()
     }
 
     FileView {
         id: file
         path: "/sys/firmware/acpi/platform_profile"
         onLoaded: root.profile = text().trim()
+        onLoadFailed: {
+            root.usesTlp = true;
+            root.refreshProfile();
+        }
+    }
+
+    Process {
+        id: tlpMode
+        command: ["tlp-stat", "-m"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const mode = text.trim().split("/")[0];
+                root.profile = mode === "power-saver" ? "low-power" : mode;
+            }
+        }
     }
 
     Timer {
-        interval: 1000
+        interval: root.usesTlp ? 5000 : 1000
         running: true
         repeat: true
-        onTriggered: file.reload()
+        onTriggered: root.refreshProfile()
     }
 
     IpcHandler {
         target: "powerprofile"
 
         function refresh(): void {
-            file.reload();
+            root.refreshProfile();
         }
     }
 }

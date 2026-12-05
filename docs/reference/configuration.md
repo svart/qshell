@@ -88,8 +88,8 @@ Also read: `QSHELL_CONFIG` and `XDG_CONFIG_HOME` (config file, see above), `NIRI
 `timeout` line per action (lock: the lock command below,
 screen off `niri msg action power-off-monitors` with resume
 `power-on-monitors`, suspend `systemctl suspend-then-hibernate`). When the
-battery and AC times differ, each line first checks
-`/sys/class/power_supply/AC/online`, when it fires: a plug or unplug while
+battery and AC times differ, each line checks for an online external supply under
+`/sys/class/power_supply` when it fires. Plugging in or unplugging while
 already idle applies to the later timeouts. Then `before-sleep` (if on)
 and `lock` (for `loginctl lock-session`), both the lock command.
 

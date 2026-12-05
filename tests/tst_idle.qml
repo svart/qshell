@@ -39,7 +39,7 @@ TestCase {
         compare(lines(Idle.swayidleConfig(defaults)), [
             "timeout 600 'systemctl --user start qshell-lock.service || swaylock -f -c 000000'",
             "timeout 600 'niri msg action power-off-monitors' resume 'niri msg action power-on-monitors'",
-            "timeout 2400 'grep -qx 0 /sys/class/power_supply/AC/online && (systemctl suspend-then-hibernate)'",
+            "timeout 2400 '! grep -qsx 1 /sys/class/power_supply/*/online && (systemctl suspend-then-hibernate)'",
             "before-sleep 'systemctl --user start qshell-lock.service || swaylock -f -c 000000'",
             "lock 'systemctl --user start qshell-lock.service || swaylock -f -c 000000'"
         ]);
@@ -48,9 +48,9 @@ TestCase {
     function test_swayidleDiffering() {
         const idle = withIdle({ ac: { lockMinutes: 15, screenOffMinutes: 0, suspendMinutes: 0 } });
         compare(lines(Idle.swayidleConfig(idle)).slice(0, 3), [
-            "timeout 600 'grep -qx 0 /sys/class/power_supply/AC/online && (systemctl --user start qshell-lock.service || swaylock -f -c 000000)'",
-            "timeout 900 'grep -qx 1 /sys/class/power_supply/AC/online && (systemctl --user start qshell-lock.service || swaylock -f -c 000000)'",
-            "timeout 600 'grep -qx 0 /sys/class/power_supply/AC/online && (niri msg action power-off-monitors)' resume 'niri msg action power-on-monitors'"
+            "timeout 600 '! grep -qsx 1 /sys/class/power_supply/*/online && (systemctl --user start qshell-lock.service || swaylock -f -c 000000)'",
+            "timeout 900 'grep -qsx 1 /sys/class/power_supply/*/online && (systemctl --user start qshell-lock.service || swaylock -f -c 000000)'",
+            "timeout 600 '! grep -qsx 1 /sys/class/power_supply/*/online && (niri msg action power-off-monitors)' resume 'niri msg action power-on-monitors'"
         ]);
     }
 

@@ -43,6 +43,8 @@ flows down as a service call. A restyle changes only `modules/` and
 
 ## Install
 
+For a pacman-managed installation, [build the Arch package](contrib/arch/README.md).
+
 You need an Arch Linux system with a niri session started through
 systemd (`niri-session`, or the niri entry of a display manager).
 

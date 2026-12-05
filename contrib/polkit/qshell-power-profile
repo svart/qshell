@@ -5,11 +5,8 @@
 # wheel users run it without a password. Accepts only the commands below and
 # passes no argument through; refuses performance and fullcharge on battery.
 #
-# Writes the profile to sysfs directly: `tlp performance|balanced|power-saver`
-# select TLP's AC/BAT/SAV settings groups, not the platform profile of the
-# same name (with PLATFORM_PROFILE_ON_AC=balanced, `tlp performance` gives
-# balanced). TLP applies its own settings again when the power source
-# changes.
+# Prefer the firmware profile when available. On older laptops, use the
+# corresponding TLP profile instead.
 #
 # fullcharge lifts TLP's charge thresholds until AC is unplugged
 # (RESTORE_THRESHOLDS_ON_BAT=1, TLP's default); setcharge applies the
@@ -19,17 +16,22 @@ PATH=/usr/bin:/bin
 profile=/sys/firmware/acpi/platform_profile
 
 on_ac() {
-    for ac in /sys/class/power_supply/AC*/online; do
-        if [ -r "$ac" ] && [ "$(cat "$ac")" = 1 ]; then
-            return 0
-        fi
-    done
-    return 1
+    grep -qsx 1 /sys/class/power_supply/*/online
+}
+
+set_profile() {
+    if [ -w "$profile" ]; then
+        printf '%s\n' "$1" >"$profile"
+    elif [ "$1" = low-power ]; then
+        exec tlp power-saver
+    else
+        exec tlp "$1"
+    fi
 }
 
 case "${1:-}" in
 low-power | balanced)
-    echo "$1" >"$profile"
+    set_profile "$1"
     ;;
 performance | fullcharge)
     if ! on_ac; then
@@ -37,7 +39,7 @@ performance | fullcharge)
         exit 1
     fi
     if [ "$1" = performance ]; then
-        echo performance >"$profile"
+        set_profile "$1"
     else
         exec tlp fullcharge BAT0
     fi

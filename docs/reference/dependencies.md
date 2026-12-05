@@ -10,9 +10,9 @@ qshell runs only under niri: it needs `$NIRI_SOCKET`.
 
 | Path or device | Used for |
 |---|---|
-| `/sys/firmware/acpi/platform_profile` | power mode |
+| `/sys/firmware/acpi/platform_profile`, or TLP with three profiles | power mode |
 | battery `BAT0` (UPower; TLP thresholds) | battery line, full charge |
-| `/sys/class/power_supply/AC*` | power helper's AC check |
+| `/sys/class/power_supply/*/online` | power helper and idle AC checks |
 | the `/sys/class/thermal` zone of type `x86_pkg_temp` (Intel CPU package; zone 0 if none) | temperature |
 | a device in `/sys/class/backlight` | brightness |
 | `/proc/acpi/button/lid/LID/state` | [disable the brightness slider while the lid is closed](../../services/Backlight.qml); systems without this file leave the slider enabled |
@@ -30,7 +30,7 @@ matching value or control does not work.
 | UPower | battery |
 | iwd | Wi-Fi page (NetworkManager is not used) |
 | BlueZ + blueman | Bluetooth; blueman is the pairing agent |
-| TLP | charge thresholds (full charge); the platform profile is written directly |
+| TLP | charge thresholds (full charge); the helper writes the firmware profile or selects a TLP profile |
 | polkit | polkit agent; power helper without password |
 | LocalSearch (`localsearch`, optional) | Files tab in the launcher, via the session D-Bus index |
 

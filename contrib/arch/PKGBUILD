@@ -1,0 +1,95 @@
+# Build from a committed local QShell checkout. QSHELL_REPO can override
+# the checkout root when this recipe is kept outside contrib/arch.
+pkgname=qshell
+pkgver=0.r136.g79eccac
+pkgrel=1
+pkgdesc='Quickshell desktop shell for niri'
+arch=('x86_64')
+# GCC LTO objects in ring's Rust static archive cannot be linked by Qt's plugin.
+options=('!lto')
+depends=('niri' 'quickshell>=0.3.2' 'qt6-base' 'qt6-declarative'
+         'gcc-libs' 'pipewire-pulse' 'wireplumber' 'upower' 'bluez' 'iwd'
+         'polkit' 'tlp' 'iw' 'iproute2' 'brightnessctl' 'libpulse' 'glib2'
+         'gsettings-desktop-schemas' 'xkeyboard-config' 'swaylock' 'swayidle'
+         'adwaita-fonts' 'adwaita-icon-theme' 'python' 'tzdata')
+makedepends=('git' 'cmake' 'cargo')
+optdepends=('alacritty: terminal applications launched from QShell'
+            'blueman: Bluetooth pairing and device settings'
+            'gnome-calendar: calendar settings and calendar data'
+            'htop: interactive process viewer'
+            'iwgtk: Wi-Fi connection dialog'
+            'localsearch: launcher file search'
+            'noto-fonts-emoji: flags in the Internet IP widget'
+            'pavucontrol: advanced audio settings'
+            'python-gobject: calendar agenda and launcher file search'
+            'tinysparql: launcher file search'
+            'xdg-utils: open launcher file results')
+_qshell_repo=$(realpath -m "${QSHELL_REPO:-$startdir/../..}")
+source=("qshell::git+file://${_qshell_repo}")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/qshell"
+    printf '0.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+prepare() {
+    cd "$srcdir/qshell"
+    cargo fetch --locked --manifest-path native/internet-ip/Cargo.toml
+}
+
+build() {
+    cd "$srcdir/qshell"
+    local plugin
+    for plugin in gpu-monitor internet-ip; do
+        cmake -S "native/$plugin" -B ".build/$plugin" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
+            "-DCMAKE_SHARED_LINKER_FLAGS=${LDFLAGS} -Wl,--no-undefined" \
+            '-DCMAKE_INSTALL_RPATH=$ORIGIN'
+        CARGO_NET_OFFLINE=true cmake --build ".build/$plugin" --parallel
+    done
+}
+
+check() {
+    cd "$srcdir/qshell"
+    make check
+}
+
+package() {
+    cd "$srcdir/qshell"
+    local config="$pkgdir/etc/xdg/quickshell/qshell"
+    local units="$pkgdir/usr/lib/systemd/user"
+
+    install -d "$config" "$units"
+    install -m644 -- *.qml "$config/"
+    cp -a -- assets components icons lib modules services "$config/"
+    install -Dm755 -t "$config/scripts" scripts/*.py
+
+    local plugin module builddir moddir
+    for plugin in gpu-monitor internet-ip; do
+        case "$plugin" in
+            gpu-monitor) module=QShellGpuMonitor ;;
+            internet-ip) module=QShellInternetIp ;;
+        esac
+        builddir=".build/$plugin"
+        moddir="$config/$builddir/qml/qs/$module"
+        install -Dm644 "$builddir/qml/Backend.qml" "$config/$builddir/qml/Backend.qml"
+        install -Dm644 "$builddir/qml/qs/$module/qmldir" "$moddir/qmldir"
+        install -m755 -t "$moddir" "$builddir/qml/qs/$module/"*.so
+        if [[ $plugin == internet-ip ]]; then
+            install -m755 "$builddir/libqshell_internet_ip.so" "$moddir/"
+        fi
+    done
+
+    install -m644 contrib/systemd/*.service "$units/"
+    sed -i 's|%h/.config/quickshell/qshell/lock.qml|/etc/xdg/quickshell/qshell/lock.qml|' \
+        "$units/qshell-lock.service"
+
+    install -Dm755 contrib/polkit/qshell-power-profile "$pkgdir/usr/bin/qshell-power-profile"
+    install -Dm644 contrib/polkit/50-qshell-power-profile.rules \
+        "$pkgdir/usr/share/polkit-1/rules.d/50-qshell-power-profile.rules"
+    sed -i 's|/usr/local/bin/qshell-power-profile|/usr/bin/qshell-power-profile|g' \
+        "$config/services/PowerProfile.qml" \
+        "$pkgdir/usr/share/polkit-1/rules.d/50-qshell-power-profile.rules"
+}
