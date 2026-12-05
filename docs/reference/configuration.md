@@ -87,7 +87,8 @@ Also read: `QSHELL_CONFIG` and `XDG_CONFIG_HOME` (config file, see above), `NIRI
 `swayidle.conf` is qshell's own and always rewritten. It holds one
 `timeout` line per action (lock: the lock command below,
 screen off `niri msg action power-off-monitors` with resume
-`power-on-monitors`, suspend `systemctl suspend-then-hibernate`). When the
+`power-on-monitors`, suspend `systemctl suspend-then-hibernate` with ordinary
+suspend as a fallback). When the
 battery and AC times differ, each line checks for an online external supply under
 `/sys/class/power_supply` when it fires. Plugging in or unplugging while
 already idle applies to the later timeouts. Then `before-sleep` (if on)

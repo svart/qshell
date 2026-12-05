@@ -39,7 +39,7 @@ TestCase {
         compare(lines(Idle.swayidleConfig(defaults)), [
             "timeout 600 'systemctl --user start qshell-lock.service || swaylock -f -c 000000'",
             "timeout 600 'niri msg action power-off-monitors' resume 'niri msg action power-on-monitors'",
-            "timeout 2400 '! grep -qsx 1 /sys/class/power_supply/*/online && (systemctl suspend-then-hibernate)'",
+            "timeout 2400 '! grep -qsx 1 /sys/class/power_supply/*/online && (systemctl suspend-then-hibernate || systemctl suspend)'",
             "before-sleep 'systemctl --user start qshell-lock.service || swaylock -f -c 000000'",
             "lock 'systemctl --user start qshell-lock.service || swaylock -f -c 000000'"
         ]);

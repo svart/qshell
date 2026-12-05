@@ -43,6 +43,7 @@ Singleton {
     FileView {
         id: file
         path: "/sys/firmware/acpi/platform_profile"
+        printErrors: false
         onLoaded: root.profile = text().trim()
         onLoadFailed: {
             root.usesTlp = true;
