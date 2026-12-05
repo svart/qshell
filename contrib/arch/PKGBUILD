@@ -63,7 +63,7 @@ package() {
 
     install -d "$config" "$units"
     install -m644 -- *.qml "$config/"
-    cp -a -- assets components icons lib modules services "$config/"
+    cp -a --no-preserve=ownership -- assets components icons lib modules services "$config/"
     install -Dm755 -t "$config/scripts" scripts/*.py
 
     local plugin module builddir moddir
