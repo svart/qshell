@@ -34,6 +34,12 @@ candidate, which is **not recommended for upload or deployment** after
 the additional ownership tests. No installed Qt libraries or qshell
 runtime files change.
 
+### QtBase patch license
+
+The [QtBase patch](qtbase-application-popup-accessibility.patch) is
+distributed under [GPL-3.0-only](../../../../icons/LICENSE-GPL-3.0.txt).
+The upstream Qt source is Copyright (C) 2016 The Qt Company Ltd.
+
 ## Original candidate validation and its limits
 
 - The new popup regression fails against installed Qt 6.12.0; the menu

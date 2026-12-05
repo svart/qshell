@@ -1,3 +1,9 @@
+Copyright (C) 2016 The Qt Company Ltd.
+SPDX-License-Identifier: GPL-3.0-only
+
+Modified for QShell on 2026-11-13 to expose accessible Qt popup roots
+and add regression tests for popup and menu traversal.
+
 diff --git a/src/gui/accessible/qaccessibleobject.cpp b/src/gui/accessible/qaccessibleobject.cpp
 index 9edb0df..219cf4c 100644
 --- a/src/gui/accessible/qaccessibleobject.cpp

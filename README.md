@@ -181,7 +181,7 @@ More: [How to develop and test a change](docs/how-to/develop-and-test.md).
 QShell's original code is available under the [MIT License](LICENSE).
 
 - The nested niri icon is [GPL-3.0-or-later](icons/README.md).
-- The [QtBase accessibility patch](docs/explanation/dropdown-accessibility/upstream/README.md#original-local-candidate-comparison-only)
-  contains Qt source excerpts under the terms of their upstream files.
+- The [QtBase accessibility patch](docs/explanation/dropdown-accessibility/upstream/README.md#qtbase-patch-license)
+  is GPL-3.0-only.
 - The [Blue Marble map](docs/reference/configuration.md#config-file) is
   credited to Reto Stöckli, NASA Earth Observatory.
