@@ -46,6 +46,14 @@ TestCase {
         compare(Battery.levelState(data.cap, states), data.expected);
     }
 
+    function test_chargeLimit() {
+        compare(Battery.chargeLimit("ThinkPad Edge E330", 96, 96), 100);
+        compare(Battery.chargeLimit("ThinkPad Edge E330", 75, 75), 75);
+        compare(Battery.chargeLimit("ThinkPad Edge E330", 75, 96), 96);
+        compare(Battery.chargeLimit("Other laptop", 96, 96), 96);
+        compare(Battery.chargeLimit("Other laptop", 96, 100), 100);
+    }
+
     function test_formatTime() {
         compare(Battery.formatTime(13380, "{H}h{M}m"), "3h43m");
         compare(Battery.formatTime(1064, "{H}h{M}m"), "0h17m");

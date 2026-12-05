@@ -24,6 +24,7 @@ not additional bug entries.
 
 | ID | Project | Bug | Status | Last checked |
 |---|---|---|---|---|
+| [TP-1](#tp-1) | Lenovo ThinkPad Edge E330 | Firmware reports an incorrect stop charge threshold | documented by TLP | 2026-12-06 |
 | [FF-1](#ff-1) | Firefox | MPRIS loses the track art when a page sends the same track again | not reported | 2026-11-10 |
 | [QS-1](#qs-1) | Quickshell | saving only a `.js` file does not reload | not reported | 2026-11-08 |
 | [QS-2](#qs-2) | Quickshell | hot reload cannot add a type | to confirm | 2026-11-05 |
@@ -583,3 +584,19 @@ file index as the launcher.
   duplicated document.
 - **Check:** Repeat the reproduction after an upgrade. Check that the
   old child URL disappears after unlinking and that the new URL remains.
+
+
+## TP-1
+
+On the ThinkPad Edge E330 with BIOS H3ET72WW 1.09, `tlp fullcharge BAT0`
+succeeds and requests the firmware defaults (start 96, stop 100).
+Both sysfs threshold files then report 96. Restoring the configured 75/80
+thresholds reports 75 in both files. [TLP documents the incorrect
+readback](https://linrunner.de/tlp/faq/battery.html#charge-thresholds-shown-by-tlp-stat-b-do-not-correspond-to-the-configured-ones)
+on the ThinkPad Edge series.
+
+[QShell interprets](../../lib/battery.js) the E330's 96/96 readback as the
+firmware default. To recheck, run `sudo tlp fullcharge BAT0` on AC, read
+both threshold files, then use `sudo tlp setcharge BAT0` to restore the
+configured limits. Remove the workaround if the firmware reports 96/100
+correctly.

@@ -32,7 +32,10 @@ Singleton {
     readonly property string alert: ready && UP.UPower.onBattery ? level : ""
     // TLP's charge stop threshold (100 = none, or a full charge until AC is
     // unplugged).
-    property int chargeLimit: 100
+    property string batteryPlatform: ""
+    property int reportedStart: 0
+    property int reportedStop: 100
+    readonly property int chargeLimit: BatteryLib.chargeLimit(batteryPlatform, reportedStart, reportedStop)
     readonly property bool fullCharging: chargeLimit >= 100 && !UP.UPower.onBattery
 
     // Through PowerProfile's root helper: fullcharge lifts the limit until AC
@@ -48,16 +51,34 @@ Singleton {
             charger.exec(["pkexec", PowerProfile.helper, "setcharge"]);
     }
 
+    function refreshThresholds() {
+        startFile.reload();
+        limitFile.reload();
+    }
+
     Process {
         id: charger
-        onExited: limitFile.reload()
+        onExited: root.refreshThresholds()
+    }
+
+    FileView {
+        path: "/sys/class/dmi/id/product_version"
+        printErrors: false
+        onLoaded: root.batteryPlatform = text().trim()
+    }
+
+    FileView {
+        id: startFile
+        path: "/sys/class/power_supply/BAT0/charge_control_start_threshold"
+        printErrors: false
+        onLoaded: root.reportedStart = parseInt(text()) || 0
     }
 
     FileView {
         id: limitFile
         path: "/sys/class/power_supply/BAT0/charge_control_end_threshold"
         printErrors: false
-        onLoaded: root.chargeLimit = parseInt(text()) || 100
+        onLoaded: root.reportedStop = parseInt(text()) || 100
     }
 
     // TLP restores the limit on unplug from its udev rule, after UPower may
@@ -72,6 +93,6 @@ Singleton {
     Timer {
         id: limitRecheck
         interval: 3000
-        onTriggered: limitFile.reload()
+        onTriggered: root.refreshThresholds()
     }
 }
