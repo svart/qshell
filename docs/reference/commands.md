@@ -12,7 +12,7 @@ Run from the repo root.
 | `make uninstall` | disables and stops `qshell-idle.service`, removes the link and the units (disable `qshell.service` first) |
 | `sudo make install-power-helper` | installs `/usr/local/bin/qshell-power-profile` and `/etc/polkit-1/rules.d/50-qshell-power-profile.rules` |
 | `sudo make uninstall-power-helper` | removes both |
-| `make run` | `qs -p .` with notifications, polkit, OSD, wallpaper, and window placement off |
+| `make run` | foreground preview with separate settings and with notifications, polkit, OSD, wallpaper, idle setup, launcher, niri theme export, and window placement off |
 | `make run-full` | `qs -p .` with every feature; stops `qshell.service` while it runs, starts it on exit |
 | `make test` | `qmltestrunner -input tests`, offscreen |
 | `make lint` | `scripts/lint.sh` with Qt 6 `qmllint`, `--max-warnings 0` |

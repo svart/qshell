@@ -15,8 +15,8 @@ the session:
 - **a polkit agent**: the password dialog for apps that need admin rights;
 - **an OSD** for volume, brightness and microphone keys;
 - **the wallpaper**, with a blurred copy in niri's overview;
-- **a launcher** for applications (files and projects later), ranked by
-  match and by how often you use each one.
+- **a launcher** for applications, commands and files, ranked by match
+  and usage.
 
 qshell targets one setup: Arch Linux, niri, iwd, PipeWire, TLP, and a
 laptop with one battery. It is not a general product. Requirements:
@@ -51,7 +51,7 @@ systemd (`niri-session`, or the niri entry of a display manager).
 1. Install the packages:
 
    ```sh
-   sudo pacman -S niri quickshell pipewire pipewire-pulse wireplumber \
+   sudo pacman -S git make niri quickshell pipewire pipewire-pulse wireplumber \
        upower iwd bluez blueman tlp polkit iw iproute2 brightnessctl \
        libpulse glib2 gsettings-desktop-schemas xkeyboard-config swaylock swayidle \
        pavucontrol gnome-calendar python-gobject alacritty htop adwaita-fonts adwaita-icon-theme
@@ -66,17 +66,27 @@ systemd (`niri-session`, or the niri entry of a display manager).
    `iwgtk` (for Wi-Fi networks that need a passphrase) is in the AUR.
    What each package is for: [Dependencies](docs/reference/dependencies.md).
 
-2. Enable the system services:
+2. Clone this repository into `~/qshell` using the URL under **Code**.
+   From a terminal inside niri, try the bar:
+
+   ```sh
+   cd ~/qshell
+   make run
+   ```
+
+   The preview runs in the foreground. It uses a separate settings file
+   and leaves notifications, the polkit agent, wallpaper, launcher and
+   idle integration off. Press Ctrl+C to exit.
+
+3. On the supported iwd, BlueZ and TLP setup, enable their services:
 
    ```sh
    sudo systemctl enable --now iwd bluetooth tlp
    ```
 
-3. Clone the repo, link it as the Quickshell config `qshell`, and install
-   the user service:
+4. Install QShell for your user and start it:
 
    ```sh
-   git clone <repo-url> ~/qshell && cd ~/qshell
    make install
    systemctl --user enable --now qshell.service
    ```
@@ -85,17 +95,20 @@ systemd (`niri-session`, or the niri entry of a display manager).
    installs and enables `qshell-idle.service` (swayidle: idle lock, screen
    off, suspend; times in the settings window).
 
-4. For the power mode switch and full charge in the control center,
+5. For the power mode switch and full charge in the control center,
    install the helper and its polkit rule:
 
    ```sh
    sudo make install-power-helper
    ```
 
-5. Add the key binds and layer rules to the niri config:
+   The rule lets active local members of `wheel` run QShell's power
+   helper without a password.
+
+6. Add the key binds and layer rules to the niri config:
    [How to configure niri](docs/how-to/configure-niri.md).
 
-6. Pick a wallpaper (saved across restarts):
+7. Pick a wallpaper (saved across restarts):
 
    ```sh
    qs -c qshell ipc call wallpaper set ~/Pictures/wallpaper.jpg
