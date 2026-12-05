@@ -162,3 +162,13 @@ make check    # unit tests + lint; run before every commit
 ```
 
 More: [How to develop and test a change](docs/how-to/develop-and-test.md).
+
+## License
+
+QShell's original code is available under the [MIT License](LICENSE).
+
+- The nested niri icon is [GPL-3.0-or-later](icons/README.md).
+- The [QtBase accessibility patch](docs/explanation/dropdown-accessibility/upstream/README.md#original-local-candidate-comparison-only)
+  contains Qt source excerpts under the terms of their upstream files.
+- The [Blue Marble map](docs/reference/configuration.md#config-file) is
+  credited to Reto Stöckli, NASA Earth Observatory.

@@ -5,6 +5,7 @@ pkgver=0.r136.g79eccac
 pkgrel=1
 pkgdesc='Quickshell desktop shell for niri'
 arch=('x86_64')
+license=('MIT AND GPL-3.0-or-later')
 # GCC LTO objects in ring's Rust static archive cannot be linked by Qt's plugin.
 options=('!lto')
 depends=('niri' 'quickshell>=0.3.2' 'qt6-base' 'qt6-declarative'
@@ -62,6 +63,7 @@ package() {
     local units="$pkgdir/usr/lib/systemd/user"
 
     install -d "$config" "$units"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
     install -m644 -- *.qml "$config/"
     cp -a --no-preserve=ownership -- assets components icons lib modules services "$config/"
     install -Dm755 -t "$config/scripts" scripts/*.py

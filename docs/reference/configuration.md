@@ -182,6 +182,7 @@ need a dark `gtk-theme`, which qshell does not change.
 | `~/.local/share/systemd/user/qshell-lock.service`, `qshell-lock-fallback.service` (static: started by the lock command) | `contrib/systemd/` | `make install` |
 | `/usr/local/bin/qshell-power-profile` | `contrib/polkit/qshell-power-profile` | `sudo make install-power-helper` |
 | `/etc/polkit-1/rules.d/50-qshell-power-profile.rules` | `contrib/polkit/` | `sudo make install-power-helper` |
+| `/usr/share/licenses/qshell/LICENSE` | [MIT License](../../LICENSE) | Arch package |
 
 The service: `ExecStart=/usr/bin/qs -c qshell`, `Restart=on-failure`,
 `PartOf=graphical-session.target`, `WantedBy=niri.service`.
