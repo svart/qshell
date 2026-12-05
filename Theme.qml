@@ -5,8 +5,11 @@ import Quickshell
 import "lib/appearance.js" as AppearanceLib
 
 Singleton {
+    readonly property bool compactBar: Config.values.appearance.compactBar
+    readonly property int uiTextSize: 18
+
     // Tray.
-    readonly property int trayIconSize: 18
+    readonly property int trayIconSize: compactBar ? 16 : 18
     readonly property int traySpacing: 10
     readonly property int trayMargin: 10
 
@@ -63,15 +66,15 @@ Singleton {
     readonly property color graphGuide: divider
 
     // Bar: full width, flush with the top edge, frosted; 18 px text.
-    readonly property int barHeight: 36
-    readonly property int barButtonHeight: 30
-    readonly property int barButtonRadius: 8
-    readonly property int barFontSize: 18
-    readonly property int barSmallFontSize: 14
-    readonly property int barIconSize: 20
-    readonly property int barValueIconSize: 19
-    readonly property int barAppIconSize: 24
-    readonly property int barAppSpacing: 11
+    readonly property int barHeight: compactBar ? 28 : 36
+    readonly property int barButtonHeight: compactBar ? 24 : 30
+    readonly property int barButtonRadius: compactBar ? 6 : 8
+    readonly property int barFontSize: compactBar ? 15 : uiTextSize
+    readonly property int barSmallFontSize: compactBar ? 12 : 14
+    readonly property int barIconSize: compactBar ? 16 : 20
+    readonly property int barValueIconSize: compactBar ? 16 : 19
+    readonly property int barAppIconSize: compactBar ? 19 : 24
+    readonly property int barAppSpacing: compactBar ? 8 : 11
     // Least space between the clock and its neighbours when a narrow
     // screen moves it off center.
     readonly property int barClockGap: 12
@@ -307,6 +310,7 @@ Singleton {
     readonly property string settingsTitle: "qshell settings"
     readonly property int settingsWidth: 1140
     readonly property int settingsHeight: 900
+    readonly property int settingsScreenMargin: 16
     readonly property int settingsSidebarWidth: 260
     readonly property int settingsPadding: 24
     // Text in the settings window is the panels' text times this scale;

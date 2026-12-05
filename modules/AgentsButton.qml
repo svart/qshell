@@ -35,6 +35,7 @@ BarButton {
     }
 
     UiText {
+        font.pixelSize: Theme.barFontSize
         visible: root.count > 0
         text: String(root.count)
         font.weight: Font.Medium

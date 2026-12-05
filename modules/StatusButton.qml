@@ -88,6 +88,7 @@ BarButton {
             }
 
             UiText {
+                font.pixelSize: Theme.barFontSize
                 text: Services.Battery.capacity + "%"
                 font.weight: Font.DemiBold
                 tabular: true

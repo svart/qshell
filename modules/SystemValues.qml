@@ -42,6 +42,7 @@ BarButton {
         // At least two digits wide, right-aligned, so 9% -> 10% does not
         // move the bar.
         UiText {
+            font.pixelSize: Theme.barFontSize
             id: valueText
             Layout.preferredWidth: twoDigits.advanceWidth
             horizontalAlignment: Text.AlignRight

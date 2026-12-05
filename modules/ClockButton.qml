@@ -20,18 +20,21 @@ BarButton {
     }
 
     UiText {
+        font.pixelSize: Theme.barFontSize
         text: Qt.formatDateTime(Services.Time.barNow, "ddd d MMM")
         color: Theme.textSecondary
         font.weight: Font.Medium
     }
 
     UiText {
+        font.pixelSize: Theme.barFontSize
         text: Qt.formatDateTime(Services.Time.barNow, "HH:mm")
         font.weight: Font.DemiBold
         tabular: true
     }
 
     UiText {
+        font.pixelSize: Theme.barFontSize
         visible: !Services.Time.barZone.local
         text: Services.Time.barZone.city
         color: Theme.textSecondary

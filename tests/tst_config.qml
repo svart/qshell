@@ -23,6 +23,7 @@ TestCase {
         compare(r.values.thresholds.battery.warning, 20);
         compare(r.values.thresholds.battery.critical, 10);
         compare(r.values.appearance.opacity, 50);
+        compare(r.values.appearance.compactBar, false);
         compare(r.values.widgets.agents.enabled, true);
         compare(r.values.widgets.internetIp.enabled, false);
         compare(r.values.widgets.internetIp.intervalSeconds, 30);
@@ -203,6 +204,7 @@ TestCase {
     function test_opacity() {
         compare(Config.merge({ appearance: { opacity: 0 } }).values.appearance.opacity, 0);
         compare(Config.merge({ appearance: { opacity: 100 } }).values.appearance.opacity, 100);
+        compare(Config.merge({ appearance: { compactBar: true } }).values.appearance.compactBar, true);
     }
 
     function test_badOpacity_data() {

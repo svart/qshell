@@ -764,9 +764,11 @@ Singleton {
         active: root.open
 
         FloatingWindow {
+            readonly property ShellScreen display: screen
+
             title: Theme.settingsTitle
-            implicitWidth: Theme.settingsWidth
-            implicitHeight: Theme.settingsHeight
+            implicitWidth: display ? Math.min(Theme.settingsWidth, display.width - 2 * Theme.settingsScreenMargin) : Theme.settingsWidth
+            implicitHeight: display ? Math.min(Theme.settingsHeight, display.height - Theme.barHeight - 2 * Theme.settingsScreenMargin) : Theme.settingsHeight
             minimumSize: Qt.size(Theme.settingsSidebarWidth + 400, 360)
             color: Theme.settingsBackground
             visible: true
@@ -1121,6 +1123,17 @@ Singleton {
 
                             PageTitle {
                                 text: "Appearance"
+                            }
+
+                            SectionTitle {
+                                text: "BAR"
+                            }
+
+                            Group {
+                                SwitchRow {
+                                    key: "appearance.compactBar"
+                                    title: "Compact bar"
+                                }
                             }
 
                             SectionTitle {

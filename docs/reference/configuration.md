@@ -56,6 +56,10 @@ checks for a new frame hourly, and retries failed requests every five
 minutes. Cached frames expire after 12 hours from the first successful
 download of that frame.
 
+The **Appearance** page saves the Compact bar switch in
+`appearance.compactBar`. It reduces the bar height from 36 to 28 logical
+pixels and scales its text and icons.
+
 ## Environment variables
 
 Read once at start (`Features.qml`). Every feature is on unless its
