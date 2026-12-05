@@ -23,7 +23,7 @@ One frosted strip along the top of every screen (`Bar.qml`).
 | Automation [`modules/AutomationIndicator.qml`] | a pointer while desktop automation (deskctl) runs: red while it drives this session (a `deskctl session` command in the last 60 s), purple while nested niri desktops run; a crossed-out pointer while automation is forbidden (`Mod+Shift+Escape` toggles it); nothing otherwise | Automation dropdown | tooltip says which, and how many nested desktops run |
 | AI agents [`modules/AgentsButton.qml`] | sparkle and the number of running agents (Claude Code, Codex, OpenCode, DeepSeek Harness, Qwen Code), daemons included (Codex app server, OpenCode server, dsh web, qwen serve) | AI agents dropdown | grey sparkle, no number, when none runs; tooltip names the daemons |
 | Internet IP [`modules/InternetIpButton.qml`] | country flag for the public IPv4 address, a globe if the country is unavailable, or a red warning when the check fails | Internet IP dropdown | enabled from Settings → Widgets |
-| System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fuller of `/` and `/home`); each number at least two digits wide, right-aligned, so 9 → 10 does not move the bar | system activity dropdown | temperature (CPU package) yellow at ≥ 70 °C, red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % (defaults; settings, Thresholds page) |
+| System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the fullest configured filesystem); each number at least two digits wide, right-aligned, so 9 → 10 does not move the bar | system activity dropdown | temperature (CPU package) yellow at ≥ 70 °C, red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % (defaults; settings, Thresholds page) |
 | Status button [`modules/StatusButton.qml`] | Wi-Fi or Ethernet state, Bluetooth (when on), volume, battery % | control center | on battery power, the battery icon and % blink on a white background at 20–11 % and on red at ≤ 10 % (defaults; settings, Thresholds page); bolt while charging |
 | Bell [`modules/BellButton.qml`] | unread count; crossed out under Do Not Disturb | notification center | right click: toggle Do Not Disturb |
 
@@ -94,7 +94,7 @@ icon) stays a floating card.
 - Temperature: the graph turns yellow above the warning threshold and red
   above the critical one. The thresholds have no line of their own.
 - A bar per CPU thread, on a track.
-- Usage of `/` and `/home`.
+- Usage of each configured folder’s filesystem. The defaults are `/` and `/home`.
 - "Open Process Monitor": `alacritty -e htop`.
 
 ### Automation [`modules/AutomationPanel.qml`]
@@ -220,7 +220,7 @@ Pages:
 | OSD [`modules/Osd.qml`] | volume, brightness or microphone mute, top right of the focused screen, for 1.5 s; only when called over IPC (key binds); never takes input |
 | Polkit dialog [`modules/PolkitDialog.qml`] | centered over a dimmed screen; Enter authenticates, Escape cancels; clicks outside do nothing |
 | Wallpaper [`modules/Wallpaper.qml`] | on every screen, cropped to fill; a blurred, dimmed copy in niri's overview backdrop; a press closes an open menu or dropdown |
-| Settings window [`modules/SettingsWindow.qml`](../../modules/SettingsWindow.qml) | a normal window (niri floats it by title); pages appear alphabetically on the left; every change is saved to `config.json` at once; Escape closes; opens from the control center's gear, the launcher's Commands, IPC `settings` |
+| Settings window [`modules/SettingsWindow.qml`](../../modules/SettingsWindow.qml) | a normal window (niri floats it by title); pages appear alphabetically on the left; shell preferences save to `config.json` as you change them; charging limits have an Apply button; Escape closes; opens from the control center's gear, the launcher's Commands, IPC `settings` |
 
 ### Settings pages
 
@@ -240,6 +240,16 @@ Pages:
   of every tzdata city with its country and current offset. Click a city
   and Add, double-click it, or press Enter (the pick, else the first
   match). Cancel, Escape or a click outside closes it.
+- **Battery** shows charge, state, time remaining when available, power
+  source, battery health, stored and full energy, and battery model from
+  UPower. **Apply charging limits** sets both the start and stop levels on
+  a supported TLP-managed BAT0. Charging starts below the start level and
+  stops at the stop level. The page shows the current hardware limits,
+  including when Full charge temporarily raises them.
+- **System monitor** controls which tiles and GPU engines appear. New GPU
+  engines are shown by default. Add or remove absolute paths under
+  **Disk folders**. Each row reports the usage of that folder's filesystem,
+  and the bar shows the fullest configured filesystem.
 - **Thresholds**: dropdowns for the warning and critical values for
   temperature, disk use, and battery charge. Each dropdown includes presets
   and any current value set by hand in `config.json`. Choices that would

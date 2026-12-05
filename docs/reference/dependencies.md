@@ -11,7 +11,7 @@ qshell runs only under niri: it needs `$NIRI_SOCKET`.
 | Path or device | Used for |
 |---|---|
 | `/sys/firmware/acpi/platform_profile`, or TLP with three profiles | power mode |
-| battery `BAT0` (UPower; TLP thresholds) | battery line, full charge |
+| battery `BAT0` (UPower; TLP thresholds) | battery line and health, charge limits and full charge |
 | `/sys/class/power_supply/*/online` | power helper and idle AC checks |
 | the `/sys/class/thermal` zone of type `x86_pkg_temp` (Intel CPU package; zone 0 if none) | temperature |
 | a device in `/sys/class/backlight` | brightness |
@@ -56,7 +56,7 @@ matching value or control does not work.
 | `pactl` | `libpulse` | default output device |
 | `gsettings` | `glib2` | light/dark (reads, watches and writes `color-scheme`) |
 | `pkexec` | `polkit` | power helper |
-| `tlp` | `tlp` | power helper (`fullcharge`, `setcharge`) |
+| `tlp` | `tlp` | power helper for full charge, restoring and setting charge limits |
 | `swaylock` | `swaylock` | fallback when the qshell lock screen cannot start or dies |
 | `faillock` | `pam` | lock screen: attempts left, lock-out wait |
 | `swayidle` | `swayidle` | `qshell-idle.service`: idle lock, screen off, suspend |

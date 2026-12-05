@@ -128,10 +128,14 @@ with no password for local `wheel` users.
   GTK4/libadwaita, Qt through the portal) switch with the shell, and a
   change from elsewhere shows in the shell.
 - **Settings window:** a normal window, opened from the control center,
-  the launcher's Commands or IPC (on a given page); every change is saved
+  the launcher's Commands or IPC (on a given page); shell preferences save
   at once to `$XDG_CONFIG_HOME/qshell/config.json`, which can also be
   edited by hand. A Wallpaper page chooses from the default wallpaper's
   folder.
+- **System monitor settings:** select visible tiles and GPU engines and
+  set the folders whose filesystem usage appears in Disks.
+- **Battery settings:** show UPower battery health and charge information.
+  Apply start and stop limits through TLP on supported BAT0 hardware.
 - **Widgets:** the settings page enables or disables Agents monitoring and
   Internet IP independently. Internet IP shows the country flag and opens the
   public IPv4 address and request timings. It polls only while enabled, every

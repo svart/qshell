@@ -1,4 +1,4 @@
-// Disk use of / and /home every 60 s. QML has no statvfs, so `df` reports
+// Filesystem use for configured paths every 60 s. QML has no statvfs, so `df` reports
 // the same numbers: size = blocks, used = blocks - free.
 pragma Singleton
 import QtQuick
@@ -13,16 +13,37 @@ Singleton {
     // Percent used at or above which a mount is "warning" or "critical"
     // (settings window, Thresholds page).
     readonly property var states: Config.values.thresholds.disk
-    // [{ mount, size, used, percent }] for / and /home.
-    property var mounts: []
+    readonly property var paths: Config.values.systemMonitor.diskPaths
+    readonly property string pathsKey: JSON.stringify(paths)
+    property var samples: []
+    readonly property var mounts: samples.filter(sample => paths.includes(sample.mount))
     readonly property var fullest: DiskLib.fullest(mounts)
+
+    function refresh() {
+        if (df.running || paths.length === 0)
+            return;
+        df.sampledPathsKey = pathsKey;
+        df.exec(["df", "-B1", "--output=size,used,file", "--"].concat(paths));
+    }
+
+    onPathsKeyChanged: {
+        samples = [];
+        Qt.callLater(refresh);
+    }
+    Component.onCompleted: refresh()
 
     Process {
         id: df
-        command: ["df", "-B1", "--output=target,size,used", "/", "/home"]
-        running: true
+
+        property string sampledPathsKey: ""
         stdout: StdioCollector {
-            onStreamFinished: root.mounts = DiskLib.parseDf(text)
+            id: output
+        }
+        onExited: {
+            if (sampledPathsKey === root.pathsKey)
+                root.samples = DiskLib.parseDf(output.text);
+            else
+                root.refresh();
         }
     }
 
@@ -30,6 +51,6 @@ Singleton {
         interval: 60000
         running: true
         repeat: true
-        onTriggered: df.running = true
+        onTriggered: root.refresh()
     }
 }

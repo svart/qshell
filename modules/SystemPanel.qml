@@ -1,6 +1,6 @@
 // System activity from the bar's values: CPU (graph and a bar per thread),
 // GPU engine load, memory, temperature, network and disk speed over the last 2
-// minutes, usage of / and /home, and a process monitor.
+// minutes, usage of configured filesystems, and a process monitor.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -15,6 +15,7 @@ Dropdown {
 
     panelWidth: Theme.systemPanelWidth
     spacing: Theme.px(10)
+    readonly property var tiles: Config.values.systemMonitor.tiles
 
     // Color of a threshold level ("warning", "critical"), else `normal`.
     function levelColor(level, normal) {
@@ -163,6 +164,8 @@ Dropdown {
     }
 
     Card {
+        visible: root.tiles.cpu
+
         CardHeader {
             title: "CPU"
             detail: (Services.Cpu.usage.length - 1) + " threads"
@@ -213,7 +216,12 @@ Dropdown {
     Card {
         id: gpuCard
 
-        readonly property string error: Services.Gpu.error
+        visible: root.tiles.gpu
+
+        readonly property var engines: Services.Gpu.visibleEngines
+        readonly property bool ready: engines.some(engine => engine.history.length > 0)
+        readonly property bool allHidden: Services.Gpu.engines.length > 0 && engines.length === 0
+        readonly property string error: allHidden ? "" : Services.Gpu.error
 
         function engineColor(index) {
             return Theme.gpuGraphColors[index % Theme.gpuGraphColors.length];
@@ -221,15 +229,15 @@ Dropdown {
 
         CardHeader {
             title: "GPU Engines"
-            value: !Services.Gpu.ready && gpuCard.error !== "" ? "Unavailable" : ""
+            value: !gpuCard.ready && gpuCard.error !== "" ? "Unavailable" : ""
             valueColor: Theme.warning
         }
 
         Graph {
-            visible: Services.Gpu.ready
+            visible: gpuCard.ready
             Layout.fillWidth: true
             filled: false
-            series: Services.Gpu.engines.map((engine, index) => ({
+            series: gpuCard.engines.map((engine, index) => ({
                         values: engine.history,
                         color: gpuCard.engineColor(index)
                     }))
@@ -237,7 +245,7 @@ Dropdown {
         }
 
         GridLayout {
-            visible: Services.Gpu.ready
+            visible: gpuCard.ready
             Layout.fillWidth: true
             columns: 3
             uniformCellWidths: true
@@ -245,7 +253,7 @@ Dropdown {
             columnSpacing: Theme.px(8)
 
             Repeater {
-                model: Services.Gpu.engines
+                model: gpuCard.engines
 
                 RowLayout {
                     id: engine
@@ -279,18 +287,20 @@ Dropdown {
         }
 
         UiText {
-            visible: !Services.Gpu.ready || gpuCard.error !== ""
+            visible: !gpuCard.ready || gpuCard.error !== ""
             Layout.fillWidth: true
-            Layout.minimumHeight: Services.Gpu.ready ? implicitHeight : Theme.graphHeight
+            Layout.minimumHeight: gpuCard.ready ? implicitHeight : Theme.graphHeight
             verticalAlignment: Text.AlignVCenter
             wrapMode: Text.WordWrap
-            text: gpuCard.error || "Waiting for the first GPU load sample…"
+            text: gpuCard.error || (gpuCard.allHidden ? "No GPU engines selected." : "Waiting for the first GPU load sample…")
             color: Theme.textSecondary
             font.pixelSize: Theme.panelTextSize
         }
     }
 
     Card {
+        visible: root.tiles.memory
+
         CardHeader {
             title: "Memory"
             detail: Services.Memory.stats.usedGiB.toFixed(1) + " of " + Services.Memory.stats.totalGiB.toFixed(1) + " GiB"
@@ -318,6 +328,8 @@ Dropdown {
     }
 
     Card {
+        visible: root.tiles.temperature
+
         CardHeader {
             title: "Temperature"
             detail: "CPU package"
@@ -351,6 +363,8 @@ Dropdown {
     }
 
     RateCard {
+        visible: root.tiles.network
+
         title: "Network"
         detail: Services.Network.iface || "Disconnected"
         labels: ["↓", "↑"]
@@ -361,6 +375,8 @@ Dropdown {
     }
 
     RateCard {
+        visible: root.tiles.diskIo
+
         title: "Disk I/O"
         detail: Services.DiskSpeed.devices
         labels: ["R", "W"]
@@ -370,20 +386,31 @@ Dropdown {
     }
 
     Card {
+        visible: root.tiles.disks
+
         UiText {
             text: "Disks"
             font.pixelSize: Theme.panelTextSize
             font.weight: Font.DemiBold
         }
 
-        Repeater {
-            model: Services.Disk.mounts
+        UiText {
+            visible: Services.Disk.paths.length === 0
+            text: "No folders selected."
+            color: Theme.textSecondary
+            font.pixelSize: Theme.panelSmallSize
+        }
 
-            ColumnLayout {
+        Repeater {
+            model: Services.Disk.paths
+
+            delegate: ColumnLayout {
                 id: disk
 
-                required property var modelData
-                readonly property string level: Format.stateAtLeast(modelData.percent, Services.Disk.states)
+                required property string modelData
+                readonly property var sample: Services.Disk.mounts.find(mount => mount.mount === modelData)
+
+                readonly property string level: sample ? Format.stateAtLeast(sample.percent, Services.Disk.states) : ""
                 readonly property color barColor: level === "critical" ? Theme.critical : level === "warning" ? Theme.warning : Theme.accent
 
                 Layout.fillWidth: true
@@ -394,13 +421,14 @@ Dropdown {
 
                     UiText {
                         Layout.fillWidth: true
-                        text: disk.modelData.mount
+                        elide: Text.ElideMiddle
+                        text: disk.modelData
                         font.family: "JetBrainsMono NF"
                         font.pixelSize: Theme.panelSmallSize
                     }
 
                     UiText {
-                        text: (disk.modelData.used / 1073741824).toFixed(1) + " of " + (disk.modelData.size / 1073741824).toFixed(1) + " GiB · " + disk.modelData.percent + "%"
+                        text: disk.sample ? (disk.sample.used / 1073741824).toFixed(1) + " of " + (disk.sample.size / 1073741824).toFixed(1) + " GiB · " + disk.sample.percent + "%" : "Unavailable"
                         color: Theme.textSecondary
                         font.pixelSize: Theme.panelSmallSize
                         tabular: true
@@ -408,13 +436,14 @@ Dropdown {
                 }
 
                 Rectangle {
+                    visible: !!disk.sample
                     Layout.fillWidth: true
                     implicitHeight: Theme.px(8)
                     radius: Theme.px(4)
                     color: Theme.hover
 
                     Rectangle {
-                        width: parent.width * Math.min(100, disk.modelData.percent) / 100
+                        width: parent.width * Math.min(100, disk.sample?.percent ?? 0) / 100
                         height: parent.height
                         radius: Theme.px(4)
                         color: disk.barColor
@@ -424,9 +453,17 @@ Dropdown {
         }
     }
 
+    UiText {
+        visible: !Object.values(root.tiles).some(Boolean)
+        text: "No system monitor tiles selected."
+        color: Theme.textSecondary
+        font.pixelSize: Theme.panelTextSize
+    }
+
     MouseArea {
         id: monitor
 
+        visible: root.tiles.processes
         Layout.fillWidth: true
         implicitHeight: Theme.px(38)
         hoverEnabled: true

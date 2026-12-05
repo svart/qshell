@@ -28,6 +28,20 @@ The **Window placement** page saves its settings in `windowPlacement`.
 `floatingApps` lists the selected apps with **Open floating** enabled.
 Both lists start empty. See [Remember window placement](../how-to/configure-niri.md#remember-window-placement).
 
+The **System monitor** page saves `systemMonitor.tiles` (all enabled by
+default), `systemMonitor.hiddenGpuEngines` (engine IDs such as `rcs0`,
+empty by default), and `systemMonitor.diskPaths` (unique absolute paths,
+`/` and `/home` by default).
+
+The **Battery** page saves charging limits through the
+[power helper](../../contrib/polkit/qshell-power-profile) in
+`/etc/tlp.d/99-qshell-battery.conf`. It applies the limits through TLP and
+uses the same settings when restoring the limit after Full charge. TLP
+reads `/etc/tlp.conf` after the drop-ins, so conflicting settings there or
+in a later drop-in can prevent the change. The helper keeps the previous
+configuration if TLP rejects the new one. Upgrade an older copy of the
+helper with `sudo make install-power-helper`. See [TLP configuration precedence](https://linrunner.de/tlp/settings/introduction.html).
+
 The **Widgets** page saves `widgets.agents.enabled`,
 `widgets.internetIp.enabled`, and `widgets.internetIp.intervalSeconds`.
 The [Internet IP backend](../../native/internet-ip) uses the checker's

@@ -3,7 +3,7 @@
 # through pkexec, started by qshell's control center; installed to
 # /usr/local/bin with a polkit rule (50-qshell-power-profile.rules) that lets
 # wheel users run it without a password. Accepts only the commands below and
-# passes no argument through; refuses performance and fullcharge on battery.
+# validates charge threshold arguments; refuses performance and fullcharge on battery.
 #
 # Prefer the firmware profile when available. On older laptops, use the
 # corresponding TLP profile instead.
@@ -13,7 +13,68 @@
 # configured thresholds again at once.
 set -eu
 PATH=/usr/bin:/bin
+export PATH
 profile=/sys/firmware/acpi/platform_profile
+battery=/sys/class/power_supply/BAT0
+config=/etc/tlp.d/99-qshell-battery.conf
+
+supports_charge_thresholds() {
+    [ -r "$battery/charge_control_start_threshold" ] &&
+        [ -r "$battery/charge_control_end_threshold" ] &&
+        command -v tlp >/dev/null &&
+        command -v tlp-stat >/dev/null
+}
+
+valid_percent() {
+    case "$1" in
+        [1-9] | [1-9][0-9] | 100) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+set_thresholds() {
+    start=$1 stop=$2
+    if ! supports_charge_thresholds; then
+        echo "TLP charge thresholds are unavailable for BAT0." >&2
+        return 1
+    fi
+
+    # TLP needs the limits in its configuration to restore them after
+    # fullcharge and at boot. Stage and replace only our own drop-in.
+    work=$(mktemp -d /etc/tlp.d/.qshell-battery.XXXXXXXX)
+    trap 'rm -rf -- "$work"' EXIT
+    if [ -e "$config" ]; then
+        cp -p -- "$config" "$work/previous"
+    fi
+    printf 'START_CHARGE_THRESH_BAT0=%s\nSTOP_CHARGE_THRESH_BAT0=%s\n' "$start" "$stop" >"$work/limits"
+    chmod 644 "$work/limits"
+    mv -fT -- "$work/limits" "$config"
+
+    # /etc/tlp.conf and later drop-ins can override our values.
+    if LC_ALL=C tlp-stat -c | awk -v file="$config" '
+        $1 == file && $3 ~ /^START_CHARGE_THRESH_BAT0=/ { start = 1 }
+        $1 == file && $3 ~ /^STOP_CHARGE_THRESH_BAT0=/ { stop = 1 }
+        END { exit !(start && stop) }
+    '; then
+        if tlp setcharge BAT0; then
+            return 0
+        fi
+        apply_failed=1
+    else
+        echo "TLP charge thresholds are overridden by another configuration file, or TLP could not read them." >&2
+        apply_failed=0
+    fi
+
+    if [ -e "$work/previous" ]; then
+        mv -fT -- "$work/previous" "$config"
+    else
+        rm -- "$config"
+    fi
+    if [ "$apply_failed" -eq 1 ]; then
+        tlp setcharge BAT0 >/dev/null || true
+    fi
+    return 1
+}
 
 on_ac() {
     grep -qsx 1 /sys/class/power_supply/*/online
@@ -45,6 +106,17 @@ full_charge() {
 }
 
 case "${1:-}" in
+supports-charge-thresholds)
+    supports_charge_thresholds
+    exit
+    ;;
+fullcharge | setcharge | set-thresholds)
+    exec 9>/run/qshell-battery.lock
+    flock -x 9
+    ;;
+esac
+
+case "${1:-}" in
 low-power | balanced)
     set_profile "$1"
     ;;
@@ -62,8 +134,15 @@ performance | fullcharge)
 setcharge)
     exec tlp setcharge BAT0
     ;;
+set-thresholds)
+    if [ "$#" -ne 3 ] || ! valid_percent "$2" || ! valid_percent "$3" || [ "$2" -ge "$3" ]; then
+        echo "Expected an integer start threshold below the stop threshold, both from 1 to 100." >&2
+        exit 2
+    fi
+    set_thresholds "$2" "$3"
+    ;;
 *)
-    echo "usage: qshell-power-profile low-power|balanced|performance|fullcharge|setcharge" >&2
+    echo "usage: qshell-power-profile low-power|balanced|performance|fullcharge|setcharge|set-thresholds START STOP" >&2
     exit 2
     ;;
 esac

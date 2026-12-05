@@ -16,6 +16,7 @@ import qs
 import qs.components
 import qs.services as Services
 import "../lib/config.js" as ConfigLib
+import "../lib/battery.js" as BatteryLib
 import "../lib/format.js" as Format
 import "../lib/idle.js" as Idle
 import "../lib/tz.js" as Tz
@@ -79,6 +80,16 @@ Singleton {
             key: "appearance",
             icon: "contrast",
             label: "Appearance"
+        },
+        {
+            key: "battery",
+            icon: "bolt",
+            label: "Battery"
+        },
+        {
+            key: "system-monitor",
+            icon: "gauge",
+            label: "System monitor"
         },
         {
             key: "widgets",
@@ -538,6 +549,63 @@ Singleton {
         options: Format.thresholdOptions(presets, value, unit, min, max)
         current: String(value)
         onSelected: k => Config.set(key, parseInt(k))
+    }
+
+    component ChargeLevelRow: RowLayout {
+        id: chargeLevel
+
+        required property string title
+        required property int activeLevel
+        readonly property int value: entry.acceptableInput ? Number(entry.text) : -1
+
+        Layout.fillWidth: true
+
+        function reset() {
+            entry.draft = null;
+        }
+
+        UiText {
+            Layout.fillWidth: true
+            text: chargeLevel.title
+            font.pixelSize: Theme.settingsTextSize
+        }
+
+        Rectangle {
+            Layout.preferredWidth: Theme.settingsIntervalWidth
+            implicitHeight: Theme.settingsRowHeight
+            radius: Theme.px(10)
+            color: Theme.hover
+            border.width: 1
+            border.color: entry.activeFocus ? Theme.accentOutline : Theme.divider
+
+            TextInput {
+                id: entry
+
+                property var draft: null
+
+                anchors.fill: parent
+                anchors.margins: Theme.px(4)
+                horizontalAlignment: TextInput.AlignHCenter
+                verticalAlignment: TextInput.AlignVCenter
+                selectByMouse: true
+                activeFocusOnTab: true
+                color: Theme.text
+                selectionColor: Theme.accent
+                selectedTextColor: Theme.accentText
+                font.family: Theme.uiFontFamily
+                font.pixelSize: Theme.settingsTextSize
+                Accessible.name: chargeLevel.title
+
+                validator: IntValidator {
+                    locale: "C"
+                    bottom: 1
+                    top: 100
+                }
+
+                text: draft === null ? String(chargeLevel.activeLevel) : draft
+                onTextEdited: draft = text
+            }
+        }
     }
 
     // A round button, filled with the accent when checked.
@@ -1533,6 +1601,292 @@ Singleton {
                                             onActiveFocusChanged: if (!activeFocus && !acceptableInput)
                                                 text = String(configured)
                                         }
+                                    }
+                                }
+                            }
+                        }
+
+                        ColumnLayout {
+                            id: batteryPage
+
+                            readonly property var battery: Services.Battery
+                            readonly property bool available: battery.ready && battery.device.isPresent
+                            readonly property int start: startLevel.value
+                            readonly property int stop: stopLevel.value
+                            readonly property bool valid: start >= 1 && start < stop && stop <= 100
+                            readonly property bool canEdit: available && battery.thresholdHardware && battery.chargeEditingSupported && !battery.chargeBusy
+                            readonly property bool changed: start !== battery.reportedStart || stop !== battery.chargeLimit
+
+                            visible: root.page === "battery"
+                            Layout.fillWidth: true
+                            spacing: Theme.px(8)
+
+                            onVisibleChanged: {
+                                if (!visible) {
+                                    startLevel.reset();
+                                    stopLevel.reset();
+                                }
+                            }
+
+                            Connections {
+                                target: Services.Battery
+                                function onThresholdsSaved() {
+                                    startLevel.reset();
+                                    stopLevel.reset();
+                                }
+                            }
+                            PageTitle {
+                                text: "Battery"
+                            }
+
+                            Note {
+                                visible: !batteryPage.available
+                                text: "No laptop battery detected."
+                            }
+
+                            Group {
+                                visible: batteryPage.available
+
+                                Repeater {
+                                    model: [
+                                        { label: "Charge", value: batteryPage.battery.capacity + "%" },
+                                        { label: "State", value: [batteryPage.battery.status, BatteryLib.timeLine(batteryPage.battery)].filter(Boolean).join(" · ") },
+                                        { label: "Power source", value: batteryPage.battery.onBattery ? "Battery" : "External power" },
+                                        { label: "Battery health", value: batteryPage.battery.device.healthSupported
+                                            ? Math.round(batteryPage.battery.device.healthPercentage) + "%" : "Unavailable" },
+                                        { label: "Energy", value: batteryPage.battery.device.energyCapacity > 0
+                                            ? batteryPage.battery.device.energy.toFixed(1) + " / " + batteryPage.battery.device.energyCapacity.toFixed(1) + " Wh" : "Unavailable" },
+                                        { label: "Model", value: batteryPage.battery.device.model || "Unavailable" }
+                                    ]
+
+                                    RowLayout {
+                                        id: batteryInfo
+
+                                        required property var modelData
+                                        Layout.fillWidth: true
+
+                                        UiText {
+                                            Layout.fillWidth: true
+                                            text: batteryInfo.modelData.label
+                                            font.pixelSize: Theme.settingsTextSize
+                                        }
+
+                                        UiText {
+                                            text: batteryInfo.modelData.value
+                                            color: Theme.textSecondary
+                                            font.pixelSize: Theme.settingsTextSize
+                                        }
+                                    }
+                                }
+                            }
+
+                            SectionTitle {
+                                visible: batteryPage.available
+                                text: "Charging limits"
+                            }
+
+                            Group {
+                                visible: batteryPage.available
+
+                                Note {
+                                    text: !batteryPage.battery.thresholdHardware
+                                        ? "This battery does not expose both charge limits."
+                                        : "Active limits · Start " + batteryPage.battery.reportedStart + "% · Stop " + batteryPage.battery.chargeLimit + "%"
+                                }
+
+                                Note {
+                                    visible: batteryPage.battery.thresholdHardware && !batteryPage.battery.chargeEditingSupported
+                                    text: "To edit charging limits, install TLP and update the QShell power helper with sudo make install-power-helper."
+                                }
+
+                                ChargeLevelRow {
+                                    id: startLevel
+
+                                    visible: batteryPage.battery.chargeEditingSupported
+                                    enabled: batteryPage.canEdit
+                                    title: "Start below (%)"
+                                    activeLevel: batteryPage.battery.reportedStart
+                                }
+
+                                ChargeLevelRow {
+                                    id: stopLevel
+
+                                    visible: batteryPage.battery.chargeEditingSupported
+                                    enabled: batteryPage.canEdit
+                                    title: "Stop at (%)"
+                                    activeLevel: batteryPage.battery.chargeLimit
+                                }
+
+                                Note {
+                                    visible: batteryPage.canEdit && !batteryPage.valid
+                                    text: "Enter limits from 1 to 100. The start level must be below the stop level."
+                                }
+
+                                DialogButton {
+                                    visible: batteryPage.battery.chargeEditingSupported
+                                    Layout.alignment: Qt.AlignRight
+                                    label: batteryPage.battery.savingThresholds ? "Applying…" : "Apply charging limits"
+                                    primary: true
+                                    usable: batteryPage.canEdit && batteryPage.changed && batteryPage.valid
+                                    onClicked: batteryPage.battery.setThresholds(batteryPage.start, batteryPage.stop)
+                                }
+
+                                Note {
+                                    visible: batteryPage.battery.chargeMessage !== ""
+                                    color: batteryPage.battery.chargeError ? Theme.warning : Theme.textSecondary
+                                    text: batteryPage.battery.chargeMessage
+                                }
+                            }
+                        }
+
+                        ColumnLayout {
+                            visible: root.page === "system-monitor"
+                            Layout.fillWidth: true
+                            spacing: Theme.px(8)
+
+                            PageTitle {
+                                text: "System monitor"
+                            }
+
+                            SectionTitle {
+                                text: "Tiles"
+                            }
+
+                            Group {
+                                GridLayout {
+                                    Layout.fillWidth: true
+                                    columns: 2
+                                    columnSpacing: Theme.px(20)
+                                    rowSpacing: Theme.px(10)
+
+                                    Repeater {
+                                        model: ConfigLib.SYSTEM_TILES
+
+                                        SwitchRow {
+                                            required property var modelData
+                                            title: modelData.label
+                                            key: "systemMonitor.tiles." + modelData.key
+                                        }
+                                    }
+                                }
+                            }
+
+                            SectionTitle {
+                                text: "GPU Engines"
+                            }
+
+                            Group {
+                                id: gpuSettings
+
+                                readonly property var names: Services.Gpu.engineNames.split(" ").filter(Boolean)
+                                readonly property var engineNames: [...new Set(names.concat(Services.Gpu.hiddenEngines))]
+
+                                Note {
+                                    visible: gpuSettings.engineNames.length === 0
+                                    text: Services.Gpu.error || "Waiting for GPU engine detection…"
+                                }
+
+                                Repeater {
+                                    model: gpuSettings.engineNames
+
+                                    RowLayout {
+                                        id: engineToggle
+
+                                        required property string modelData
+                                        readonly property string label: Services.Gpu.engineLabel(modelData)
+                                        Layout.fillWidth: true
+
+                                        UiText {
+                                            Layout.fillWidth: true
+                                            text: engineToggle.label
+                                            font.pixelSize: Theme.settingsTextSize
+                                        }
+
+                                        Switch {
+                                            accessibleName: engineToggle.label
+                                            checked: !Services.Gpu.hiddenEngines.includes(engineToggle.modelData)
+                                            onToggled: Config.set("systemMonitor.hiddenGpuEngines", checked
+                                                ? Services.Gpu.hiddenEngines.concat(engineToggle.modelData)
+                                                : Services.Gpu.hiddenEngines.filter(name => name !== engineToggle.modelData))
+                                        }
+                                    }
+                                }
+                            }
+
+                            SectionTitle {
+                                text: "Disk folders"
+                            }
+
+                            Group {
+                                Note {
+                                    text: "Each folder shows the usage of its filesystem. The bar shows the fullest one."
+                                }
+
+                                Repeater {
+                                    model: Services.Disk.paths
+
+                                    RowLayout {
+                                        id: pathRow
+
+                                        required property string modelData
+                                        Layout.fillWidth: true
+
+                                        UiText {
+                                            Layout.fillWidth: true
+                                            text: pathRow.modelData
+                                            elide: Text.ElideMiddle
+                                            font.pixelSize: Theme.settingsTextSize
+                                        }
+
+                                        IconButton {
+                                            icon: "x"
+                                            accessibleName: "Remove " + pathRow.modelData
+                                            onClicked: Config.set("systemMonitor.diskPaths", Services.Disk.paths.filter(path => path !== pathRow.modelData))
+                                        }
+                                    }
+                                }
+
+                                RowLayout {
+                                    id: addFolder
+
+                                    readonly property string path: folderInput.text.trim()
+                                    readonly property bool canAdd: ConfigLib.diskPath(path) && !Services.Disk.paths.includes(path)
+
+                                    Layout.fillWidth: true
+
+                                    function add() {
+                                        if (!canAdd)
+                                            return;
+                                        Config.set("systemMonitor.diskPaths", Services.Disk.paths.concat(path));
+                                        folderInput.clear();
+                                    }
+
+                                    Controls.TextField {
+                                        id: folderInput
+
+                                        Layout.fillWidth: true
+                                        implicitHeight: Theme.settingsRowHeight
+                                        leftPadding: Theme.px(10)
+                                        placeholderText: "/path/to/folder"
+                                        placeholderTextColor: Theme.textSecondary
+                                        color: Theme.text
+                                        font.family: Theme.uiFontFamily
+                                        font.pixelSize: Theme.settingsTextSize
+                                        Accessible.name: "Folder path"
+                                        onAccepted: addFolder.add()
+
+                                        background: Rectangle {
+                                            color: Theme.hover
+                                            radius: Theme.px(10)
+                                            border.width: 1
+                                            border.color: folderInput.activeFocus ? Theme.accentOutline : Theme.divider
+                                        }
+                                    }
+
+                                    DialogButton {
+                                        label: "Add folder"
+                                        usable: addFolder.canAdd
+                                        onClicked: addFolder.add()
                                     }
                                 }
                             }

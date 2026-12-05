@@ -5,8 +5,8 @@ import "../lib/disk.js" as Disk
 TestCase {
     name: "Disk"
 
-    // `df -B1 --output=target,size,used / /home` on this laptop (2026-11-02).
-    readonly property string sample: "Mounted on        1B-blocks         Used\n/              315889418240  95574413312\n/home          684632686592 441733177344\n"
+    // `df -B1 --output=size,used,file -- / /home`.
+    readonly property string sample: "1B-blocks         Used File\n315889418240  95574413312 /\n684632686592 441733177344 /home\n"
 
     function test_parseDf() {
         const m = Disk.parseDf(sample);
@@ -15,6 +15,11 @@ TestCase {
         compare(m[0].percent, 30);
         compare(m[1].mount, "/home");
         compare(m[1].percent, 64);
+    }
+
+    function test_folderWithSpaces() {
+        const mounts = Disk.parseDf("1B-blocks Used File\n100 25 /tmp/a folder\n100 25 /tmp");
+        compare(mounts.map(m => m.mount), ["/tmp/a folder", "/tmp"]);
     }
 
     function test_fullest() {

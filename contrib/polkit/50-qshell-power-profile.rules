@@ -1,7 +1,7 @@
 // Let wheel users in an active local session run qshell's power-profile
 // helper through pkexec without a password (the control center's power
 // mode switch and full charge button). The helper accepts only the three
-// profile names, fullcharge and setcharge.
+// profile names and fixed charge-control operations with validated arguments.
 polkit.addRule(function (action, subject) {
     if (action.id === "org.freedesktop.policykit.exec" &&
         action.lookup("program") === "/usr/local/bin/qshell-power-profile" &&

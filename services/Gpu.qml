@@ -2,16 +2,20 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import qs
 import "../lib/graph.js" as Graph
 
 Singleton {
     id: root
 
     readonly property string error: backend.status === Loader.Error ? "Could not load the GPU sampler. Run make build-gpu-monitor and restart QShell." : sampleError
-    readonly property bool ready: engines.some(engine => engine.history.length > 0)
     readonly property var nativeBackend: backend.item
     property string sampleError: ""
     property var engines: []
+    // Keep the settings delegates stable when the usage samples change.
+    readonly property string engineNames: engines.map(engine => engine.name).join(" ")
+    readonly property var hiddenEngines: Config.values.systemMonitor.hiddenGpuEngines
+    readonly property var visibleEngines: engines.filter(engine => !hiddenEngines.includes(engine.name))
 
     readonly property var engineLabels: ({
         rcs: "Render",

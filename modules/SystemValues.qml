@@ -1,5 +1,5 @@
 // CPU, memory, temperature and disk in the bar. Temperature and disk (the
-// fuller of / and /home) turn yellow and red at their thresholds. Click
+// fullest configured filesystem) turn yellow and red at their thresholds. Click
 // opens system activity.
 import QtQuick
 import QtQuick.Layouts
