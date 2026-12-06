@@ -13,7 +13,7 @@ Singleton {
     }
 
     function suspend() {
-        Quickshell.execDetached(["systemctl", "suspend"]);
+        Quickshell.execDetached(["sh", "-c", IdleLib.suspendCommand()]);
     }
 
     function reboot() {

@@ -168,7 +168,7 @@ or click, to the right, or to the left when there is no room.
 | Sound | volume slider, output device page, microphone switch | sliders: 2 % per wheel step |
 | Now playing | track and controls of the active MPRIS player | only while a player has a track |
 | Battery | level and a status line (state, time left, charge limit); "Charge to 100%" / "Keep limit" | full charge lasts until AC is unplugged; needs the helper and AC |
-| Session | gear (settings window), Lock, Sleep, Restart, Shut down | Restart and Shut down ask for confirmation |
+| Session | gear (settings window), Lock, Sleep, Restart, Shut down | Sleep [suspends, then hibernates according to system policy](configuration.md#sleep-and-hibernation). Restart and Shut down ask for confirmation. |
 
 Pages:
 

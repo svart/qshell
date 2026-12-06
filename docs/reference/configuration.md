@@ -119,15 +119,51 @@ battery and AC times differ, each line checks for an online external supply unde
 already idle applies to the later timeouts. Then `before-sleep` (if on)
 and `lock` (for `loginctl lock-session`), both the lock command.
 
+### Sleep and hibernation
+
+The [Sleep action](../../services/Session.qml) in the control center and
+launcher shares the idle timer's [suspend command](../../lib/idle.js).
+It requests suspend-then-hibernate and falls back to ordinary suspend if
+the request fails. systemd owns the hibernation policy.
+
+To suspend immediately and hibernate on battery, put these settings in a
+local `/etc/systemd/sleep.conf.d/` drop-in.
+
+```ini
+[Sleep]
+HibernateDelaySec=1h
+HibernateOnACPower=no
+```
+
+On battery, the system hibernates after one hour, or earlier if the battery
+runs low. On AC, it briefly wakes to check power and goes back to sleep
+while still plugged in. With systemd 262.2, unplugging during suspend can
+lead to hibernation at the next scheduled check, up to an hour later.
+See the [systemd sleep implementation](https://github.com/systemd/systemd/blob/v262.2/src/sleep/sleep.c#L379-L543).
+
+For the same sleep action when closing the lid undocked, set both options
+in a local `/etc/systemd/logind.conf.d/` drop-in and run
+`sudo systemctl reload systemd-logind.service`.
+
+```ini
+[Login]
+HandleLidSwitch=suspend-then-hibernate
+HandleLidSwitchExternalPower=suspend-then-hibernate
+```
+
+Logind gives `HandleLidSwitchDocked` priority while it detects a dock or
+an external display. The default docked action is `ignore`. See the
+[logind lid settings](https://www.freedesktop.org/software/systemd/man/262/logind.conf.html#HandleLidSwitch=).
+
 ### Lid close while on AC
 
 systemd-logind handles the lid. Its docked policy can stop applying when
 the external monitor blanks on affected versions
-([SD-1](third-party-bugs.md#sd-1)). To keep the laptop awake on AC with
-the lid closed, set `HandleLidSwitchExternalPower=ignore` under
+([SD-1](third-party-bugs.md#sd-1)). As an alternative AC lid policy, set
+`HandleLidSwitchExternalPower=ignore` under
 `[Login]` in a local `/etc/systemd/logind.conf.d/` drop-in and reload
-`systemd-logind.service`. This applies on AC even without an external
-display. The ordinary lid action still applies when undocked on battery.
+`systemd-logind.service`. This keeps the laptop awake on AC when the lid
+closes or logind stops detecting the external display while the lid is closed.
 
 ## Files qshell reads from other programs
 
