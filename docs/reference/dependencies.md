@@ -51,7 +51,7 @@ matching value or control does not work.
 | `find`, `sh` | `findutils`, `bash` | `Services.IconFiles` (installed app icons) |
 | `date`, `sh` | `coreutils`, `bash` | `Services.Time` (zone offsets; reads `tzdata`'s `/usr/share/zoneinfo`) |
 | `grep` | `grep` | `Services.Temperature` (finds the zone at start) |
-| `busctl`, `udevadm`, `systemctl`, `systemd-inhibit` | `systemd` | Wi-Fi (iwd D-Bus), backlight events, session actions, Keep Awake (lid) |
+| `busctl`, `udevadm`, `systemctl`, `systemd-inhibit` | `systemd` | Wi-Fi (iwd D-Bus), backlight and DRM hotplug events, session actions, Keep Awake (lid) |
 | `brightnessctl` | `brightnessctl` | `Services.Backlight` (set) |
 | `pactl` | `libpulse` | default output device |
 | `gsettings` | `glib2` | light/dark (reads, watches and writes `color-scheme`) |

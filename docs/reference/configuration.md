@@ -93,7 +93,7 @@ variable is `0`.
 | `QSHELL_OSD` | on-screen display | `make run` sets `0` |
 | `QSHELL_WALLPAPER` | wallpaper and backdrop | `make run` sets `0` |
 | `QSHELL_WALLPAPER_BACKDROP` | the blurred overview backdrop only | needs the niri layer rule when on |
-| `QSHELL_IDLE` | writing `swayidle.conf` and restarting `qshell-idle.service` | `make run` sets `0` |
+| `QSHELL_IDLE` | writing `swayidle.conf`, restarting `qshell-idle.service`, and automatic Keep Awake | `make run` sets `0` |
 | `QSHELL_BLUETOOTH` | Bluetooth in the status button and control center; blueman's tray icon shows again | — |
 | `QSHELL_LAUNCHER` | launcher and its IPC target | `make run` sets `0` |
 | `QSHELL_WINDOW_PLACEMENT` | saving and restoring window placement and generating its niri rules | `make run` sets `0` |
@@ -118,6 +118,20 @@ battery and AC times differ, each line checks for an online external supply unde
 `/sys/class/power_supply` when it fires. Plugging in or unplugging while
 already idle applies to the later timeouts. Then `before-sleep` (if on)
 and `lock` (for `loginctl lock-session`), both the lock command.
+
+### Automatic Keep Awake
+
+On a laptop, QShell turns Keep Awake on when AC power and a physical
+external monitor are both connected. The tile shows **On (auto)**. While
+Keep Awake is on, QShell inhibits idle lock, screen blanking, idle suspend,
+and lid-close sleep. The Sleep button still requests sleep explicitly.
+
+Click **Awake** to turn it off even with both connections present. The
+launcher command and `keepawake toggle` IPC apply the same manual override.
+QShell clears that override when the combined condition changes or QShell
+restarts. The [Keep Awake service](../../services/KeepAwake.qml) watches
+DRM hotplug events and checks connector status so a blank display still
+counts as connected.
 
 ### Sleep and hibernation
 

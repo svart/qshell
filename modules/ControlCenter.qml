@@ -259,10 +259,10 @@ Dropdown {
                 compact: true
                 icon: "coffee"
                 title: "Awake"
-                subtitle: Services.KeepAwake.on ? "On" : "Off"
+                subtitle: Services.KeepAwake.on ? (Services.KeepAwake.automatic ? "On (auto)" : "On") : "Off"
                 on: Services.KeepAwake.on
-                onToggled: Services.KeepAwake.on = !Services.KeepAwake.on
-                onClicked: Services.KeepAwake.on = !Services.KeepAwake.on
+                onToggled: Services.KeepAwake.toggle()
+                onClicked: Services.KeepAwake.toggle()
             }
 
             Tile {

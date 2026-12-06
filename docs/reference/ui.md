@@ -162,7 +162,7 @@ or click, to the right, or to the left when there is no room.
 
 | Section | Content | Notes |
 |---|---|---|
-| Tiles | Wi-Fi and Bluetooth; under them, three narrower ones of the same height: DND (Do Not Disturb), Awake (keep awake: no idle lock, screen off or suspend, and no sleep on lid close; off after restart), Theme (dark/light; sets the system color scheme) | click the round icon to toggle; click the rest to open the page (Wi-Fi, Bluetooth) |
+| Tiles | Wi-Fi and Bluetooth; under them, three narrower ones of the same height: DND (Do Not Disturb), Awake ([Keep Awake](configuration.md#automatic-keep-awake)), Theme (dark/light; sets the system color scheme) | click the round icon to toggle; click the rest to open the page (Wi-Fi, Bluetooth) |
 | Performance | Saver (green leaf), Balanced (blue gauge) and Performance (amber bolt) in one row. Hover for the profile name. | The active profile has an outline. Switching needs the [power helper](../how-to/troubleshoot.md#the-power-mode-buttons-are-dimmed), and the Performance profile needs AC power. |
 | Display | [internal display brightness slider](../../modules/ControlCenter.qml) | Dimmed and disabled while the laptop lid is closed. Reopening the lid enables it again. |
 | Sound | volume slider, output device page, microphone switch | sliders: 2 % per wheel step |

@@ -49,7 +49,7 @@ Singleton {
             Notifications.clearAll();
             break;
         case "awake":
-            KeepAwake.on = !KeepAwake.on;
+            KeepAwake.toggle();
             break;
         case "power-saver":
             PowerProfile.setProfile("low-power");

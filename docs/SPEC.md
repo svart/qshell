@@ -83,8 +83,9 @@ NetworkManager); per-monitor layouts beyond one bar per screen.
 
 ### Control center
 
-Tiles for Wi-Fi and Bluetooth, then a row of three: DND, Awake (keep
-awake: idle and lid-suspend inhibitors while on; not saved) and Theme (dark/light); power mode
+Tiles for Wi-Fi and Bluetooth, then a row of three: DND, Awake (idle and
+lid-suspend inhibitors, automatic on AC with an external monitor, with a
+manual override) and Theme (dark/light); power mode
 (Saver, Balanced, Performance on AC only); brightness and volume sliders;
 output device; microphone switch; now playing (MPRIS); battery status
 with a one-shot full charge to 100 % (TLP restores the limit when AC is
