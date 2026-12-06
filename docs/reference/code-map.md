@@ -1,5 +1,11 @@
 # Code map
 
+The [Rust monitor backend](../../native/monitors/UPSTREAM.md) owns profile
+matching and niri output plans. The Settings page combines the
+[layout editor](../../modules/MonitorLayoutEditor.qml), its
+[arrangement canvas](../../modules/MonitorLayoutCanvas.qml), and the
+[profile list](../../modules/MonitorsSettings.qml).
+
 Where things are. Each file starts with a comment that says what it does;
 this page helps you find the file. Layer rules:
 [Architecture](../explanation/architecture.md).

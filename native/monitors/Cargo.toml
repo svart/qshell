@@ -1,0 +1,22 @@
+[package]
+name = "niri-monitors"
+version = "0.6.0"
+edition = "2024"
+description = "QShell monitor profile daemon for the niri compositor"
+license = "MIT"
+repository = "https://github.com/svart/qshell"
+keywords = ["niri", "wayland", "monitors", "profiles", "daemon"]
+
+[dependencies]
+clap = { version = "4.5", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+tempfile = "3"
+toml = "0.8"
+toml_edit = { version = "0.22", default-features = false, features = ["display", "serde"] }
+tracing = { version = "0.1", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+
+[profile.dev]
+debug = "line-tables-only"

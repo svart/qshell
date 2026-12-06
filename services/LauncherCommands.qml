@@ -23,7 +23,8 @@ Singleton {
         powerHelper: PowerProfile.helperInstalled,
         profile: PowerProfile.profile,
         onBattery: UP.UPower.onBattery,
-        wallpaper: Features.wallpaper
+        wallpaper: Features.wallpaper,
+        monitors: Features.monitors
     })
 
     function activate(item) {

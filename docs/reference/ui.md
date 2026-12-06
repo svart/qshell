@@ -295,6 +295,29 @@ Pages:
   file manager's cache (`~/.cache/thumbnails/x-large`, `large`) when there,
   else from the picture. [Settings code](../../modules/SettingsWindow.qml).
 
+### Settings → Monitors
+
+**Apply profiles automatically** enables and starts the monitor service.
+Turning it off stops and disables the service and leaves the current layout
+in place. **Apply** still works for a matching saved profile.
+
+Select or drag a monitor in **Current layout** or in a saved profile.
+Dashed guides show where a dragged monitor snaps to another monitor's edges or
+center. Use the arrow keys to move a focused monitor one logical pixel, or hold
+Shift to move it ten. The canvas holds its scale during a drag and fits the
+arrangement when you release the mouse. Position edits also fit the arrangement
+automatically. Overlapping enabled displays are outlined in red. The inspector
+shows the selected monitor's mode, scale, rotation, position,
+enablement, and VRR. On narrower windows it sits below the canvas.
+**Preview** shows the planned output changes. **Apply layout** starts a
+15-second trial. Use **Keep changes** or **Revert** in the confirmation dialog.
+VRR changes take effect after **Keep changes**. The trial leaves a compositor
+on-demand VRR policy in place so it can revert the layout independently.
+**Save profile** opens a name field for a new profile and saves edits to an
+existing profile. Use **Edit** in **Saved profiles** to change, rename, or
+delete a profile.
+**Current layout** returns to the connected displays.
+
 ## Lock screen [`lock.qml`, `modules/LockView.qml`]
 
 On every screen: the selected static wallpaper, blurred and dimmed; a lock icon; the

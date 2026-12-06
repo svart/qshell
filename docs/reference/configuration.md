@@ -97,10 +97,26 @@ variable is `0`.
 | `QSHELL_BLUETOOTH` | Bluetooth in the status button and control center; blueman's tray icon shows again | — |
 | `QSHELL_LAUNCHER` | launcher and its IPC target | `make run` sets `0` |
 | `QSHELL_WINDOW_PLACEMENT` | saving and restoring window placement and generating its niri rules | `make run` sets `0` |
+| `QSHELL_MONITORS` | Monitors settings and access to its user service | `make run` sets `0` |
+| `QSHELL_MONITORS_BINARY` | path to the monitor client and daemon for a scratch setup | defaults to the user-local or packaged binary |
 | `QSHELL_NIRI_THEME` | writing `niri.kdl` (the window switcher's theme) | `make run` sets `0` |
 
 Also read: `QSHELL_CONFIG` and `XDG_CONFIG_HOME` (config file, see above), `NIRI_SOCKET` (set by niri; required), `XDG_STATE_HOME`
 (default `~/.local/state`), `HOME`.
+
+## Monitor settings
+
+- `$XDG_CONFIG_HOME/qshell/monitors.toml` holds monitor profiles and daemon
+  settings. The Rust backend validates and writes it. Saving keeps a
+  `monitors.toml.bak` copy of the previous file.
+- `$XDG_RUNTIME_DIR/qshell-monitors/` holds the control socket, the output
+  lock, and the recovery record for an unconfirmed layout.
+- `qshell-monitorsd.service` enablement stores the automatic profile
+  preference. A temporary manual worker handles a manual trial while the
+  automatic service is off.
+- `$XDG_STATE_HOME/qshell/monitors-migration/` is the suggested archive for
+  the old installation's profile file and backup.
+  [Migration instructions](../how-to/migrate-monitors.md)
 
 ## Files qshell writes for other programs
 
@@ -233,6 +249,8 @@ need a dark `gtk-theme`, which qshell does not change.
 | `~/.local/share/systemd/user/qshell.service` | `contrib/systemd/qshell.service` | `make install` |
 | `~/.local/share/systemd/user/qshell-idle.service` (enabled, wanted by `niri.service`) | `contrib/systemd/qshell-idle.service` | `make install` |
 | `~/.local/share/systemd/user/qshell-lock.service`, `qshell-lock-fallback.service` (static: started by the lock command) | `contrib/systemd/` | `make install` |
+| `~/.local/bin/qshell-monitorsd` and `~/.local/share/systemd/user/qshell-monitorsd.service` | `native/monitors/` and `contrib/systemd/` | `make install-monitors` |
+| `/usr/bin/qshell-monitorsd` and `/usr/lib/systemd/user/qshell-monitorsd.service` | same Rust binary and unit | Arch package |
 | `/usr/local/bin/qshell-power-profile` | `contrib/polkit/qshell-power-profile` | `sudo make install-power-helper` |
 | `/etc/polkit-1/rules.d/50-qshell-power-profile.rules` | `contrib/polkit/` | `sudo make install-power-helper` |
 | `/usr/share/licenses/qshell/LICENSE` | [MIT License](../../LICENSE) | Arch package |

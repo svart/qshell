@@ -102,6 +102,11 @@ Singleton {
             label: "Window placement"
         },
         {
+            key: "monitors",
+            icon: "window",
+            label: "Monitors"
+        },
+        {
             key: "wallpaper",
             icon: "image",
             label: "Wallpaper"
@@ -925,7 +930,7 @@ Singleton {
                     onPageChanged: contentY = 0
 
                     Controls.ScrollBar.vertical: Controls.ScrollBar {
-                        policy: pageArea.page === "wallpaper" ? Controls.ScrollBar.AsNeeded : Controls.ScrollBar.AlwaysOff
+                        policy: ["wallpaper", "monitors"].includes(pageArea.page) ? Controls.ScrollBar.AsNeeded : Controls.ScrollBar.AlwaysOff
                         hoverEnabled: false
                         palette.mid: Theme.textSecondary
                         palette.dark: Theme.text
@@ -1312,6 +1317,30 @@ Singleton {
                                     icon: "contrast"
                                     title: "Opacity"
                                     description: "The bar, dropdowns, menus, tooltips, notifications and the launcher. 0 % is clear glass, 100 % solid; 50 % is the default."
+                                }
+                            }
+                        }
+
+                        ColumnLayout {
+                            visible: root.page === "monitors"
+                            Layout.fillWidth: true
+                            spacing: Theme.px(8)
+
+                            PageTitle {
+                                text: "Monitors"
+                            }
+
+                            Loader {
+                                id: monitorsPage
+                                Layout.fillWidth: true
+                                active: parent.visible
+                                source: "MonitorsSettings.qml"
+                            }
+
+                            Connections {
+                                target: monitorsPage.item
+                                function onProfileOpened(): void {
+                                    pageArea.contentY = 0;
                                 }
                             }
                         }

@@ -8,6 +8,9 @@ Run from the repo root.
 |---|---|
 | `make build-gpu-monitor` | builds the in-process Intel i915 GPU engine sampler in `.build/gpu-monitor` |
 | `make build-internet-ip` | builds the optional in-process QML plugin in `.build/internet-ip`; Cargo fetches the pinned `internet_ip_checker` source from GitHub |
+| `make build-monitors` | builds the Rust `qshell-monitorsd` binary in `.build/monitors/release` |
+| `make check-monitors` | checks Rust formatting, tests, and Clippy for the monitor backend |
+| `make install-monitors` | stages the built monitor daemon and its user unit. Leaves service enablement to Settings |
 | `make install` | links the repo to `~/.config/quickshell/qshell`, installs `qshell.service`, `qshell-idle.service`, `qshell-lock.service` and `qshell-lock-fallback.service` to `~/.local/share/systemd/user`, reloads systemd, enables `qshell-idle.service`; refuses to replace anything at the link path that is not its own link |
 | `make uninstall` | disables and stops `qshell-idle.service`, removes the link and the units (disable `qshell.service` first) |
 | `sudo make install-power-helper` | installs `/usr/local/bin/qshell-power-profile` and `/etc/polkit-1/rules.d/50-qshell-power-profile.rules` |
@@ -21,6 +24,11 @@ Run from the repo root.
 
 Variables: `QT_BIN` (default `/usr/lib/qt6/bin`), `CONFIG_HOME`,
 `DATADIR`, `SYSTEMDUSERUNITDIR`.
+
+The monitor daemon's `--status` reads live outputs and lists matching profiles.
+`--service-status` reads the running daemon over its control socket.
+`--once --dry-run` prints the automatic apply plan without writing to niri.
+`--config PATH` overrides the profile file.
 
 ## IPC
 

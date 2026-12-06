@@ -15,7 +15,7 @@ Singleton {
     property bool open: false
     property string page: "idle"
     // Page keys in order (labels and icons: modules/SettingsWindow.qml).
-    readonly property var pages: ["idle", "clock", "thresholds", "appearance", "battery", "system-monitor", "widgets", "window-placement"].concat(Features.wallpaper ? ["wallpaper"] : [])
+    readonly property var pages: ["idle", "clock", "thresholds", "appearance", "battery", "system-monitor", "widgets", "window-placement"].concat(Features.wallpaper ? ["wallpaper"] : [], Features.monitors ? ["monitors"] : [])
 
     // Opens the window on `key`; an unknown page opens it where it was.
     function openPage(key) {

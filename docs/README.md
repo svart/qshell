@@ -20,6 +20,7 @@ job. Pick the column that matches what you need now.
 
 - [How to configure niri for qshell](how-to/configure-niri.md): key binds,
   layer rules for blur and the overview backdrop.
+- [How to move monitor profiles into QShell](how-to/migrate-monitors.md)
 - [How to develop and test a change](how-to/develop-and-test.md): dev
   instance, full instance, an isolated scratch copy, checks without a
   keyboard (deskctl in a nested niri, IPC, previews to images), the lock

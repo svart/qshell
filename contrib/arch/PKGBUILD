@@ -37,10 +37,12 @@ pkgver() {
 prepare() {
     cd "$srcdir/qshell"
     cargo fetch --locked --manifest-path native/internet-ip/Cargo.toml
+    cargo fetch --locked --manifest-path native/monitors/Cargo.toml
 }
 
 build() {
     cd "$srcdir/qshell"
+    CARGO_NET_OFFLINE=true make build-monitors
     local plugin
     for plugin in gpu-monitor internet-ip; do
         cmake -S "native/$plugin" -B ".build/$plugin" \
@@ -55,6 +57,7 @@ build() {
 check() {
     cd "$srcdir/qshell"
     make check
+    CARGO_NET_OFFLINE=true cargo test --locked --manifest-path native/monitors/Cargo.toml
 }
 
 package() {
@@ -64,6 +67,8 @@ package() {
 
     install -d "$config" "$units"
     install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 native/monitors/LICENSE "$pkgdir/usr/share/licenses/$pkgname/niri-monitors-MIT"
+    install -Dm755 .build/monitors/release/qshell-monitorsd "$pkgdir/usr/bin/qshell-monitorsd"
     install -m644 -- *.qml "$config/"
     cp -a --no-preserve=ownership -- assets components icons lib modules services "$config/"
     install -Dm755 -t "$config/scripts" scripts/*.py

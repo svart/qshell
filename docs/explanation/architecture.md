@@ -99,6 +99,15 @@ selected apps and targets restore actions by niri window ID. The
 generated niri include also carries the selected apps' **Open floating**
 rules, so niri can apply them at initial configure.
 
+## Monitor settings
+
+The Monitors page holds an editable draft. A QML service starts commands
+and reads status through the Rust backend. The backend owns profile matching,
+validation, persistence, and output changes. The automatic daemon and the
+temporary manual worker share a lock. A trial records its previous output
+state in the runtime directory before submitting changes to niri so recovery
+can continue when the GUI closes or the worker restarts.
+
 ## Popups, dropdowns and the one-open rule
 
 Dropdowns and tray menus are separate Wayland popup surfaces with a

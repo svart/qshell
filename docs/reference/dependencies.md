@@ -26,6 +26,7 @@ matching value or control does not work.
 | Service | Needed for |
 |---|---|
 | niri | workspaces, keyboard layout, window actions, blur |
+| QShell monitor service | automatic monitor profile application |
 | PipeWire (with `pipewire-pulse`) | volume, output device, microphone |
 | UPower | battery |
 | iwd | Wi-Fi page (NetworkManager is not used) |
@@ -94,6 +95,13 @@ a C++ compiler, and Qt 6 declarative and concurrent development files. Cargo
 fetches the [pinned internet_ip_checker dependency](../../native/internet-ip/Cargo.toml)
 source. Country flags use an emoji font such as `noto-fonts-emoji`
 and the [local GeoIP database](configuration.md#config-file).
+
+## Monitor settings
+
+The monitor backend builds with Rust and Cargo. It talks to niri over JSON
+IPC and uses the systemd user manager for the automatic service and
+temporary manual trials. Build it with `make build-monitors` or use the
+bundled Arch package build.
 
 ## Qt tooling
 

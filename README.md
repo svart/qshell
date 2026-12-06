@@ -120,6 +120,11 @@ running shell. To remove: `systemctl --user disable --now qshell`, then
 
 For the **GPU Engines** chart, install `cmake`, `gcc`, and
 `qt6-declarative`, then run `make build-gpu-monitor` and restart QShell.
+
+For **Settings → Monitors**, build and install the Rust service with
+`make build-monitors` and `make install-monitors`. The user unit starts
+when you enable automatic profiles in Settings.
+[Installation and migration](docs/how-to/migrate-monitors.md)
 See [GPU engine monitoring](docs/reference/dependencies.md#gpu-engine-monitoring)
 for the supported counter and permissions.
 

@@ -1,0 +1,14 @@
+[Unit]
+Description=QShell monitor profiles for niri
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecCondition=/usr/bin/systemctl --user is-enabled --quiet qshell-monitorsd.service
+ExecStart=/usr/bin/qshell-monitorsd
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=niri.service
