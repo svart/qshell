@@ -1,4 +1,4 @@
-// A thick slider with its icon inside, as in macOS' control center.
+// A pill-shaped slider with its icon inside.
 // `value` 0-100 comes from the owner; moved(value) on drag, click and
 // scroll (2 % per wheel step). For accessibility a slider named
 // accessibleName with increase/decrease actions (5 %); its value is read
@@ -22,7 +22,7 @@ Item {
     property int scrollRest: 0
     readonly property color fillColor: Theme.dark ? "#ffffff" : Theme.accent
 
-    implicitHeight: Theme.px(30)
+    implicitHeight: Theme.pillControlHeight
     Accessible.role: Accessible.Slider
     Accessible.name: accessibleName
     Accessible.onIncreaseAction: root.moved(Math.min(100, root.value + stepSize))
@@ -46,7 +46,7 @@ Item {
         }
 
         Icon {
-            x: 8
+            x: (parent.height - width) / 2
             anchors.verticalCenter: parent.verticalCenter
             name: root.icon
             size: Theme.px(16)

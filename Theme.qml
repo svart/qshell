@@ -136,6 +136,7 @@ Singleton {
     readonly property int calendarAgendaTimeWidth: px(67)
     readonly property int calendarAgendaVisibleRows: 4
     readonly property int controlCenterWidth: px(420)
+    readonly property int pillControlHeight: px(24)
     readonly property int powerProfileButtonSize: px(36)
     readonly property int powerProfileButtonRadius: px(8)
     readonly property int powerProfileIconSize: px(18)

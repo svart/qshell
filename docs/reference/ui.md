@@ -160,6 +160,8 @@ or click, to the right, or to the left when there is no room.
 
 ### Control center [`modules/ControlCenter.qml`]
 
+The brightness and volume sliders match the height of the on/off switches.
+
 | Section | Content | Notes |
 |---|---|---|
 | Tiles | Wi-Fi and Bluetooth; under them, three narrower ones of the same height: DND (Do Not Disturb), Awake ([Keep Awake](configuration.md#automatic-keep-awake)), Theme (dark/light; sets the system color scheme) | click the round icon to toggle; click the rest to open the page (Wi-Fi, Bluetooth) |

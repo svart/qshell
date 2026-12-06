@@ -11,7 +11,7 @@ Rectangle {
     signal toggled
 
     implicitWidth: Theme.px(42)
-    implicitHeight: Theme.px(24)
+    implicitHeight: Theme.pillControlHeight
     radius: height / 2
     color: checked ? Theme.accent : Theme.pressed
     Accessible.role: Accessible.CheckBox
