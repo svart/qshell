@@ -140,7 +140,10 @@ and `lock` (for `loginctl lock-session`), both the lock command.
 On a laptop, QShell turns Keep Awake on when AC power and a physical
 external monitor are both connected. The tile shows **On (auto)**. While
 Keep Awake is on, QShell inhibits idle lock, screen blanking, idle suspend,
-and lid-close sleep. The Sleep button still requests sleep explicitly.
+and lid-close sleep. Each [idle timeout](../../lib/idle.js) checks QShell's
+Awake state before acting so inhibition still works when the lock screen
+hides the bar. Normal idle actions run if QShell is unavailable. The Sleep
+button still requests sleep explicitly.
 
 Click **Awake** to turn it off even with both connections present. The
 launcher command and `keepawake toggle` IPC apply the same manual override.

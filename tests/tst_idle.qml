@@ -35,11 +35,13 @@ TestCase {
         return Object.assign({}, defaults, change);
     }
 
+    readonly property string awakeOff: '[ "$(timeout 1s qs -c qshell ipc call keepawake get 2>/dev/null)" != true ] && '
+
     function test_swayidleDefaults() {
         compare(lines(Idle.swayidleConfig(defaults)), [
-            "timeout 600 'systemctl --user start qshell-lock.service || swaylock -f -c 000000'",
-            "timeout 600 'niri msg action power-off-monitors' resume 'niri msg action power-on-monitors'",
-            "timeout 2400 '! grep -qsx 1 /sys/class/power_supply/*/online && (systemctl suspend-then-hibernate || systemctl suspend)'",
+            "timeout 600 '" + awakeOff + "(systemctl --user start qshell-lock.service || swaylock -f -c 000000)'",
+            "timeout 600 '" + awakeOff + "(niri msg action power-off-monitors)' resume 'niri msg action power-on-monitors'",
+            "timeout 2400 '! grep -qsx 1 /sys/class/power_supply/*/online && " + awakeOff + "(systemctl suspend-then-hibernate || systemctl suspend)'",
             "before-sleep 'systemctl --user start qshell-lock.service || swaylock -f -c 000000'",
             "lock 'systemctl --user start qshell-lock.service || swaylock -f -c 000000'"
         ]);
@@ -48,9 +50,9 @@ TestCase {
     function test_swayidleDiffering() {
         const idle = withIdle({ ac: { lockMinutes: 15, screenOffMinutes: 0, suspendMinutes: 0 } });
         compare(lines(Idle.swayidleConfig(idle)).slice(0, 3), [
-            "timeout 600 '! grep -qsx 1 /sys/class/power_supply/*/online && (systemctl --user start qshell-lock.service || swaylock -f -c 000000)'",
-            "timeout 900 'grep -qsx 1 /sys/class/power_supply/*/online && (systemctl --user start qshell-lock.service || swaylock -f -c 000000)'",
-            "timeout 600 '! grep -qsx 1 /sys/class/power_supply/*/online && (niri msg action power-off-monitors)' resume 'niri msg action power-on-monitors'"
+            "timeout 600 '! grep -qsx 1 /sys/class/power_supply/*/online && " + awakeOff + "(systemctl --user start qshell-lock.service || swaylock -f -c 000000)'",
+            "timeout 900 'grep -qsx 1 /sys/class/power_supply/*/online && " + awakeOff + "(systemctl --user start qshell-lock.service || swaylock -f -c 000000)'",
+            "timeout 600 '! grep -qsx 1 /sys/class/power_supply/*/online && " + awakeOff + "(niri msg action power-off-monitors)' resume 'niri msg action power-on-monitors'"
         ]);
     }
 

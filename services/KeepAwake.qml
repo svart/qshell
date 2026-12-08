@@ -1,6 +1,6 @@
 // Keep awake: while on, every bar holds a Wayland idle inhibitor
-// (Bar.qml), so niri sends no idle events and swayidle neither locks,
-// turns the screen off nor suspends. A logind "handle-lid-switch" block
+// (Bar.qml). The swayidle timeouts also check this service over IPC so
+// they stay inhibited when the lock screen hides the bar. A logind "handle-lid-switch" block
 // inhibitor stops the lid from suspending too; a "sleep" blocker would
 // not (LidSwitchIgnoreInhibited defaults to yes). Its command exits when
 // this shell process dies, so a crash cannot leave the lid blocked.
