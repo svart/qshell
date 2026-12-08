@@ -181,12 +181,13 @@ commands, and files.
   provider's own fields for `activate`.
 - [`Launcher.tabs`](../../services/Launcher.qml) defines the dedicated
   tabs and the kinds they show. Each ranks its own matches. All merges
-  those results by score, including fallback matches from any tab.
+  application, action, and command results by score, including fallback
+  matches.
   Each tab shows its count. A new kind joins a tab or adds one with a
   label in [`LauncherCard.qml`](../../modules/LauncherCard.qml).
 - [LauncherFiles](../../services/LauncherFiles.qml) receives a query only
   when the trimmed query has at least three characters and the launcher
-  is open on All or Files. It debounces changes and replaces the
+  is open on Files. It debounces changes and replaces the
   query process on new input. The [helper](../../scripts/launcher-files.py)
   queries LocalSearch's filesystem graph and returns up to 100 basename
   matches. LocalSearch owns the index and its update policy.

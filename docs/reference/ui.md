@@ -344,13 +344,13 @@ restarts).
 
 | Part | Shows |
 |---|---|
-| Tabs | All, Applications, Actions (an app's extra entries like Firefox's "New Private Window"), Commands, and Files. All combines the other tabs' results in one list. The selected tab is filled. |
+| Tabs | All, Files, Applications, Actions (an app's extra entries like Firefox's "New Private Window"), and Commands. All combines application, action, and command results in one list. The selected tab is filled. |
 | Commands | Light mode, Dark mode ("On now" for the current), Do Not Disturb and Keep Awake (the title says what Enter does: "Turn on …"), Notification center, Clear notifications, Power saver, Balanced power, Performance (on AC only; with the power helper), Lock screen, Sleep, Restart, Shut down, Settings and one command per settings page (Wallpaper opens the Wallpaper page); each with a stroke icon on a tile |
 | Confirm | Restart and Shut down run on the second Enter or click; the first one turns their subtitle into "Press Enter again to confirm" and the footer verb into Confirm; another selection, typing or closing cancels |
 | List view: row | icon, title (matched letters bold), subtitle (an app's generic name or comment; an action's app); 9 rows, more scroll |
 | Icons view: cell | big icon, title under it (matched letters bold); for anything but an app also the subtitle (an action's app); 6 per row, 4 rows, more scroll (macOS Launchpad) |
 | Icons | the best installed file for the size shown on that screen: an SVG, else the smallest PNG at least that big (scaled down, never up); the theme's lookup only when no file is found |
-| Files | All and Files search indexed file and folder names after at least three characters. Matching is case-insensitive. The subtitle shows the parent directory, and Enter opens the result. |
+| Files | The Files tab searches indexed file and folder names after at least three characters. Matching is case-insensitive. The subtitle shows the parent directory, and Enter opens the result. |
 | Empty query | All mixes applications, actions, and commands by how often and recently they were used. Each dedicated tab shows its own results, and Files waits for a query. |
 | No match | "No matches in Applications", and the count of another tab that has matches ("· 6 in Actions") |
 | Footer | left: the List / Icons switch; right: `↵` and the verb for the selection (Open, Run), the select keys, `alt ←→` Tab, `esc` Clear or Close |

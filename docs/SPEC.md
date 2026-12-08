@@ -175,7 +175,8 @@ with no password for local `wheel` users.
   `Mod+D` in niri); a frosted card in the upper third, one search field,
   the results under it. The field never moves while the list changes.
 - The launcher opens on All, the first tab. All mixes ranked results
-  from Applications, Actions, Commands, and Files. Tabs show the number
+  from Applications, Actions, and Commands. Files is the second tab.
+  Tabs show the number
   of available results while searching. Alt+H / Alt+Left and
   Alt+L / Alt+Right switch tabs.
 - A provider gives items (title, subtitle, icon, search terms, kind) and
@@ -188,8 +189,8 @@ with no password for local `wheel` users.
   Applications, their actions (Firefox "New Private Window") in Actions,
   found by their own name or their app's.
 - Files provider: searches indexed file and folder basenames in LocalSearch
-  after a short pause in typing, with at least three characters in All
-  or Files. It matches a case-insensitive substring, shows the parent
+  after a short pause in typing, with at least three characters in the
+  Files tab. It matches a case-insensitive substring, shows the parent
   directory, and opens the selected result with `xdg-open`.
 - Application, action and command matching: whole words, word starts, initials ("vc" → Volume Control),
   substrings and in-order letters, over the title and the search terms;

@@ -22,10 +22,14 @@ Singleton {
     property string view: "list"
     // Every source of items implements providerId, items and activate().
     readonly property var providers: [LauncherApps, LauncherCommands, LauncherFiles]
-    // All combines the results from the tabs that specify item kinds.
+    // All combines application, action, and command results.
     readonly property var tabs: [
         {
             id: "all"
+        },
+        {
+            id: "files",
+            kinds: ["file", "folder"]
         },
         {
             id: "apps",
@@ -38,10 +42,6 @@ Singleton {
         {
             id: "commands",
             kinds: ["command"]
-        },
-        {
-            id: "files",
-            kinds: ["file", "folder"]
         }
     ]
     // The shown tab; the first one each time the launcher opens.
@@ -49,10 +49,10 @@ Singleton {
     readonly property int minFileQueryLength: 3
     readonly property string fileQuery: {
         const text = query.trim();
-        return open && (tab === "all" || tab === "files") && text.length >= minFileQueryLength ? text : "";
+        return open && tab === "files" && text.length >= minFileQueryLength ? text : "";
     }
     readonly property string fileStatus: LauncherFiles.statusText
-    // Rank each kind independently so All keeps each tab's fallback matches.
+    // Rank each tab independently so All keeps the fallback matches from its sources.
     readonly property var tabResults: {
         const sources = providers.map(p => ({
                     id: p.providerId,
@@ -63,7 +63,8 @@ Singleton {
         const combined = [];
         for (const t of tabs.slice(1)) {
             out[t.id] = LauncherLib.rank(sources, query, usage, now, undefined, t.kinds);
-            combined.push(...out[t.id]);
+            if (t.id !== "files")
+                combined.push(...out[t.id]);
         }
         out.all = LauncherLib.sortResults(combined, query.trim() !== "");
         return out;
