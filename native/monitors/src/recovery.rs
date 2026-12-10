@@ -37,7 +37,7 @@ fn restore_plan(
                     ..MonitorMatcher::default()
                 },
                 enabled: Some(old.logical.is_some()),
-                mode: (!old.is_custom_mode)
+                mode: (old.logical.is_some() && !old.is_custom_mode)
                     .then(|| old.active_mode().copied().map(Into::into))
                     .flatten(),
                 scale: old.logical.as_ref().map(|logical| logical.scale),

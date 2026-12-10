@@ -64,6 +64,41 @@ TestCase {
             })]));
     }
 
+    function test_currentLayoutShowsAppliedProfilePositionForOffDisplay() {
+        const laptop = Object.assign({}, output, {
+            connector: "eDP-1",
+            logical: null,
+            current_mode: null
+        });
+        const profile = {
+            priority: 10,
+            outputs: [
+                {match: {connector: "DP-1"}, enabled: true, position: {x: 2247, y: 219}},
+                {match: {connector: "eDP-1"}, enabled: false, position: {x: 7, y: 619}, scale: 1.25}
+            ]
+        };
+        const status = {
+            manual_profile: "Work-2",
+            selected_profile: "Work-2",
+            last_apply: {profile: "Work-2", success: true},
+            profiles: [{name: "Work-2", matches: true, profile: profile}]
+        };
+
+        const layout = Monitors.fromOutputs([output, laptop], status.profiles, Monitors.appliedSavedProfile(status));
+        compare(layout.outputs[0].position, {x: 0, y: 0});
+        compare(layout.outputs[0].scale, 1.5);
+        compare(layout.outputs[1].position, {x: -2240, y: 400});
+        compare(layout.outputs[1].scale, 1.25);
+        verify(!layout.outputs[1].enabled);
+
+        status.manual_profile = null;
+        compare(Monitors.appliedSavedProfile(status), null);
+        status.auto_apply = true;
+        compare(Monitors.appliedSavedProfile(status), profile);
+        status.last_apply.success = false;
+        compare(Monitors.appliedSavedProfile(status), null);
+    }
+
     function test_draftCannotTurnOffEveryConnectedDisplay() {
         const disabling = {
             match: {

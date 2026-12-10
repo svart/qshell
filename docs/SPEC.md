@@ -137,7 +137,8 @@ with no password for local `wheel` users.
   set the folders whose filesystem usage appears in Disks. Select one
   of those folders for the disk percentage in the bar.
 - **Monitors:** arrange connected outputs and edit resolution, refresh rate,
-  scale, rotation, enablement, and VRR. Save a draft as a named profile.
+  scale, rotation, enablement, and VRR, including while an output is off.
+  Save a draft as a named profile.
   Manual Apply uses a timed confirmation. Automatic matching is opt-in and
   runs through the independent `qshell-monitorsd.service` user unit.
 - **Battery settings:** show UPower battery health and charge information.

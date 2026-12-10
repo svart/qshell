@@ -179,8 +179,6 @@ Rectangle {
                     event.accepted = true;
                     return;
                 }
-                if (!tile.geometry.enabled)
-                    return;
                 const step = event.modifiers & Qt.ShiftModifier ? 10 : 1;
                 const x = event.key === Qt.Key_Left ? -step : event.key === Qt.Key_Right ? step : 0;
                 const y = event.key === Qt.Key_Up ? -step : event.key === Qt.Key_Down ? step : 0;
@@ -197,7 +195,7 @@ Rectangle {
                 anchors.fill: parent
                 hoverEnabled: true
                 preventStealing: true
-                cursorShape: tile.moving ? Qt.ClosedHandCursor : tile.geometry.enabled ? Qt.OpenHandCursor : Qt.PointingHandCursor
+                cursorShape: tile.moving ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                 property point pressPoint
                 property point startPosition
 
@@ -208,7 +206,7 @@ Rectangle {
                 }
 
                 onPositionChanged: mouse => {
-                    if (!pressed || !tile.geometry.enabled)
+                    if (!pressed)
                         return;
                     const point = mapToItem(canvas, mouse.x, mouse.y);
                     const dx = point.x - pressPoint.x;

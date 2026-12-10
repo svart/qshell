@@ -11,15 +11,17 @@ ColumnLayout {
     id: root
 
     required property var status
-    property var draft: null
-    property var original: null
-    property var initialOutputs: null
-    property int selected: 0
+    readonly property var draft: Services.Monitors.layoutDraft?.profile ?? null
+    readonly property var original: Services.Monitors.layoutDraft?.original ?? null
+    readonly property var initialOutputs: Services.Monitors.layoutDraft?.outputs ?? null
+    readonly property var initialProfile: Services.Monitors.layoutDraft?.baseProfile ?? null
+    readonly property int selected: Math.min(Services.Monitors.selectedDisplay, Math.max(0, monitors.length - 1))
     property bool confirmingDelete: false
     property bool namingProfile: false
     readonly property var live: status?.outputs ?? []
     readonly property var outputs: initialOutputs ?? live
-    readonly property var layout: draft ?? LayoutLib.fromOutputs(live, status?.profiles ?? [])
+    readonly property var appliedProfile: status?.trial ? null : Services.Monitors.appliedProfile
+    readonly property var layout: draft ?? LayoutLib.fromOutputs(live, status?.profiles ?? [], appliedProfile)
     readonly property var monitors: layout.outputs ?? []
     readonly property var rectangles: monitors.map((entry, index) => LayoutLib.display(entry, LayoutLib.connected(entry, outputs), index))
     readonly property var overlapping: LayoutLib.overlappingDisplays(rectangles)
@@ -33,38 +35,37 @@ ColumnLayout {
     readonly property bool missingOutputs: monitors.some(entry => LayoutLib.connected(entry, live) === null)
     readonly property bool leavesOutputEnabled: LayoutLib.leavesOutputEnabled(monitors, live)
     readonly property bool splitWorkspace: width >= Theme.px(640)
-    readonly property bool dirty: draft !== null && JSON.stringify(layout.outputs ?? []) !== JSON.stringify((original ?? LayoutLib.fromOutputs(outputs, status?.profiles ?? [])).outputs ?? [])
+    readonly property bool dirty: draft !== null && JSON.stringify(layout.outputs ?? []) !== JSON.stringify((original ?? LayoutLib.fromOutputs(outputs, status?.profiles ?? [], initialProfile)).outputs ?? [])
     readonly property bool canApplyLayout: canApply && !stale && !missingOutputs && leavesOutputEnabled && monitors.length > 0
 
     spacing: Theme.px(12)
 
-    onMonitorsChanged: selected = Math.min(selected, Math.max(0, monitors.length - 1))
-
     function edit(profile): void {
-        reset();
-        original = profile;
-        draft = JSON.parse(JSON.stringify(profile));
+        Services.Monitors.editProfile(profile);
+        resetForm();
     }
 
     function reset(): void {
-        original = null;
-        draft = null;
-        initialOutputs = null;
-        selected = 0;
+        edit(null);
+    }
+
+    function resetForm(): void {
         confirmingDelete = false;
         namingProfile = false;
         nameField.text = "";
-        Services.Monitors.preview = "";
     }
 
     function change(index: int, key: string, value: var): void {
         if (!monitors[index] || JSON.stringify(monitors[index][key]) === JSON.stringify(value))
             return;
-        if (!draft)
-            initialOutputs = JSON.parse(JSON.stringify(live));
         const next = JSON.parse(JSON.stringify(layout));
         next.outputs[index][key] = value;
-        draft = next;
+        Services.Monitors.layoutDraft = {
+            profile: next,
+            original: original,
+            outputs: draft ? initialOutputs : live,
+            baseProfile: draft ? initialProfile : appliedProfile
+        };
         confirmingDelete = false;
         Services.Monitors.preview = "";
     }
@@ -87,17 +88,8 @@ ColumnLayout {
         target: Services.Monitors
 
         function onOperationSucceeded(request): void {
-            if (request.type === "finish_trial" && request.keep && root.initialOutputs)
-                root.initialOutputs = JSON.parse(JSON.stringify(root.live));
-            if (request.type === "save_profile") {
-                if (request.replacement) {
-                    const saved = root.status?.profiles.find(item => item.name === request.replacement.name);
-                    if (saved)
-                        root.edit(saved.profile);
-                } else {
-                    root.reset();
-                }
-            }
+            if (request.type === "save_profile")
+                root.resetForm();
         }
     }
 
@@ -160,7 +152,7 @@ ColumnLayout {
             displays: root.rectangles
             overlapping: root.overlapping
             selectedDisplay: root.selected
-            onDisplaySelected: index => root.selected = index
+            onDisplaySelected: index => Services.Monitors.selectedDisplay = index
             onDisplayMoved: (index, x, y) => root.change(index, "position", {
                     x: x,
                     y: y
@@ -236,7 +228,7 @@ ColumnLayout {
                         Accessible.name: "Select display"
                         model: root.rectangles.map(rect => rect.label)
                         currentIndex: root.selected
-                        onActivated: index => root.selected = index
+                        onActivated: index => Services.Monitors.selectedDisplay = index
                     }
                 }
 

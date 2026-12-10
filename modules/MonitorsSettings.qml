@@ -47,9 +47,9 @@ ColumnLayout {
                         if (!Services.Monitors.active)
                             return "Automatic switching is enabled. The service is stopped.";
                         if (root.status?.manual_profile)
-                            return "Manual override · " + root.status.manual_profile;
+                            return "Automatic switching paused · " + root.status.manual_profile;
                         if (root.status?.manual_layout)
-                            return "Manual layout";
+                            return "Automatic switching paused · Manual layout";
                         return root.status?.selected_profile ? "Active profile · " + root.status.selected_profile : "Waiting for a matching profile";
                     }
                 }

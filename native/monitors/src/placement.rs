@@ -228,14 +228,14 @@ pub fn first_overlap_message(rects: &[OutputRect]) -> Option<String> {
         .map(|overlap| format!("{} overlaps {}", overlap.first_label, overlap.second_label))
 }
 
-pub fn normalize_output_rect_positions(rects: &mut [OutputRect]) {
+pub fn normalize_output_rect_positions(rects: &mut [OutputRect]) -> Position {
     let Some(min_x) = rects
         .iter()
         .filter(|rect| rect.enabled)
         .map(|rect| rect.x)
         .min()
     else {
-        return;
+        return Position { x: 0, y: 0 };
     };
     let min_y = rects
         .iter()
@@ -248,6 +248,7 @@ pub fn normalize_output_rect_positions(rects: &mut [OutputRect]) {
         rect.x -= min_x;
         rect.y -= min_y;
     }
+    Position { x: min_x, y: min_y }
 }
 
 fn derive_output_rect(

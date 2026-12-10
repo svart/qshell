@@ -21,6 +21,8 @@ pub struct ApplyPlan {
 pub struct PlannedOutputAction {
     pub output: String,
     pub action: OutputAction,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub after_confirmation: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -178,6 +180,7 @@ pub fn build_apply_plan(
     let mut transform_actions = Vec::new();
     let mut vrr_actions = Vec::new();
     let mut disable_actions = Vec::new();
+    let mut disabled_settings = Vec::new();
 
     for (output_index, profile_output) in profile.outputs.iter().enumerate() {
         let Some(index) = resolve_profile_output(
@@ -201,12 +204,13 @@ pub fn build_apply_plan(
 
         let output_name = output.connector.clone();
         let current = output.logical.as_ref();
-        if profile_output.enabled == Some(false) {
+        let disabled = profile_output.enabled == Some(false);
+        let settings_start = disabled_settings.len();
+        if disabled {
             placements[index] = None;
             if current.is_some() {
-                disable_actions.push(planned(output_name, OutputAction::Disable));
+                disable_actions.push(planned(output_name.clone(), OutputAction::Disable));
             }
-            continue;
         }
 
         let requires_enabled = profile_output.enabled == Some(true)
@@ -215,11 +219,11 @@ pub fn build_apply_plan(
             || profile_output.transform.is_some()
             || profile_output.position.is_some()
             || profile_output.vrr.is_some();
-        if !requires_enabled {
+        if !disabled && !requires_enabled {
             continue;
         }
 
-        if current.is_none() {
+        if !disabled && current.is_none() {
             enable_actions.push(planned(output_name.clone(), OutputAction::Enable));
         }
 
@@ -235,7 +239,12 @@ pub fn build_apply_plan(
                 .active_mode()
                 .is_some_and(|current_mode| current_mode.matches(mode))
             {
-                mode_actions.push(planned(
+                let actions = if disabled {
+                    &mut disabled_settings
+                } else {
+                    &mut mode_actions
+                };
+                actions.push(planned(
                     output_name.clone(),
                     OutputAction::Mode {
                         width: mode.width,
@@ -249,13 +258,23 @@ pub fn build_apply_plan(
         if let Some(scale) = profile_output.scale
             && !current.is_some_and(|logical| (logical.scale - scale).abs() < SCALE_TOLERANCE)
         {
-            scale_actions.push(planned(output_name.clone(), OutputAction::Scale(scale)));
+            let actions = if disabled {
+                &mut disabled_settings
+            } else {
+                &mut scale_actions
+            };
+            actions.push(planned(output_name.clone(), OutputAction::Scale(scale)));
         }
 
         if let Some(transform) = profile_output.transform
             && current.is_none_or(|logical| logical.transform != transform)
         {
-            transform_actions.push(planned(
+            let actions = if disabled {
+                &mut disabled_settings
+            } else {
+                &mut transform_actions
+            };
+            actions.push(planned(
                 output_name.clone(),
                 OutputAction::Transform(transform),
             ));
@@ -264,7 +283,22 @@ pub fn build_apply_plan(
         if let Some(vrr) = profile_output.vrr
             && (current.is_none() || output.vrr_enabled != vrr)
         {
-            vrr_actions.push(planned(output_name, OutputAction::Vrr(vrr)));
+            let actions = if disabled {
+                &mut disabled_settings
+            } else {
+                &mut vrr_actions
+            };
+            actions.push(planned(output_name.clone(), OutputAction::Vrr(vrr)));
+        }
+
+        if disabled {
+            if let Some(position) = profile_output.position {
+                disabled_settings.push(planned(output_name, OutputAction::Position(position)));
+            }
+            for action in &mut disabled_settings[settings_start..] {
+                action.after_confirmation = true;
+            }
+            continue;
         }
 
         let current_placement = Placement::current(output);
@@ -292,12 +326,19 @@ pub fn build_apply_plan(
         return Err(ApplyPlanError::AllOutputsDisabled(profile.name.clone()));
     }
 
-    let position_actions = plan_positions(outputs, &placements).map_err(|message| {
+    let (position_actions, origin) = plan_positions(outputs, &placements).map_err(|message| {
         ApplyPlanError::OverlappingLayout {
             profile: profile.name.clone(),
             message,
         }
     })?;
+
+    for action in &mut disabled_settings {
+        if let OutputAction::Position(position) = &mut action.action {
+            position.x = position.x.saturating_sub(origin.x);
+            position.y = position.y.saturating_sub(origin.y);
+        }
+    }
 
     let mut actions = Vec::new();
     actions.extend(enable_actions);
@@ -307,6 +348,7 @@ pub fn build_apply_plan(
     actions.extend(vrr_actions);
     actions.extend(position_actions);
     actions.extend(disable_actions);
+    actions.extend(disabled_settings);
 
     Ok(ApplyPlan {
         profile: profile.name.clone(),
@@ -397,7 +439,9 @@ pub fn build_manual_layout_plan(
     let mut actions = mode_actions;
     actions.extend(scale_actions);
     actions.extend(transform_actions);
-    actions.extend(plan_positions(outputs, &layout).map_err(ManualLayoutError::Overlap)?);
+    let (position_actions, _) =
+        plan_positions(outputs, &layout).map_err(ManualLayoutError::Overlap)?;
+    actions.extend(position_actions);
 
     Ok(ApplyPlan {
         profile: "manual-layout".to_owned(),
@@ -407,7 +451,7 @@ pub fn build_manual_layout_plan(
 }
 
 /// Normalizes the layout the outputs have after a plan, rejects overlaps, and returns
-/// the position actions needed to reach it. The error is the overlap message.
+/// the position actions and the original layout origin. The error is the overlap message.
 ///
 /// Outputs that niri places itself (enabled without a position) are left out. An output
 /// with an unknown size is checked by its top-left corner only, because it covers at least
@@ -415,7 +459,7 @@ pub fn build_manual_layout_plan(
 fn plan_positions(
     outputs: &[NiriOutput],
     placements: &[Option<Placement>],
-) -> Result<Vec<PlannedOutputAction>, String> {
+) -> Result<(Vec<PlannedOutputAction>, Position), String> {
     let mut rects: Vec<OutputRect> = outputs
         .iter()
         .zip(placements)
@@ -430,13 +474,13 @@ fn plan_positions(
             ))
         })
         .collect();
-    normalize_output_rect_positions(&mut rects);
+    let origin = normalize_output_rect_positions(&mut rects);
 
     if let Some(message) = first_overlap_message(&rects) {
         return Err(message);
     }
 
-    Ok(rects
+    let actions = rects
         .iter()
         .filter_map(|rect| {
             let output = &outputs[rect.output_index];
@@ -451,7 +495,8 @@ fn plan_positions(
             (!unchanged)
                 .then(|| planned(output.connector.clone(), OutputAction::Position(position)))
         })
-        .collect())
+        .collect();
+    Ok((actions, origin))
 }
 
 /// Index in `outputs` of the one connected output that `profile_output` matches.
@@ -490,7 +535,11 @@ fn resolve_profile_output(
 }
 
 fn planned(output: String, action: OutputAction) -> PlannedOutputAction {
-    PlannedOutputAction { output, action }
+    PlannedOutputAction {
+        output,
+        action,
+        after_confirmation: false,
+    }
 }
 
 fn describe_output_action(action: &OutputAction) -> String {

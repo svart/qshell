@@ -166,12 +166,14 @@ pub fn plan_trial(
         ),
     };
     if let Some(action) = result.0.actions.iter().find(|action| {
-        matches!(
-            action.action,
-            OutputAction::Mode { .. } | OutputAction::Disable
-        ) && before
-            .iter()
-            .any(|output| output.connector == action.output && output.is_custom_mode)
+        !action.after_confirmation
+            && matches!(
+                action.action,
+                OutputAction::Mode { .. } | OutputAction::Disable
+            )
+            && before
+                .iter()
+                .any(|output| output.connector == action.output && output.is_custom_mode)
     }) {
         return Err(format!(
             "{} is using a custom mode that cannot be restored by a trial",
@@ -204,11 +206,11 @@ pub fn begin_trial(
     if let Some(storage) = &state.trial_storage {
         storage.record(&before, &state.mode)?;
     }
-    // IPC reports active VRR but cannot identify an on-demand VRR policy.
-    // Defer those changes so a canceled trial preserves that policy.
+    // IPC cannot read settings on disabled outputs or identify on-demand VRR.
+    // Wait for confirmation before writing anything we cannot restore.
     let mut confirmed_actions = Vec::new();
     plan.actions.retain(|action| {
-        if matches!(action.action, OutputAction::Vrr(_)) {
+        if action.after_confirmation || matches!(action.action, OutputAction::Vrr(_)) {
             confirmed_actions.push(action.clone());
             false
         } else {
@@ -271,15 +273,17 @@ pub fn finish_trial(
     let trial = state.trial.take().expect("trial was verified");
     state.selected_profile = trial.keep_mode.manual_profile().map(str::to_owned);
     state.mode = trial.keep_mode;
-    for action in trial.confirmed_actions {
-        if let Err(error) = client.apply_output_action(&action.output, action.action) {
-            state.last_apply = Some(LastApply::failed(
-                "Variable refresh rate".into(),
-                Vec::new(),
-                &error,
-            ));
-            return Err(error.into());
-        }
+    let plan = ApplyPlan {
+        profile: state.last_apply.as_ref().map_or_else(
+            || "Confirm monitor settings".into(),
+            |last_apply| last_apply.profile.clone(),
+        ),
+        actions: trial.confirmed_actions,
+        warnings: Vec::new(),
+    };
+    if let Err(error) = execute_apply_plan(client, &plan) {
+        state.last_apply = Some(LastApply::failed(plan.profile, plan.warnings, &error));
+        return Err(error.into());
     }
     state.outputs = client.outputs()?;
     Ok(())

@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../lib/monitors.js" as LayoutLib
 
 Singleton {
     id: root
@@ -13,10 +14,19 @@ Singleton {
     property bool active: false
     readonly property bool changing: toggle.running || operation.running
     property var status: null
+    property var appliedProfile: null
+    property var layoutDraft: null
+    property int selectedDisplay: 0
     property string statusError: ""
     property string serviceError: ""
     property string preview: ""
     signal operationSucceeded(request: var)
+
+    function editProfile(profile: var): void {
+        layoutDraft = profile ? {profile: profile, original: profile, outputs: null, baseProfile: null} : null;
+        selectedDisplay = 0;
+        preview = "";
+    }
 
     function setAutomatic(enabled: bool): void {
         if (!installed || changing || status?.trial || status?.manual_worker)
@@ -48,9 +58,22 @@ Singleton {
         operation.exec(backend(arguments));
     }
 
+    function updateStatus(next: var): void {
+        const applied = LayoutLib.appliedSavedProfile(next);
+        if (applied) {
+            appliedProfile = applied;
+        } else if (!next.trial && (next.auto_apply || next.manual_layout || next.selected_profile || next.last_apply
+                    || !LayoutLib.sameLayout(status?.outputs ?? [], next.outputs))) {
+            appliedProfile = null;
+        }
+        // A stopped daemon has no profile status. Keep the last confirmed profile
+        // while the same layout remains live, including after the manual worker exits.
+        status = next;
+    }
+
     function readStatus(text: string): void {
         try {
-            status = JSON.parse(text);
+            updateStatus(JSON.parse(text));
             statusError = "";
         } catch (error) {
             statusError = "Invalid monitor status: " + error;
@@ -132,9 +155,16 @@ Singleton {
                     if (response.preview !== undefined)
                         root.preview = response.preview;
                     else
-                        root.status = response;
+                        root.updateStatus(response);
+                    const request = operation.requestData;
+                    if (request.type === "finish_trial" && request.keep && response.manual_layout && root.layoutDraft?.outputs)
+                        root.layoutDraft = Object.assign({}, root.layoutDraft, {outputs: response.outputs});
+                    if (request.type === "save_profile") {
+                        const saved = response.profiles.find(item => item.name === request.replacement?.name);
+                        root.editProfile(saved?.profile);
+                    }
                     root.statusError = "";
-                    root.operationSucceeded(operation.requestData);
+                    root.operationSucceeded(request);
                 } catch (error) {
                     root.serviceError = "Invalid monitor response: " + error;
                 }

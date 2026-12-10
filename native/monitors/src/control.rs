@@ -580,6 +580,63 @@ mod tests {
     use std::time::{SystemTime, UNIX_EPOCH};
 
     #[test]
+    fn disabled_output_settings_are_sent_only_when_a_trial_is_kept() {
+        let mut state = DaemonState::new(config("home"));
+        let main = output("DP-1");
+        let mut off = output("DP-2");
+        off.logical = None;
+        off.current_mode = None;
+        let before = vec![main, off];
+        let mut client = FakeClient::new(before.clone());
+        let mut profile = state.config.profiles[0].clone();
+        profile.outputs[0].scale = None;
+        profile.outputs[0].position = Some(Position { x: 100, y: 50 });
+        profile.outputs.push(ProfileOutput {
+            matcher: MonitorMatcher {
+                connector: Some("DP-2".into()),
+                ..MonitorMatcher::default()
+            },
+            enabled: Some(false),
+            mode: Some("3440x1440@59.973".parse().unwrap()),
+            scale: Some(1.25),
+            transform: Some(Transform::Rotate90),
+            position: Some(Position { x: 600, y: 100 }),
+            vrr: Some(true),
+        });
+        let target = TrialTarget::Draft {
+            profile,
+            expected_outputs: Some(before.clone()),
+        };
+
+        for keep in [false, true] {
+            begin_trial(&mut state, &mut client, target.clone()).unwrap();
+            assert!(client.actions.is_empty());
+            let id = state.trial.as_ref().unwrap().status().id;
+            finish_trial(&mut state, &mut client, &id, keep).unwrap();
+            assert_eq!(client.outputs, before);
+            if !keep {
+                assert!(client.actions.is_empty());
+            }
+        }
+
+        assert_eq!(
+            client.actions,
+            [
+                OutputAction::Mode {
+                    width: 3440,
+                    height: 1440,
+                    refresh_millihz: Some(59973),
+                },
+                OutputAction::Scale(1.25),
+                OutputAction::Transform(Transform::Rotate90),
+                OutputAction::Vrr(true),
+                OutputAction::Position(Position { x: 500, y: 50 }),
+            ]
+            .map(|action| ("DP-2".into(), action))
+        );
+    }
+
+    #[test]
     fn trial_restores_successful_actions_after_partial_failure() {
         let mut state = DaemonState::new(config("home"));
         let mut client = FakeClient::new(vec![output("DP-1")]);
