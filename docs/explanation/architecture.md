@@ -107,6 +107,10 @@ validation, persistence, and output changes. The automatic daemon and the
 temporary manual worker share a lock. A trial records its previous output
 state in the runtime directory before submitting changes to niri so recovery
 can continue when the GUI closes or the worker restarts.
+When a layout with multiple enabled displays changes, the planner sends all
+explicitly configured positions.
+Niri recalculates automatic placement after an output change, so a screen
+that starts at the desired position can still move when another is configured.
 
 ## Popups, dropdowns and the one-open rule
 

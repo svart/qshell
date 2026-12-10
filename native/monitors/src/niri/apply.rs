@@ -145,6 +145,7 @@ pub fn format_dry_run(plan: &ApplyPlan) -> String {
 struct Placement {
     position: Option<Position>,
     size: Option<(u32, u32)>,
+    explicit_position: bool,
 }
 
 impl Placement {
@@ -156,14 +157,15 @@ impl Placement {
                 y: logical.y,
             }),
             size: Some((logical.width, logical.height)),
+            explicit_position: false,
         })
     }
 }
 
 /// Builds the actions that move the connected outputs to `profile`.
 ///
-/// Only settings that differ from the current output state produce actions, so a plan
-/// for outputs that already match the profile is empty.
+/// When the layout changes, reassert the positions set by the profile. Niri can
+/// otherwise move an automatically placed output that started at the requested point.
 pub fn build_apply_plan(
     config: &Config,
     profile: &Profile,
@@ -307,6 +309,7 @@ pub fn build_apply_plan(
                 .position
                 .or(current_placement.and_then(|placement| placement.position)),
             size: configured_size(output, profile_output),
+            explicit_position: profile_output.position.is_some(),
         });
     }
 
@@ -326,12 +329,16 @@ pub fn build_apply_plan(
         return Err(ApplyPlanError::AllOutputsDisabled(profile.name.clone()));
     }
 
-    let (position_actions, origin) = plan_positions(outputs, &placements).map_err(|message| {
-        ApplyPlanError::OverlappingLayout {
+    let geometry_changes = !enable_actions.is_empty()
+        || !mode_actions.is_empty()
+        || !scale_actions.is_empty()
+        || !transform_actions.is_empty()
+        || !disable_actions.is_empty();
+    let (position_actions, origin) = plan_positions(outputs, &placements, geometry_changes)
+        .map_err(|message| ApplyPlanError::OverlappingLayout {
             profile: profile.name.clone(),
             message,
-        }
-    })?;
+        })?;
 
     for action in &mut disabled_settings {
         if let OutputAction::Position(position) = &mut action.action {
@@ -362,7 +369,7 @@ pub fn build_apply_plan(
 ///
 /// Actions are ordered like a profile plan: modes, scales, rotations, then positions. The
 /// resulting layout is normalized to start at 0,0 like a profile layout, so outputs
-/// without a placement can move too. Settings that already match get no action.
+/// without a placement can move too.
 pub fn build_manual_layout_plan(
     outputs: &[NiriOutput],
     placements: &[ManualOutputPlacement],
@@ -434,13 +441,14 @@ pub fn build_manual_layout_plan(
 
         current.position = Some(placement.position);
         current.size = size_after(output, placement.mode, placement.scale, placement.transform);
+        current.explicit_position = true;
     }
 
     let mut actions = mode_actions;
     actions.extend(scale_actions);
     actions.extend(transform_actions);
-    let (position_actions, _) =
-        plan_positions(outputs, &layout).map_err(ManualLayoutError::Overlap)?;
+    let (position_actions, _) = plan_positions(outputs, &layout, !actions.is_empty())
+        .map_err(ManualLayoutError::Overlap)?;
     actions.extend(position_actions);
 
     Ok(ApplyPlan {
@@ -459,6 +467,7 @@ pub fn build_manual_layout_plan(
 fn plan_positions(
     outputs: &[NiriOutput],
     placements: &[Option<Placement>],
+    geometry_changes: bool,
 ) -> Result<(Vec<PlannedOutputAction>, Position), String> {
     let mut rects: Vec<OutputRect> = outputs
         .iter()
@@ -480,20 +489,27 @@ fn plan_positions(
         return Err(message);
     }
 
-    let actions = rects
-        .iter()
-        .filter_map(|rect| {
-            let output = &outputs[rect.output_index];
-            let position = Position {
-                x: rect.x,
-                y: rect.y,
-            };
-            let unchanged = output
-                .logical
-                .as_ref()
-                .is_some_and(|logical| logical.x == position.x && logical.y == position.y);
-            (!unchanged)
-                .then(|| planned(output.connector.clone(), OutputAction::Position(position)))
+    let positions = rects.iter().map(|rect| {
+        let output = &outputs[rect.output_index];
+        let position = Position {
+            x: rect.x,
+            y: rect.y,
+        };
+        let moved = output
+            .logical
+            .as_ref()
+            .is_none_or(|logical| logical.x != position.x || logical.y != position.y);
+        let explicit =
+            placements[rect.output_index].is_some_and(|placement| placement.explicit_position);
+        (output, position, moved, explicit)
+    });
+    let multiple_outputs = placements.iter().flatten().count() > 1;
+    let reassert_positions =
+        multiple_outputs && (geometry_changes || positions.clone().any(|(_, _, moved, _)| moved));
+    let actions = positions
+        .filter(|&(_, _, moved, explicit)| moved || (reassert_positions && explicit))
+        .map(|(output, position, _, _)| {
+            planned(output.connector.clone(), OutputAction::Position(position))
         })
         .collect();
     Ok((actions, origin))
@@ -702,6 +718,10 @@ mod tests {
                 ),
                 planned("eDP-1".to_string(), OutputAction::Scale(1.0)),
                 planned(
+                    "DP-1".to_string(),
+                    OutputAction::Position(Position { x: 3_440, y: 0 }),
+                ),
+                planned(
                     "eDP-1".to_string(),
                     OutputAction::Position(Position { x: 0, y: 0 }),
                 ),
@@ -795,6 +815,49 @@ mod tests {
         let error = build_apply_plan(&config, &profile, &[dp1, dp2]).expect_err("plan should fail");
 
         assert!(matches!(error, ApplyPlanError::OverlappingLayout { .. }));
+    }
+
+    #[test]
+    fn profile_positions_anchor_both_outputs_when_scaling_at_startup() {
+        let config = config(true);
+        let profile = profile_with_outputs(
+            [("DP-1", 2247), ("DP-2", 5447)]
+                .into_iter()
+                .map(|(connector, x)| ProfileOutput {
+                    matcher: matcher(connector),
+                    enabled: Some(true),
+                    mode: None,
+                    scale: Some(0.8),
+                    transform: None,
+                    position: Some(Position { x, y: 219 }),
+                    vrr: None,
+                })
+                .collect(),
+        );
+        let mut outputs = [output("DP-1", true), output("DP-2", true)];
+        for (index, output) in outputs.iter_mut().enumerate() {
+            output.modes[0].width = 2560;
+            let logical = output.logical.as_mut().unwrap();
+            logical.width = 2560;
+            logical.x = index as i32 * 2560;
+        }
+
+        let plan = build_apply_plan(&config, &profile, &outputs).unwrap();
+        assert_eq!(
+            plan.actions,
+            vec![
+                planned("DP-1".into(), OutputAction::Scale(0.8)),
+                planned("DP-2".into(), OutputAction::Scale(0.8)),
+                planned(
+                    "DP-1".into(),
+                    OutputAction::Position(Position { x: 0, y: 0 })
+                ),
+                planned(
+                    "DP-2".into(),
+                    OutputAction::Position(Position { x: 3200, y: 0 })
+                ),
+            ]
+        );
     }
 
     #[test]
@@ -991,6 +1054,10 @@ mod tests {
                     },
                 ),
                 planned(
+                    "DP-1".to_string(),
+                    OutputAction::Position(Position { x: 0, y: 0 }),
+                ),
+                planned(
                     "HDMI-A-1".to_string(),
                     OutputAction::Position(Position { x: 2_560, y: 0 }),
                 ),
@@ -1031,6 +1098,10 @@ mod tests {
                 planned(
                     "HDMI-A-1".to_string(),
                     OutputAction::Transform(Transform::Rotate90),
+                ),
+                planned(
+                    "DP-1".to_string(),
+                    OutputAction::Position(Position { x: 0, y: 0 }),
                 ),
                 planned(
                     "HDMI-A-1".to_string(),
@@ -1147,10 +1218,16 @@ mod tests {
 
         assert_eq!(
             plan.actions,
-            vec![planned(
-                "DP-2".to_string(),
-                OutputAction::Position(Position { x: 3_440, y: 0 })
-            )]
+            vec![
+                planned(
+                    "DP-1".into(),
+                    OutputAction::Position(Position { x: 0, y: 0 })
+                ),
+                planned(
+                    "DP-2".into(),
+                    OutputAction::Position(Position { x: 3_440, y: 0 })
+                ),
+            ]
         );
     }
 

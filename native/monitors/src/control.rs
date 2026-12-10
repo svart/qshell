@@ -896,13 +896,13 @@ mod tests {
         reconcile_once(&mut client, &mut state, false).unwrap();
         assert_eq!(state.mode, Mode::ManualProfile("home".into()));
         assert_eq!(state.selected_profile.as_deref(), Some("home"));
-        assert_eq!(client.actions.len(), 1);
+        assert_eq!(client.actions.len(), 2);
 
         client.outputs = vec![output("DP-2")];
         reconcile_once(&mut client, &mut state, false).unwrap();
         assert_eq!(state.mode, Mode::Auto);
         assert_eq!(state.selected_profile.as_deref(), Some("laptop"));
-        assert_eq!(client.actions[1].0, "DP-2");
+        assert_eq!(client.actions[2].0, "DP-2");
 
         client.outputs = vec![output("DP-1"), output("DP-2")];
         reconcile_once(&mut client, &mut state, false).unwrap();
@@ -1117,10 +1117,16 @@ mod tests {
         assert!(response.ok);
         assert_eq!(
             client.actions,
-            vec![(
-                "DP-2".to_string(),
-                OutputAction::Position(Position { x: 3_440, y: 0 })
-            )]
+            vec![
+                (
+                    "DP-1".into(),
+                    OutputAction::Position(Position { x: 0, y: 0 })
+                ),
+                (
+                    "DP-2".into(),
+                    OutputAction::Position(Position { x: 3_440, y: 0 })
+                ),
+            ]
         );
         assert_eq!(state.outputs[0].logical.as_ref().unwrap().x, 0);
         assert_eq!(state.outputs[1].logical.as_ref().unwrap().x, 3_440);
