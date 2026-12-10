@@ -1,7 +1,6 @@
-// AI coding agents that run now (Claude Code, Codex, OpenCode, DeepSeek
-// Harness, Qwen Code), with their working directories, every 5 s: `ps`
-// finds the processes by name (dsh and qwen among the Node processes, by
-// their scripts), the directory is the /proc/<pid>/cwd link. Daemons
+// Poll running AI coding agents every 5 s. `ps` finds the processes by name
+// (dsh and qwen among the Node processes, by their scripts), and the
+// /proc/<pid>/cwd link gives their working directory. Daemons
 // (Codex app server, OpenCode server, dsh web, qwen serve) are listed
 // apart from sessions. kill() ends an entry's processes with SIGTERM.
 pragma Singleton
@@ -54,7 +53,7 @@ Singleton {
     Process {
         id: ps
         // One line per process: "<pid>\t<cwd>\t<ppid> <tty> <elapsed s> <comm> <args>".
-        command: ["sh", "-c", "ps -C claude,codex,opencode,node,node-MainThread -o pid=,ppid=,tty=,etimes=,comm=,args= | while read -r pid rest; do printf '%s\\t%s\\t%s\\n' \"$pid\" \"$(readlink \"/proc/$pid/cwd\")\" \"$rest\"; done"]
+        command: ["sh", "-c", "ps -C claude,codex,opencode,kimi,kimi-code,node,node-MainThread -o pid=,ppid=,tty=,etimes=,comm=,args= | while read -r pid rest; do printf '%s\\t%s\\t%s\\n' \"$pid\" \"$(readlink \"/proc/$pid/cwd\")\" \"$rest\"; done"]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (!root.enabled)

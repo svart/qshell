@@ -1,5 +1,4 @@
-// AI agents that run now: a card per agent (Claude Code, Codex, OpenCode,
-// DeepSeek Harness, Qwen Code) under its mark, with one row per session:
+// AI agents that run now: a card per agent with its mark and one row per session:
 // its directory, the full path and terminal, how long it runs. Daemons
 // (Codex app server, OpenCode server, dsh web, qwen serve) under
 // "Background daemons", apart from sessions. The × at the end of a row

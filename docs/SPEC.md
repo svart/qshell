@@ -246,7 +246,7 @@ can run next to the installed one
 | Backlight | read: `FileView` on sysfs, re-read on `udevadm monitor` events; write: `brightnessctl` | sysfs has no inotify; QML has no udev or logind API |
 | Disk | `df` via `Process`, every 60 s | QML has no `statvfs` |
 | Internet IP | Qt QML plugin linked to the `internet_ip_checker` Rust library | runs outside the QML thread |
-| AI agents | `ps -C claude,codex,opencode,node,node-MainThread` and `readlink /proc/<pid>/cwd` via `Process`, every 5 s | QML cannot list `/proc` |
+| AI agents | [`services/Agents.qml`](../services/Agents.qml) runs `ps` and `readlink /proc/<pid>/cwd` via `Process`, every 5 s | QML cannot list `/proc` |
 | Network | route, signal, counters: `FileView` on `/proc/net/*`; SSID: `iw dev <if> link`; changes: `ip monitor route link` | `Quickshell.Networking` needs NetworkManager |
 | Wi-Fi control | iwd over D-Bus (`busctl --json`); iwgtk for networks that need a passphrase | same |
 | Clock and time zones | `SystemClock`; cities from tzdata's `zone.tab`; each added zone's offset from `date +%z` every minute | QML's JS engine has no `Intl` and ignores `timeZone` |

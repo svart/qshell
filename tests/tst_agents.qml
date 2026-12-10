@@ -115,6 +115,28 @@ TestCase {
         compare(Agents.sections([]), []);
     }
 
+    function test_kimiCodeSessions() {
+        const procs = Agents.parse([
+            "230000\t/home/example/work/kimi\t83223 pts/10 600 kimi-code kimi-code",
+            "230001\t/home/example/work/kimi\t230000 ? 50 kimi-code kimi-code",
+            "230002\t/home/example/work/job\t1476 ? 20 kimi /home/example/bin/kimi -p example",
+            "230003\t/home/example\t1476 ? 50 node node /home/example/bin/not-kimi.js"
+        ].join("\n"));
+        const g = Agents.group(procs, "/home/example");
+        compare(g.sessions.map(e => e.pid), [230000, 230002]);
+        compare(g.sessions[0].kind, "terminal");
+        compare(g.sessions[0].path, "~/work/kimi");
+        compare(g.sessions[0].pids, [230000, 230001]);
+        compare(g.sessions[1].kind, "headless");
+        compare(g.daemons, []);
+
+        const sections = Agents.sections(g.sessions);
+        compare(sections.length, 1);
+        compare(sections[0].name, "Kimi Code");
+        compare(sections[0].icon, "kimi");
+        compare(sections[0].entries.length, 2);
+    }
+
     function test_paths() {
         compare(Agents.shortPath("/home/example", "/home/example"), "~");
         compare(Agents.shortPath("/home/examplex/a", "/home/example"), "/home/examplex/a", "not a prefix match");

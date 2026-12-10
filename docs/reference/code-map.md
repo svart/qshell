@@ -41,7 +41,7 @@ imported as `import qs.services as Services`.
 |---|---|---|---|---|
 | `Audio` | PipeWire (native) | events | volume, mute, default sink (`pactl`), mic mute | `lib/audio.js` |
 | `InternetIp` | [Qt plugin and Rust checker library](../../native/internet-ip) | once on enable, then on the configured interval | — | — |
-| `Agents` | `ps -C claude,codex,opencode,node,node-MainThread` (dsh and qwen by their scripts), `/proc/<pid>/cwd` | every 5 s while enabled; on dropdown open | `kill(pids)`: SIGTERM | `lib/agents.js` |
+| `Agents` | `ps -C claude,codex,opencode,kimi,kimi-code,node,node-MainThread` (dsh and qwen by their scripts), `/proc/<pid>/cwd` | every 5 s while enabled; on dropdown open | `kill(pids)`: SIGTERM | `lib/agents.js` |
 | `Automation` | deskctl's `$XDG_RUNTIME_DIR/deskctl/stop` (exists) and `session.last` (Unix ms) via `FileView`; nested desktops from `Niri` (windows with app_id `niri`) | every second; niri events; nested window titles every 3 s while open | `closeDesktop(entry)`: close a matching nested host window | `lib/automation.js` |
 | [`Backlight`](../../services/Backlight.qml) | backlight sysfs; ACPI lid state | `udevadm monitor` for brightness; lid read every 1 s and before a brightness write | set percent (`brightnessctl`) with the lid open | — |
 | `Battery` | UPower, BAT0 sysfs, alert levels from `Config` | events | full charge, restore or set charging limits (power helper) | `lib/battery.js` |
