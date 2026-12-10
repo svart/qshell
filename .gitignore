@@ -2,3 +2,4 @@
 .qmlls.ini
 
 /.build/
+/.data/
