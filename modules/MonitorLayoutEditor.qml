@@ -152,6 +152,7 @@ ColumnLayout {
             displays: root.rectangles
             overlapping: root.overlapping
             selectedDisplay: root.selected
+            barOutputs: Services.BarDisplays.barScreens.map(screen => screen.name)
             onDisplaySelected: index => Services.Monitors.selectedDisplay = index
             onDisplayMoved: (index, x, y) => root.change(index, "position", {
                     x: x,

@@ -6,7 +6,8 @@ durations) are in `Theme.qml`.
 
 ## Bar
 
-One frosted strip along the top of every screen (`Bar.qml`).
+One frosted strip along the top of each screen chosen in **Settings → Monitors**
+(`Bar.qml`).
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
@@ -305,6 +306,9 @@ corner for five seconds.
 (the default) or check individual monitors under **Selected monitors**. If none
 of your selections are available, QShell temporarily shows the bar on one
 available monitor.
+
+An enabled monitor tile shows a top strip when its monitor displays the bar,
+including when QShell uses a fallback monitor.
 
 **Apply profiles automatically** enables and starts the monitor service.
 Turning it off stops and disables the service and leaves the current layout

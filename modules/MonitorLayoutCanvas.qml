@@ -11,6 +11,7 @@ Rectangle {
     required property var displays
     required property var overlapping
     required property int selectedDisplay
+    required property list<string> barOutputs
     signal displaySelected(index: int)
     signal displayMoved(index: int, x: int, y: int)
 
@@ -119,6 +120,7 @@ Rectangle {
             readonly property bool overlaps: canvas.overlapping[index]
             readonly property bool chosen: canvas.selectedDisplay === index
             readonly property bool offline: !geometry.enabled || !geometry.connected
+            readonly property bool hasBar: !offline && canvas.barOutputs.includes(geometry.connector)
             readonly property bool moving: canvas.dragPreview?.index === index
 
             x: canvas.originX + (moving ? canvas.dragPreview.x : geometry.x) * canvas.ratio
@@ -134,6 +136,7 @@ Rectangle {
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: geometry.label
+            Accessible.description: hasBar ? "QShell bar shown" : ""
             Accessible.onPressAction: tile.select()
 
             function select(): void {
@@ -146,6 +149,17 @@ Rectangle {
                 anchors.margins: tile.border.width
                 color: tile.chosen && !tile.offline ? Theme.accentSoft : pointer.containsMouse ? Theme.hover : "transparent"
                 radius: Theme.px(6)
+            }
+
+            Rectangle {
+                anchors.top: parent.top
+                anchors.topMargin: Theme.settingsMonitorBarInset
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.max(0, tile.width - 2 * Theme.settingsMonitorBarInset)
+                height: Math.min(Theme.settingsMonitorBarHeight, tile.height / 8)
+                radius: height / 2
+                color: Theme.accent
+                visible: tile.hasBar && width > 0 && tile.height > 2 * Theme.settingsMonitorBarInset
             }
 
             ColumnLayout {
