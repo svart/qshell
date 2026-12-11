@@ -24,9 +24,20 @@ TestCase {
         compare(r.values.thresholds.battery.critical, 10);
         compare(r.values.appearance.opacity, 50);
         compare(r.values.appearance.scale, 100);
+        compare(r.values.appearance.barMonitors, null);
         compare(r.values.widgets.agents.enabled, true);
         compare(r.values.widgets.internetIp.enabled, false);
         compare(r.values.widgets.internetIp.intervalSeconds, 30);
+    }
+
+    function test_barMonitorPreferences() {
+        const monitors = [{ name: "eDP-1" }, { name: "DP-2", model: "Display", serial: "abc" }];
+        const raw = Config.set({}, "appearance.barMonitors", monitors);
+        compare(Config.merge(Config.parse(Config.serialize(raw))).values.appearance.barMonitors, monitors);
+        compare(Config.merge(Config.set(raw, "appearance.barMonitors", [])).values.appearance.barMonitors, []);
+        const invalid = Config.merge(Config.set(raw, "appearance.barMonitors", [{ name: "" }]));
+        compare(invalid.values.appearance.barMonitors, null);
+        compare(invalid.problems.length, 1);
     }
 
     function test_widgetPreferences() {

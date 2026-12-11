@@ -14,7 +14,7 @@ this page helps you find the file. Layer rules:
 
 | Path | Holds | May import |
 |---|---|---|
-| `shell.qml` | entry point: one `Bar` per screen, optional surfaces behind `Features` | modules |
+| `shell.qml` | entry point: a `Bar` per selected screen, temporary monitor identifiers, optional surfaces behind `Features` | modules |
 | `Bar.qml` | the bar on one screen; places the modules | modules, components |
 | `Theme.qml` | every color, font, size, duration | `Appearance`, `Config` (glass opacity) |
 | `Appearance.qml` | light/dark: mirrors and writes the system `color-scheme`; IPC `appearance` | `lib/` |
@@ -71,6 +71,7 @@ imported as `import qs.services as Services`.
 | `Solar` | wallpaper settings and `Time.now` | every minute for illumination, each civil day for sunrise and sunset | subsolar point and solar times | `lib/solar.js`, `scripts/earth-timezone.py` |
 | `Wallpaper` | `Theme.wallpaper`, `wallpaper.json` | on IPC | IPC `wallpaper`; the folder to choose from, thumbnail sources | `lib/wallpaper.js` |
 | `Settings` | — | — | settings window open, page; IPC `settings` | — |
+| `BarDisplays` | `Quickshell.screens`, `Config` | on change | bar placement, monitor choices, five-second identification | `lib/displays.js` |
 | `NiriTheme` | `Theme` (light/dark) and Window placement settings | on change | writes `niri.kdl` for niri's switcher and opening rules | `lib/niritheme.js`, `lib/windowplacement.js` |
 | `LauncherCommands` (launcher provider) | Appearance, Notifications, KeepAwake, PowerProfile, Session, Settings, UPower | on their changes | run a command | `lib/commands.js` |
 | `Wifi` | iwd over D-Bus (`busctl --json`) | only while the Wi-Fi page is open | power, scan, connect | `lib/iwd.js` |

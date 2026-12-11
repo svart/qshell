@@ -258,7 +258,12 @@ Pages:
   temperature, disk use, and battery charge. Each dropdown includes presets
   and any current value set by hand in `config.json`. Choices that would
   break the warning and critical order are disabled.
-- **Appearance**: **Interface scale** changes the size of the bar, dropdowns,
+- **Appearance**: **Show bar on** controls which monitors have a top bar.
+  Choose **All monitors** (the default) or check individual monitors under
+  **Selected monitors**. If none of your selections are available, QShell
+  temporarily shows the bar on one available monitor. **Identify monitors**
+  shows each active monitor's connector in its top-left corner for five seconds.
+  **Interface scale** changes the size of the bar, dropdowns,
   launcher, settings and other QShell controls. The scale applies when you
   release the slider, and Settings reopens on the Appearance page at the new
   size. **Reset** sets it to 100%. **Opacity** changes the glass immediately.

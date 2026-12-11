@@ -81,6 +81,12 @@ sizes from 60% to 125% in 5-point steps. Reset restores 100%.
 When the new setting is absent, an existing `appearance.compactBar: true`
 starts at 80%.
 
+**Show bar on** saves to `appearance.barMonitors`. The default, `null`,
+shows the bar on every active monitor. A list such as `[{"name":"eDP-1"}]`
+shows it on selected monitors. Entries can also store `model` and `serial`
+so a display can match after its connector name changes. If no entry
+matches, the first available monitor gets a bar until a selection returns.
+
 ## Environment variables
 
 Read once at start (`Features.qml`). Every feature is on unless its

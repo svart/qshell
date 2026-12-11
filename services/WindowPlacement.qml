@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs
+import "../lib/displays.js" as Displays
 import "../lib/windowplacement.js" as Placement
 
 Singleton {
@@ -92,7 +93,7 @@ Singleton {
         entry.sample = sample;
         // A disconnect migrates the workspace. Keep the saved monitor until
         // the user moves or resizes the window on the remaining output.
-        if (keepSaved || (previous && previous.name !== sample.monitor.name && !Placement.findMonitor(previous, screens)))
+        if (keepSaved || (previous && previous.name !== sample.monitor.name && !Displays.findMonitor(previous, screens)))
             return;
         if (entry.mode === "tiled")
             entry.tiled = sample;

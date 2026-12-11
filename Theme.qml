@@ -168,6 +168,8 @@ Singleton {
     readonly property int windowMenuWidth: px(340)
     readonly property int notificationWidth: px(360)
     readonly property int notificationMargin: px(10)
+    readonly property real monitorIdentifierWidthFraction: 0.25
+    readonly property int monitorIdentifierMeasurementSize: 100
     readonly property int notificationSpacing: px(8)
     readonly property int notificationPadding: px(12)
     readonly property int notificationRadius: px(18)

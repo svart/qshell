@@ -1,10 +1,12 @@
 //@ pragma IconTheme Adwaita
 // IconTheme: same theme as GTK (org.gnome.desktop.interface icon-theme), so
 // tray icons such as fcitx5's input-keyboard-symbolic resolve as in waybar.
-// Entry point: one bar per screen.
+// Entry point: the bar and other desktop surfaces.
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
+import qs.components
 import qs.modules
 import qs.services as Services
 
@@ -60,14 +62,57 @@ ShellRoot {
         Launcher {}
     }
 
-    // One bar per screen.
     Variants {
-        model: Quickshell.screens
+        model: Config.ready ? Services.BarDisplays.barScreens : []
 
         Bar {
             required property var modelData
 
             screen: modelData
+        }
+    }
+
+    Variants {
+        model: Services.BarDisplays.identifying ? Quickshell.screens : []
+
+        PanelWindow {
+            id: identifier
+            required property ShellScreen modelData
+
+            screen: modelData
+            anchors.top: true
+            anchors.left: true
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "qshell-monitor-identifier"
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            mask: Region {}
+            color: "transparent"
+            implicitWidth: label.implicitWidth + 2 * Theme.notificationPadding
+            implicitHeight: label.implicitHeight + 2 * Theme.notificationPadding
+
+            FontMetrics {
+                id: metrics
+                font.family: Theme.uiFontFamily
+                font.bold: true
+                font.pixelSize: Theme.monitorIdentifierMeasurementSize
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                color: Theme.settingsBackground
+                radius: Theme.notificationRadius
+
+                UiText {
+                    id: label
+                    anchors.centerIn: parent
+                    text: identifier.modelData.name
+                    font.bold: true
+                    font.pixelSize: Math.max(1, Math.round(metrics.font.pixelSize
+                        * identifier.modelData.width * Theme.monitorIdentifierWidthFraction
+                        / Math.max(1, metrics.tightBoundingRect(text).width)))
+                }
+            }
         }
     }
 }
