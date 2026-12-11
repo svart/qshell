@@ -1230,83 +1230,6 @@ Singleton {
                             }
 
                             SectionTitle {
-                                text: "BAR"
-                            }
-
-                            Group {
-                                spacing: Theme.px(8)
-
-                                UiText {
-                                    Layout.fillWidth: true
-                                    text: "Show bar on"
-                                    font.pixelSize: Theme.settingsTextSize
-                                }
-
-                                Controls.ButtonGroup {
-                                    id: barMonitorMode
-                                }
-
-                                Controls.RadioButton {
-                                    text: "All monitors"
-                                    checked: Services.BarDisplays.allMonitors
-                                    Controls.ButtonGroup.group: barMonitorMode
-                                    font.pixelSize: Theme.settingsTextSize
-                                    palette.windowText: Theme.text
-                                    onClicked: Services.BarDisplays.setAllMonitors(true)
-                                }
-
-                                Controls.RadioButton {
-                                    text: "Selected monitors"
-                                    checked: !Services.BarDisplays.allMonitors
-                                    Controls.ButtonGroup.group: barMonitorMode
-                                    font.pixelSize: Theme.settingsTextSize
-                                    palette.windowText: Theme.text
-                                    onClicked: Services.BarDisplays.setAllMonitors(false)
-                                }
-
-                                Repeater {
-                                    model: Services.BarDisplays.allMonitors ? [] : Services.BarDisplays.monitors
-
-                                    Controls.CheckBox {
-                                        required property var modelData
-
-                                        Layout.fillWidth: true
-                                        Layout.leftMargin: Theme.px(24)
-                                        text: root.monitorLabel(modelData)
-                                        checked: Services.BarDisplays.isSelected(modelData.name)
-                                        font.pixelSize: Theme.settingsTextSize
-                                        palette.windowText: Theme.text
-                                        onClicked: Services.BarDisplays.setSelected(modelData, checked)
-                                    }
-                                }
-
-                                Repeater {
-                                    model: Services.BarDisplays.unavailable
-
-                                    Controls.CheckBox {
-                                        required property var modelData
-
-                                        Layout.fillWidth: true
-                                        Layout.leftMargin: Theme.px(24)
-                                        text: root.monitorLabel(modelData) + " (unavailable)"
-                                        checked: true
-                                        font.pixelSize: Theme.settingsTextSize
-                                        palette.windowText: Theme.text
-                                        onClicked: Services.BarDisplays.removeUnavailable(modelData)
-                                    }
-                                }
-
-                                UiText {
-                                    visible: Services.BarDisplays.usingFallback
-                                    Layout.fillWidth: true
-                                    text: "No selected monitor is available. The bar is shown on an available monitor."
-                                    font.pixelSize: Theme.settingsSmallSize
-                                    color: Theme.textSecondary
-                                    wrapMode: Text.WordWrap
-                                }
-                            }
-
-                            SectionTitle {
                                 text: "SIZE"
                             }
 
@@ -1420,6 +1343,79 @@ Singleton {
                                     text: "Identify monitors"
                                     enabled: Services.BarDisplays.monitors.length > 0
                                     onClicked: Services.BarDisplays.identify()
+                                }
+                            }
+
+                            Group {
+                                spacing: Theme.px(8)
+
+                                UiText {
+                                    Layout.fillWidth: true
+                                    text: "Show bar on"
+                                    font.pixelSize: Theme.settingsTextSize
+                                }
+
+                                Controls.ButtonGroup {
+                                    id: barMonitorMode
+                                }
+
+                                Controls.RadioButton {
+                                    text: "All monitors"
+                                    checked: Services.BarDisplays.allMonitors
+                                    Controls.ButtonGroup.group: barMonitorMode
+                                    font.pixelSize: Theme.settingsTextSize
+                                    palette.windowText: Theme.text
+                                    onClicked: Services.BarDisplays.setAllMonitors(true)
+                                }
+
+                                Controls.RadioButton {
+                                    text: "Selected monitors"
+                                    checked: !Services.BarDisplays.allMonitors
+                                    Controls.ButtonGroup.group: barMonitorMode
+                                    font.pixelSize: Theme.settingsTextSize
+                                    palette.windowText: Theme.text
+                                    onClicked: Services.BarDisplays.setAllMonitors(false)
+                                }
+
+                                Repeater {
+                                    model: Services.BarDisplays.allMonitors ? [] : Services.BarDisplays.monitors
+
+                                    Controls.CheckBox {
+                                        required property var modelData
+
+                                        Layout.fillWidth: true
+                                        Layout.leftMargin: Theme.px(24)
+                                        text: root.monitorLabel(modelData)
+                                        checked: Services.BarDisplays.isSelected(modelData.name)
+                                        font.pixelSize: Theme.settingsTextSize
+                                        palette.windowText: Theme.text
+                                        onClicked: Services.BarDisplays.setSelected(modelData, checked)
+                                    }
+                                }
+
+                                Repeater {
+                                    model: Services.BarDisplays.unavailable
+
+                                    Controls.CheckBox {
+                                        required property var modelData
+
+                                        Layout.fillWidth: true
+                                        Layout.leftMargin: Theme.px(24)
+                                        text: root.monitorLabel(modelData) + " (unavailable)"
+                                        checked: true
+                                        font.pixelSize: Theme.settingsTextSize
+                                        palette.windowText: Theme.text
+                                        onClicked: Services.BarDisplays.removeUnavailable(modelData)
+                                    }
+                                }
+
+                                UiText {
+                                    visible: Services.BarDisplays.usingFallback
+                                    Layout.fillWidth: true
+                                    text: "No selected monitor is available. The bar is shown on an available monitor."
+                                    font.pixelSize: Theme.settingsSmallSize
+                                    color: Theme.textSecondary
+                                    wrapMode: Text.WordWrap
                                 }
                             }
 
