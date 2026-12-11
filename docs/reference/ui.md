@@ -261,8 +261,7 @@ Pages:
 - **Appearance**: **Show bar on** controls which monitors have a top bar.
   Choose **All monitors** (the default) or check individual monitors under
   **Selected monitors**. If none of your selections are available, QShell
-  temporarily shows the bar on one available monitor. **Identify monitors**
-  shows each active monitor's connector in its top-left corner for five seconds.
+  temporarily shows the bar on one available monitor.
   **Interface scale** changes the size of the bar, dropdowns,
   launcher, settings and other QShell controls. The scale applies when you
   release the slider, and Settings reopens on the Appearance page at the new
@@ -302,6 +301,9 @@ Pages:
   else from the picture. [Settings code](../../modules/SettingsWindow.qml).
 
 ### Settings → Monitors
+
+**Identify monitors** shows each active monitor's connector in its top-left
+corner for five seconds.
 
 **Apply profiles automatically** enables and starts the monitor service.
 Turning it off stops and disables the service and leaves the current layout

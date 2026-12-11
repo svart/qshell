@@ -1236,20 +1236,10 @@ Singleton {
                             Group {
                                 spacing: Theme.px(8)
 
-                                RowLayout {
+                                UiText {
                                     Layout.fillWidth: true
-
-                                    UiText {
-                                        Layout.fillWidth: true
-                                        text: "Show bar on"
-                                        font.pixelSize: Theme.settingsTextSize
-                                    }
-
-                                    SettingsAction {
-                                        text: "Identify monitors"
-                                        enabled: Services.BarDisplays.monitors.length > 0
-                                        onClicked: Services.BarDisplays.identify()
-                                    }
+                                    text: "Show bar on"
+                                    font.pixelSize: Theme.settingsTextSize
                                 }
 
                                 Controls.ButtonGroup {
@@ -1418,8 +1408,19 @@ Singleton {
                             Layout.fillWidth: true
                             spacing: Theme.px(8)
 
-                            PageTitle {
-                                text: "Monitors"
+                            RowLayout {
+                                Layout.fillWidth: true
+
+                                PageTitle {
+                                    Layout.fillWidth: true
+                                    text: "Monitors"
+                                }
+
+                                SettingsAction {
+                                    text: "Identify monitors"
+                                    enabled: Services.BarDisplays.monitors.length > 0
+                                    onClicked: Services.BarDisplays.identify()
+                                }
                             }
 
                             Loader {
