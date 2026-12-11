@@ -25,7 +25,7 @@ One frosted strip along the top of each screen chosen in **Settings → Monitors
 | AI agents [`modules/AgentsButton.qml`] | sparkle and the number of running agents (Claude Code, Codex, OpenCode, DeepSeek Harness, Qwen Code, Kimi Code), daemons included (Codex app server, OpenCode server, dsh web, qwen serve) | AI agents dropdown | grey sparkle, no number, when none runs; tooltip names the daemons |
 | Internet IP [`modules/InternetIpButton.qml`] | country flag for the public IPv4 address, a globe if the country is unavailable, or a red warning when the check fails | Internet IP dropdown | enabled from Settings → Widgets |
 | System values [`modules/SystemValues.qml`] | CPU %, memory %, temperature, disk % (the filesystem selected under **Disk folders**); each number at least two digits wide, right-aligned, so 9 → 10 does not move the bar | system activity dropdown | temperature (CPU package) yellow at ≥ 70 °C, red at ≥ 80 °C; disk yellow at ≥ 80 %, red at ≥ 90 % (defaults; settings, Thresholds page) |
-| Status button [`modules/StatusButton.qml`] | Wi-Fi or Ethernet state, Bluetooth (when on), volume, battery % | control center | on battery power, the battery icon and % blink on a white background at 20–11 % and on red at ≤ 10 % (defaults; settings, Thresholds page); bolt while charging |
+| Status button [`modules/StatusButton.qml`] | Wi-Fi or Ethernet state, Bluetooth (when on), volume, battery % | control center | on battery power, the battery icon and % blink on a white background at 20–11 % and on red at ≤ 10 % (defaults; settings, Thresholds page). The level fill spans the full height of the battery interior. On external power, a horizontal bolt sits over the fill. The bolt is filled green while charging and outlined while charging is paused or complete. |
 | Bell [`modules/BellButton.qml`] | unread count; crossed out under Do Not Disturb | notification center | right click: toggle Do Not Disturb |
 
 Buttons, the layout pill, app icons and tray icons take clicks over the
@@ -171,7 +171,7 @@ The brightness and volume sliders match the height of the on/off switches.
 | Display | [internal display brightness slider](../../modules/ControlCenter.qml) | Dimmed and disabled while the laptop lid is closed. Reopening the lid enables it again. |
 | Sound | volume slider, output device page, microphone switch | sliders: 2 % per wheel step |
 | Now playing | track and controls of the active MPRIS player | only while a player has a track |
-| Battery | level and a status line (state, time left, charge limit); "Charge to 100%" / "Keep limit" | full charge lasts until AC is unplugged; needs the helper and AC |
+| Battery | level, the same external-power bolt as the status bar, and a status line (state, time left, charge limit); "Charge to 100%" / "Keep limit" | full charge lasts until AC is unplugged; needs the helper and AC |
 | Session | gear (settings window), Lock, Sleep, Restart, Shut down | Sleep [suspends, then hibernates according to system policy](configuration.md#sleep-and-hibernation). Restart and Shut down ask for confirmation. |
 
 Pages:

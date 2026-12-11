@@ -82,7 +82,8 @@ BarButton {
             BatteryIcon {
                 size: Theme.barIconSize - 2
                 level: Services.Battery.capacity
-                charging: Services.Battery.status === "Charging"
+                pluggedIn: !Services.Battery.onBattery
+                charging: Services.Battery.charging
                 color: battery.foreground
                 fillColor: battery.foreground
             }

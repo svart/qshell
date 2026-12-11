@@ -39,6 +39,7 @@ Singleton {
     readonly property bool fullCharging: chargeLimit >= 100 && !UP.UPower.onBattery
 
     readonly property bool onBattery: UP.UPower.onBattery
+    readonly property bool charging: device.state === UP.UPowerDeviceState.Charging
     readonly property bool chargeBusy: charger.running
     readonly property bool thresholdHardware: ready && device.nativePath === "BAT0" && startAvailable && stopAvailable
     property bool startAvailable: false

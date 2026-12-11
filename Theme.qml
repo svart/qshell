@@ -96,6 +96,8 @@ Singleton {
     readonly property color batteryWarningBackground: "#ffffff"
     readonly property color batteryWarningText: "#1d1d1f"
     readonly property color batteryCriticalBackground: critical
+    readonly property color batteryChargingColor: dark ? "#30d158" : "#21783a"
+    readonly property color batteryBoltOnFill: dark ? "#1d1d1f" : "#ffffff"
     readonly property color batteryCriticalText: "#ffffff"
     readonly property int batteryBlinkInterval: 500
 

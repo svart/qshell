@@ -592,7 +592,8 @@ Dropdown {
             BatteryIcon {
                 size: Theme.px(14)
                 level: Services.Battery.capacity
-                charging: Services.Battery.status === "Charging"
+                pluggedIn: !Services.Battery.onBattery
+                charging: Services.Battery.charging
             }
 
             Title {
